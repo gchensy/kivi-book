@@ -85,11 +85,12 @@ $$
 r_{\text{定价}} \ge r_{\text{资金(FTP)}} + r_{\text{运营}} + \underbrace{PD \times LGD}_{\text{预期损失率 } EL\%} + \underbrace{\text{EC}\% \times \text{目标 ROE}}_{\text{资本回报要求}}
 $$
 
-其中 $\text{EC}\%$ 为该笔贷款对应的经济资本（非预期损失 UL）占比，从而将 {doc}`../modeling/ecl` 中的预期信用损失测算与产品盈利闭环紧密打通。
+其中 $\text{EC}\%$ 为该笔贷款对应的经济资本（非预期损失 UL）占比，从而将 {doc}`../modeling/ecl` 中的预期信用损失测算与产品盈利闭环紧密打通；资本占用 $\text{EC}\%$ 的监管口径计量方法（IRB 资本要求 $K$ 与 RWA）详见 {doc}`../modeling/basel_irb_capital`。
 
 ## 延伸阅读
 
 - 预期信用损失（ECL = PD × EAD × LGD）测算框架：参见 {doc}`../modeling/ecl`
+- 经济资本占用（UL）、巴塞尔 IRB 资本要求 K 与 RAROC 定价：参见 {doc}`../modeling/basel_irb_capital`
 - 渠道差异化返佣与获客成本管控：参见 {doc}`../strategy/channel_risk`
 - 资产经营与 Vintage 表现监控报表：参见 {doc}`monitoring_reports`
 
