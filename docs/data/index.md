@@ -5,6 +5,13 @@
 ::::{grid} 1 1 2 2
 :gutter: 3
 
+:::{grid-item-card} 实控人个人征信报告解读
+:link: personal_credit_report
+:link-type: doc
+
+拆解人行二代个人信用报告六大模块、R1/R4/D1 账户防重算口径、硬查询去重与小微实控人衍生指标。
+:::
+
 :::{grid-item-card} 征信查询与产品画像
 :link: credit_bureau_queries
 :link-type: doc
@@ -45,6 +52,7 @@
 :hidden:
 :maxdepth: 2
 
+personal_credit_report
 credit_bureau_queries
 tax_data
 invoice_data

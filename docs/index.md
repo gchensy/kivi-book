@@ -48,7 +48,7 @@ html_theme.sidebar_secondary.remove: true
 
 ## 知识体系全景
 
-全库按小微信贷业务与量化风控的自然演进链路划分为五大模块，共计 29 篇专题文档，支持按业务阶段循序精读或作为一线策略/建模手册随时检索。
+全库按小微信贷业务与量化风控的自然演进链路划分为五大模块，共计 32 篇专题文档，支持按业务阶段循序精读或作为一线策略/建模手册随时检索。
 
 ::::{grid} 1 1 2 3
 :gutter: 3
@@ -73,6 +73,7 @@ html_theme.sidebar_secondary.remove: true
 ```{rst-class} kivi-guides
 ```
 
+- {doc}`实控人个人征信 <data/personal_credit_report>`
 - {doc}`征信查询画像 <data/credit_bureau_queries>`
 - {doc}`税务数据与应用 <data/tax_data>`
 - {doc}`发票数据与风控 <data/invoice_data>`
@@ -88,6 +89,7 @@ html_theme.sidebar_secondary.remove: true
 
 - {doc}`标签与样本构造 <modeling/sample_design>`
 - {doc}`评分卡建设全流程 <modeling/scorecard>`
+- {doc}`树模型与 SHAP <modeling/gbdt_and_shap>`
 - {doc}`拒绝推断 <modeling/reject_inference>`
 - {doc}`概率校准与主标尺 <modeling/calibration_and_master_scale>`
 - {doc}`预期信用损失 ECL <modeling/ecl>`
@@ -103,6 +105,7 @@ html_theme.sidebar_secondary.remove: true
 - {doc}`额度策略管理 <strategy/credit_limit_strategy>`
 - {doc}`额度模型框架 <strategy/credit_limit_modeling>`
 - {doc}`决策树信贷规则 <strategy/decision_tree_rules>`
+- {doc}`策略实验与 Swap Set <strategy/strategy_experimentation>`
 - {doc}`渠道风控 <strategy/channel_risk>`
 - {doc}`小微反欺诈 <strategy/anti_fraud>`
 - {doc}`关联关系 <strategy/relationship_graph>`
@@ -146,11 +149,11 @@ html_theme.sidebar_secondary.remove: true
 :::
 
 :::{grid-item-card} 建模与信用评级方向
-按 {doc}`data/indicator_practice` → {doc}`modeling/sample_design` → {doc}`modeling/scorecard` → {doc}`modeling/reject_inference` → {doc}`modeling/calibration_and_master_scale` → {doc}`modeling/ecl` 串联全链路建模与评级闭环。
+按 {doc}`data/indicator_practice` → {doc}`modeling/sample_design` → {doc}`modeling/scorecard` → {doc}`modeling/gbdt_and_shap` → {doc}`modeling/reject_inference` → {doc}`modeling/calibration_and_master_scale` → {doc}`modeling/ecl` 串联全链路建模与评级闭环。
 :::
 
 :::{grid-item-card} 风控策略与反欺诈方向
-重点精读 {doc}`data/credit_bureau_queries`、{doc}`data/tax_data`、{doc}`data/invoice_data`，再进入 {doc}`strategy/credit_limit_strategy`、{doc}`strategy/decision_tree_rules`、{doc}`strategy/channel_risk`、{doc}`strategy/anti_fraud` 与 {doc}`strategy/relationship_graph`。
+重点精读 {doc}`data/personal_credit_report`、{doc}`data/credit_bureau_queries`、{doc}`data/tax_data`、{doc}`data/invoice_data`，再进入 {doc}`strategy/credit_limit_strategy`、{doc}`strategy/decision_tree_rules`、{doc}`strategy/strategy_experimentation`、{doc}`strategy/channel_risk`、{doc}`strategy/anti_fraud` 与 {doc}`strategy/relationship_graph`。
 :::
 
 :::{grid-item-card} 贷后运营、监控与产品经理

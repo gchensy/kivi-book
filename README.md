@@ -4,7 +4,7 @@
 
 ## 知识库目录结构
 
-全库按小微信贷风控完整业务链路组织为五大核心板块（共 29 篇专题文档）：
+全库按小微信贷风控完整业务链路组织为五大核心板块（共 32 篇专题文档）：
 
 ```text
 docs/
@@ -16,6 +16,7 @@ docs/
 │   ├── credit_data_overview.md           #    企业与个人信贷数据版图概览
 │   └── inclusive_customer_tags.md        #    普惠客户标签体系设计
 ├── data/                                 # 2. 数据源与小微指标体系
+│   ├── personal_credit_report.md         #    实控人二代个人征信解读与多头衍生指标
 │   ├── credit_bureau_queries.md          #    主流小微产品征信查询要求与客群画像
 │   ├── tax_data.md                       #    税务数据口径与财税造假识别
 │   ├── invoice_data.md                   #    发票数据分析与发票贷风控应用
@@ -24,6 +25,7 @@ docs/
 ├── modeling/                             # 3. 评分卡与信用评级方法论
 │   ├── sample_design.md                  #    标签定义、表现期验证与样本构造
 │   ├── scorecard.md                      #    评分卡建设全流程与分数映射
+│   ├── gbdt_and_shap.md                  #    树模型（XGBoost/LightGBM）与 SHAP 可解释性
 │   ├── reject_inference.md               #    拒绝推断（截断法与模糊展开）
 │   ├── calibration_and_master_scale.md   #    概率校准、长期 CT 与主标尺设计
 │   └── ecl.md                            #    预期信用损失（ECL）与 PD/EAD/LGD 测算
@@ -32,6 +34,7 @@ docs/
 │   ├── credit_limit_strategy.md          #    小微额度策略与全生命周期额度管理
 │   ├── credit_limit_modeling.md          #    额度模型构建与六维限额决策框架
 │   ├── decision_tree_rules.md            #    决策树挖掘与转译信贷规则
+│   ├── strategy_experimentation.md       #    策略实验、A/B 测试与 Swap Set 置换矩阵
 │   ├── channel_risk.md                   #    渠道获客生态与渠道风控管理
 │   ├── anti_fraud.md                     #    小微反欺诈体系与核心指标
 │   ├── relationship_graph.md             #    企业关联关系与下游客户风险传导

@@ -19,6 +19,13 @@
 逻辑回归与 PDO 线性映射公式、自动分箱单调性校验、人工重分箱、相关性与 VIF 筛选及分数映射评估。
 :::
 
+:::{grid-item-card} 树模型（GBDT）与 SHAP 可解释性
+:link: gbdt_and_shap
+:link-type: doc
+
+XGBoost / LightGBM 单调性约束、浅树正则化、SHAP 拒贷理由码与「评分卡 + GBDT」融合落地架构。
+:::
+
 :::{grid-item-card} 拒绝推断
 :link: reject_inference
 :link-type: doc
@@ -51,6 +58,7 @@ KGB / IGB / AGB 样本概念、硬截断法与模糊展开法（Fuzzy Augmentati
 
 sample_design
 scorecard
+gbdt_and_shap
 reject_inference
 calibration_and_master_scale
 ecl
