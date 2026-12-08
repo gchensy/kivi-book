@@ -115,7 +115,38 @@ $$
 - $H$ 越小表明评级分布越均匀分散，区分利用效率越高；
 - 实务中通常要求评级分布的赫芬达尔指数控制在 **$20\%$（即 $0.20$）以下**（该指数为描述性集中度统计量，通常配合最大单级占比不超过 $30\%$ 的监管红线共同使用）。
 
-## 5. 延伸阅读
+## 5. 配套 `kivi` 模型监控与主标尺检验示例
+
+以下代码演示利用 `kivi.stability` 与 `kivi.calibration` 快速计算总分 PSI、单级别二项检验 p 值与组合赫芬达尔指数（详见 [kivi PSI/CSI 指南](https://gchensy.github.io/kivi/zh/user_guide/psi.html) 与 [kivi 监控指南](https://gchensy.github.io/kivi/zh/user_guide/monitoring.html)）：
+
+```python
+import numpy as np
+from kivi.datasets import make_applications
+from kivi.binning import bin_edges, cut
+from kivi.stability import psi_table
+from kivi.calibration import binomial_test, herfindahl_index
+
+# 1. 构造开发基准期与线上观测期评分分布，计算总分 PSI
+apps = make_applications(n_applicants=4_000, include_risk=True, rng=42)
+pd_ref = apps.loc[apps["approved"], "incumbent_pd"].to_numpy()
+score_ref = 600 - 40 * np.log(pd_ref / (1.0 - pd_ref))
+score_cur = score_ref + np.random.default_rng(7).normal(-10, 20, len(score_ref))
+
+edges = bin_edges(score_ref, bins=5)
+psi_df = psi_table(cut(score_ref, edges), cut(score_cur, edges))
+print(psi_df[["reference_share", "current_share", "psi"]].round(4))
+print("总分 PSI =", round(float(psi_df["psi"].sum()), 4))
+
+# 2. 主标尺某等级二项检验（样本 500 户、标定 PD=1.5%、实际违约 12 户）
+p_val = binomial_test(event=[12], total=[500], probability=[0.015])
+print("二项检验双边 p 值 =", round(float(p_val[0]), 4))
+
+# 3. 评级分布集中度赫芬达尔指数
+grade_counts = [180, 420, 680, 740, 520, 310, 150]
+print("评级分布 HHI =", round(float(herfindahl_index(grade_counts)), 4))
+```
+
+## 6. 延伸阅读
 
 - 关于 15 套落地业务监控报表的具体口径与模板：参见 [风控监控报表体系](monitoring_reports.md)
 - 关于主标尺设计与长期平均违约率 CT 校准：参见 [概率校准、分数调整与主标尺设计](../modeling/calibration_and_master_scale.md)

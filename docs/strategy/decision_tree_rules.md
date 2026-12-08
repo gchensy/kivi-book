@@ -172,8 +172,10 @@ flowchart LR
 
 ## 延伸阅读
 
+- 策略 A/B 实验与 Swap Set 置换矩阵定量评估：参见 {doc}`strategy_experimentation`
 - 小微经营贷「评分 + 规则」协同策略设计：参见 {doc}`sme_loan_strategy`
 - 规则命中率与拒绝瀑布流线上监控：参见 {doc}`../operations/model_monitoring` 与 {doc}`../operations/monitoring_reports`
+- 配套 Python 规则挖掘与组合评估 API：参阅 [kivi 规则挖掘指南](https://gchensy.github.io/kivi/zh/user_guide/rules.html)
 
 ---
 

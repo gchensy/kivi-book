@@ -169,6 +169,38 @@ flowchart LR
 
 > **实践难点提示**：跨机构或联合建模场景中，不同银行对「违约、关注、不良」的认定口径（如逾期 60 天 vs 90 天、本金逾期 vs 利息逾期、重组展期是否计入违约）往往存在差异，在测定长期平均违约率 CT 前必须先完成违约定义的口径对齐。
 
+## 5. 配套 `kivi` 概率校准与主标尺实操示例
+
+以下示例演示如何使用 `kivi.calibration` 精确求解长期中心趋势（CT）截距平移量、构造几何边界主标尺、映射信用等级并计算赫芬达尔集中度指数（详见 [kivi 概率校准与主标尺指南](https://gchensy.github.io/kivi/zh/user_guide/calibration.html)）：
+
+```python
+import numpy as np
+from kivi.datasets import make_applications
+from kivi.calibration import (
+    central_tendency_shift,
+    master_scale,
+    assign_grades,
+    herfindahl_index,
+)
+
+apps = make_applications(n_applicants=5_000, include_risk=True, rng=42)
+pd_raw = apps.loc[apps["approved"], "incumbent_pd"].to_numpy()
+
+# 1. 求解 Log-Odds 截距平移量，使组合平均违约率精确对齐长期中心趋势 CT = 4%
+shift = central_tendency_shift(pd_raw, central_tendency=0.04)
+pd_cal = 1.0 / (1.0 + np.exp(-(np.log(pd_raw / (1.0 - pd_raw)) + shift)))
+print(f"Log-Odds 截距调整量 = {shift:.4f}, 校准后均值 PD = {pd_cal.mean():.4%}")
+
+# 2. 构建 7 非违约级几何主标尺并完成全客群映射与集中度校验
+scale = master_scale(
+    [0.001, 0.003, 0.008, 0.02, 0.05, 0.12, 0.30],
+    labels=["AAA", "AA", "A", "BBB", "BB", "B", "CCC"],
+)
+grades = assign_grades(pd_cal, scale)
+print(scale)
+print("赫芬达尔指数 HHI =", round(float(herfindahl_index(grades.value_counts())), 4))
+```
+
 ---
 
 ## 参考资料

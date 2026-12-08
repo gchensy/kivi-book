@@ -319,8 +319,49 @@ $$
 2. **样本切分规范**：严格划分 **训练集（Train）**、**同时间测试集（Test）** 与 **跨时间验证集（OOT）**，严防信息泄露；
 3. **总模型与子模型结构**：针对小微企业多数据源、覆盖率参差不齐的特点，建议拆分为「基础工商、流水存款、税票经营、征信负债、关联风险」等子模型，再按数据可用性动态加权汇聚为总模型分。
 
+## 4. 配套 `kivi` 评分卡端到端实操示例
+
+以下示例演示如何使用 `kivi` 在 25 行内完成单调分箱、WOE 编码、VIF 共线性检查、逻辑回归拟合、标准 PDO 评分表生成及单样本评分计算（完整教程请参阅 [kivi 评分卡指南](https://gchensy.github.io/kivi/zh/user_guide/scorecard.html)）：
+
+```python
+import pandas as pd
+from kivi.datasets import make_applications
+from kivi.binning import monotonic_edges, cut
+from kivi.woe import woe_table, woe_transform
+from kivi.selection import vif, logistic_regression
+from kivi.scorecard import points_table, woe_to_points
+
+# 1. 加载模拟放款样本
+apps = make_applications(n_applicants=5_000, rng=42)
+booked = apps.loc[apps["approved"]].reset_index(drop=True)
+cols = ["age", "income", "debt_to_income", "inquiries"]
+y = booked["target"].astype(int)
+
+# 2. 单调分箱与 WOE 映射
+woe_tables, woe_df = {}, pd.DataFrame(index=booked.index)
+for c in cols:
+    edges = monotonic_edges(booked[c], y, max_bins=5)
+    binned = cut(booked[c], edges)
+    tbl = woe_table(binned, y)
+    woe_tables[c] = tbl
+    woe_df[c] = woe_transform(binned, tbl)
+
+# 3. 多重共线性检查（VIF）与逻辑回归拟合
+print("VIF:\n", vif(woe_df).round(3))
+lr = logistic_regression(woe_df, y)
+coefs = lr.loc[cols, "coef"]
+intercept = float(lr.loc["intercept", "coef"])
+
+# 4. 生成标准 PDO 评分卡对照表并计算逐变量得分（基础分 600，基准 Odds=0.05，PDO=40）
+card_table = points_table(woe_tables, coefs, intercept, pdo=40, base_score=600, base_odds=0.05)
+sample_points = woe_to_points(woe_df, coefs, intercept, pdo=40, base_score=600, base_odds=0.05)
+print(card_table.head(6))
+print("样本总分均值:", round(float(sample_points.sum(axis=1).mean()), 1))
+```
+
 ## 延伸阅读
 
+- 非线性树模型（GBDT）与 SHAP 可解释性协同：参见 {doc}`gbdt_and_shap`
 - 样本选择偏差修正方法：参见 {doc}`reject_inference`
 - 模型概率校准、长期中心趋势 CT 与主标尺映射：参见 {doc}`calibration_and_master_scale`
 - 上线后 PSI/CSI 与区分度监控：参见 {doc}`../operations/model_monitoring`

@@ -332,9 +332,43 @@ df_sample = df_index.merge(df_target[["uuid", "load_date", "target"]], on=["uuid
 
 完成 `ads.t_sample_credit_pre_a` 建模样本组装后，进入指标有效性检验闭环：
 
-1. **批量自动分箱与单调性筛选**：对宽表内候选指标执行决策树分箱与单调重分箱，保留满足「单调上升」或「单调下降」且具备业务解释性的变量；
-2. **WOE / 指标分值映射**：将原始特征值转换为 WOE 或分箱分值；
-3. **逻辑回归初步拟合与评估**：检查回归系数符号一致性、p 值显著性，并绘制 ROC 与 KS 曲线检验区分度。
+1. **批量自动分箱与单调性筛选**：对宽表内候选指标执行决策树或单调分箱，保留满足「单调上升」或「单调下降」且具备业务解释性的变量；
+2. **WOE / 指标分值映射**：将原始特征值转换为 WOE（同时将 `-999/-998/-997` 等负数哨兵码独立成箱）；
+3. **逻辑回归初步拟合与评估**：检查回归系数符号一致性、p 值显著性，并计算 AUC 与 KS 检验区分度。
+
+以下承接第 5 节组装好的 `df_sample` 宽表，使用 `kivi` 完成端到端单调分箱、WOE 转换与初步逻辑回归验证：
+
+```python
+from kivi.binning import monotonic_edges, cut
+from kivi.woe import woe_table, woe_transform
+from kivi.selection import logistic_regression
+from kivi.metrics import roc_auc, ks
+
+candidate_cols = [
+    "year",
+    "income_sum_last_12m",
+    "tax_sum_last_12m",
+    "loan_mean_last_12m",
+    "income_level_last_12m",
+]
+special_codes = [-999.0, -998.0, -997.0]
+
+woe_X = pd.DataFrame(index=df_sample.index)
+y_sample = df_sample["target"].astype(int)
+
+for col in candidate_cols:
+    edges = monotonic_edges(df_sample[col], y_sample, max_bins=5, special=special_codes)
+    binned = cut(df_sample[col], edges, special=special_codes)
+    tbl = woe_table(binned, y_sample)
+    woe_X[col] = woe_transform(binned, tbl)
+
+lr_summary = logistic_regression(woe_X, y_sample)
+print(lr_summary[["coef", "p_value"]].round(4))
+
+logit_pred = float(lr_summary.loc["intercept", "coef"]) + woe_X @ lr_summary.loc[candidate_cols, "coef"]
+prob_pred = 1.0 / (1.0 + np.exp(-logit_pred))
+print(f"ROC AUC = {roc_auc(prob_pred, y_sample):.4f}, KS = {ks(prob_pred, y_sample):.4f}")
+```
 
 :::{figure} ../img/practice/sme_indicator_roc_ks.png
 :width: 680px
@@ -362,3 +396,4 @@ df_sample = df_index.merge(df_target[["uuid", "load_date", "target"]], on=["uuid
 - 样本空间设计与表现期充足性验证：参见 [标签定义与样本构造](../modeling/sample_design.md)
 - 评分卡分箱、共线性检验与分数映射：参见 [评分卡建设全流程](../modeling/scorecard.md)
 - 线上模型稳定性监控与报表体系：参见 [评分卡模型监控](../operations/model_monitoring.md) 与 [风控监控报表体系](../operations/monitoring_reports.md)
+- 配套 Python 时间窗口与分箱 API：参阅 [kivi 时点特征指南](https://gchensy.github.io/kivi/zh/user_guide/features.html) 与 [kivi 分箱指南](https://gchensy.github.io/kivi/zh/user_guide/binning.html)

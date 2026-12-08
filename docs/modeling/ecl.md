@@ -86,8 +86,33 @@ $$
 其中 $PD_t = S(t-1) - S(t)$ 为第 $t$ 期的**条件/边际违约概率**（由多期存活曲线 $S(t)$ 差分得到），$DF_t = (1 + \text{EIR})^{-t}$ 为按实际利率计算的折现因子。
 
 :::{tip}
-关于多期存活曲线、Stage 划分及 IFRS 9 存续期 ECL 的 Python 工程计算方法，可参考 [kivi 存续期 PD 与预期信用损失指南](https://gchensy.github.io/kivi/zh/user_guide/lifetime.html)。
+关于多期存活曲线、Stage 划分及 IFRS 9 存续期 ECL 的 Python 工程计算方法，可参考 [kivi 存续期 PD 与预期信用损失指南](https://gchensy.github.io/kivi/zh/user_guide/lifetime.html) 与 [kivi LGD 建模指南](https://gchensy.github.io/kivi/zh/user_guide/lgd.html)。
 :::
+
+## 6. 配套 `kivi` 阶段划分与多期 ECL 测算示例
+
+```python
+from kivi.lifetime import significant_increase, assign_stages, expected_credit_loss
+
+# 1. 判定信用风险是否显著增加（SICR：相对增幅 >= 2 倍且绝对增幅 >= 2%）并分配 IFRS 9 Stage
+sicr = significant_increase(
+    probability=[0.01, 0.04, 0.08],
+    origination_probability=[0.01, 0.01, 0.02],
+    relative=2.0,
+    absolute=0.02,
+)
+stages = assign_stages(sicr, days_past_due=[0, 15, 95])
+print("三笔贷款 IFRS 9 阶段划分:", list(stages))
+
+# 2. 计算 3 期存续期折现预期信用损失（二维输入：账户数 × 期数）
+ecl = expected_credit_loss(
+    probability=[[0.01, 0.015, 0.02]],
+    lgd=[[0.45, 0.45, 0.45]],
+    ead=[[100_000.0, 70_000.0, 35_000.0]],
+    rate=0.06,
+)
+print(f"3 期存续期折现 ECL = {float(ecl[0]):,.2f} 元")
+```
 
 ## 延伸阅读
 
