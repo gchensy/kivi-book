@@ -70,11 +70,18 @@ templates_path = ["_templates"]
 # Theme configuration modeled closely on kivi/docs
 html_theme = "pydata_sphinx_theme"
 html_title = "kivi-book · 中文小微风控业务知识库"
+html_baseurl = "https://gchensy.github.io/kivi-book/"
 html_static_path = ["_static"]
 html_css_files = ["custom.css"]
 html_favicon = "_static/kivi-mark.svg"
 html_show_sourcelink = False
 html_copy_source = False
+html_context = {
+    "github_user": "gchensy",
+    "github_repo": "kivi-book",
+    "github_version": "main",
+    "doc_path": "docs",
+}
 html_sidebars = {
     "**": ["sidebar-nav-bs"],
     "index": [],
@@ -99,7 +106,8 @@ html_theme_options = {
     "navbar_align": "left",
     "navbar_end": ["theme-switcher", "navbar-icon-links"],
     "header_links_before_dropdown": 6,
-    "secondary_sidebar_items": ["page-toc"],
+    "secondary_sidebar_items": ["page-toc", "edit-this-page"],
+    "use_edit_page_button": True,
     "show_toc_level": 2,
     "navigation_with_keys": True,
     "show_prev_next": True,
