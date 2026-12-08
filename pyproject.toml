@@ -29,4 +29,6 @@ docs = [
     "sphinx-copybutton>=0.5",
     "sphinxcontrib-mermaid>=1.0",
     "jieba>=0.42",
+    "sphinx-sitemap>=2.6",
+    "sphinxext-opengraph>=0.9",
 ]
