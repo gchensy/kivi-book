@@ -4,7 +4,7 @@
 
 ## 知识库目录结构
 
-全库按小微信贷风控完整业务链路组织为五大核心板块（共 29 篇专题文档）：
+全库按小微信贷风控完整业务链路组织为五大核心板块（共 32 篇专题文档）：
 
 ```text
 docs/
@@ -16,6 +16,7 @@ docs/
 │   ├── credit_data_overview.md           #    企业与个人信贷数据版图概览
 │   └── inclusive_customer_tags.md        #    普惠客户标签体系设计
 ├── data/                                 # 2. 数据源与小微指标体系
+│   ├── personal_credit_report.md         #    实控人二代个人征信解读与多头衍生指标
 │   ├── credit_bureau_queries.md          #    主流小微产品征信查询要求与客群画像
 │   ├── tax_data.md                       #    税务数据口径与财税造假识别
 │   ├── invoice_data.md                   #    发票数据分析与发票贷风控应用
@@ -24,6 +25,7 @@ docs/
 ├── modeling/                             # 3. 评分卡与信用评级方法论
 │   ├── sample_design.md                  #    标签定义、表现期验证与样本构造
 │   ├── scorecard.md                      #    评分卡建设全流程与分数映射
+│   ├── gbdt_and_shap.md                  #    树模型（XGBoost/LightGBM）与 SHAP 可解释性
 │   ├── reject_inference.md               #    拒绝推断（截断法与模糊展开）
 │   ├── calibration_and_master_scale.md   #    概率校准、长期 CT 与主标尺设计
 │   └── ecl.md                            #    预期信用损失（ECL）与 PD/EAD/LGD 测算
@@ -32,6 +34,7 @@ docs/
 │   ├── credit_limit_strategy.md          #    小微额度策略与全生命周期额度管理
 │   ├── credit_limit_modeling.md          #    额度模型构建与六维限额决策框架
 │   ├── decision_tree_rules.md            #    决策树挖掘与转译信贷规则
+│   ├── strategy_experimentation.md       #    策略实验、A/B 测试与 Swap Set 置换矩阵
 │   ├── channel_risk.md                   #    渠道获客生态与渠道风控管理
 │   ├── anti_fraud.md                     #    小微反欺诈体系与核心指标
 │   ├── relationship_graph.md             #    企业关联关系与下游客户风险传导
@@ -67,7 +70,8 @@ python3 -m http.server -d docs/_build/html 8000
 - **[kivi](https://github.com/gchensy/kivi)**：开源 Python 信用风险分析工具包，提供时点窗口特征、分箱、WOE/IV、拒绝推断、评分卡、概率校准与主标尺、PSI/CSI 监控、Vintage 分析、巴塞尔监管资本与 IFRS 9 预期信用损失计算。
 - **[kivi 使用文档](https://gchensy.github.io/kivi/)**：中英双语 API 参考与端到端建模教程。
 
-## 开源许可
+## 开源许可与内容说明
 
 - 本仓库的**文档构建配置、主题样式与自动化脚本**采用 [MIT License](LICENSE) 开源；
-- 本仓库的**中文知识库文档内容**采用 **CC BY 4.0（署名 4.0 国际许可协议）** 发布，详见 [LICENSE](LICENSE)。引用或转载时请注明出处并保留原始参考链接。
+- 本仓库中**作者原创撰写与系统重构的知识库正文、代码与 Mermaid 图表**采用 **CC BY 4.0（署名 4.0 国际许可协议）** 发布，详见 [LICENSE](LICENSE)；
+- 部分章节末尾标注了外部公开参考链接的行业资料整理笔记（含少量行业公开示例截图）仅用于非商业开源学习交流，原图文版权归对应原作者所有。如有版权疑义，请通过 GitHub Issue 联系移除或替换。

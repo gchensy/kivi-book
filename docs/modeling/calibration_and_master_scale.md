@@ -38,37 +38,41 @@ $$
 - 需分别计算各年度的敞口资产违约率，再取多年算术平均得到长期平均违约率 CT：
 
 $$
-DF_{\text{one year}} = \frac{DF_\alpha + 0.5\,DF_\beta}{\alpha + 0.5\,\beta}
+DF_{\text{one year}} = \frac{DF_\alpha + DF_\beta}{\alpha + 0.5\,\beta}
 $$
 
 其中：
 
 - $\alpha$：年初贷款余额大于零的正常客户数；
-- $\beta$：当年度新增余额大于零的客户数（因年内陆续进件，平均风险暴露按 $0.5$ 年折算）；
-- $DF_\alpha, DF_\beta$：当年全年对应客群中发生违约的客户数；
+- $\beta$：当年度新增余额大于零的客户数（因年内陆续进件，平均风险暴露时长折算为 $0.5$ 年，故分母以 $\alpha + 0.5\,\beta$ 折算等价全年暴露户数）；
+- $DF_\alpha, DF_\beta$：当年对应客群中实际发生违约的客户数（注意 $DF_\beta$ 本身即来自半年平均暴露期内产生的违约，分子不可再乘 $0.5$ 重复折减）；
 - **长期平均违约率 CT**：各观察年度 $DF_{\text{one year}}$ 的算术平均值。
 
 #### 集中趋势校准公式
 
-由于建模样本的平均违约率往往与多年总体历史平均违约率不一致，需执行集中趋势校准。
+由于建模样本的平均违约率（$\overline{PD}_{\text{sample}}$）往往与多年长期中心趋势（$CT$）或前瞻预期违约率不一致，需执行集中趋势校准。
 
-从监管稳健性视角（锚定多年历史均值）：
-
-$$
-PD_{\text{校准}} = PD \times \frac{\text{多年总体样本历史平均违约率}}{\text{建模样本历史平均违约率}}
-$$
-
-从前瞻性业务应用视角（锚定预期违约率）：
+在逻辑回归与评分卡框架 $\ln\left(\dfrac{PD}{1 - PD}\right) = \alpha + \beta X^T$ 中，债务人风险排序由特征系数向量 $\beta$ 决定，而整体违约水平（集中趋势）由常数项 $\alpha$ 控制。**规范做法是在 Log-Odds（对数赔率）空间平移截距 $\alpha \to \alpha'$**，既保证校准后的违约概率严格落在 $(0, 1)$ 区间内，又完全保持模型 KS/AUC 排序不变：
 
 $$
-PD_{\text{校准}} = PD \times \frac{\text{预期总体样本平均违约率}}{\text{建模样本历史平均违约率}}
+\ln\left(\frac{PD_{\text{校准}}}{1 - PD_{\text{校准}}}\right) = \alpha' + \beta X^T = \ln\left(\frac{PD}{1 - PD}\right) + \Delta\alpha
 $$
 
-在逻辑回归模型 $\ln\left(\dfrac{PD}{1 - PD}\right) = \alpha + \beta X^T$ 中，债务人风险排序由特征系数向量 $\beta$ 决定，而整体违约水平（集中趋势）由常数项 $\alpha$ 控制。因此集中趋势校准可通过调整截距项 $\alpha \to \alpha'$ 实现，同时保持模型 KS/AUC 排序不变：
+- **先验赔率修正近似解（Prior Correction）**：当偏差主要来源于正负样本重采样时，截距平移量近似为
 
-$$
-\ln\left(\frac{PD}{1 - PD}\right) = \alpha' + \beta X^T
-$$
+  $$
+  \Delta\alpha \approx \ln\left(\frac{CT / (1 - CT)}{\overline{PD}_{\text{sample}} / (1 - \overline{PD}_{\text{sample}})}\right)
+  $$
+
+- **组合均值精确校准**：由于 Sigmoid 函数的非线性，为使全组合校准后平均违约率精确等于目标 $CT$，生产中通常通过牛顿法或二分法数值求解 $\alpha'$，使得
+
+  $$
+  \frac{1}{N} \sum_{i=1}^{N} \frac{1}{1 + e^{-(\alpha' + \beta X_i^T)}} = CT
+  $$
+
+:::{warning}
+实务中偶见简单线性比例缩放 $PD_{\text{校准}} \approx PD \times \dfrac{CT}{\overline{PD}_{\text{sample}}}$，该近似仅在全体样本违约概率均极低时粗略可用；一旦 $CT > \overline{PD}_{\text{sample}}$，高风险客群线性放大后极易突破 `100%`（违背概率定义），生产校准务必采用上述 Log-Odds 截距校准法。
+:::
 
 ### 2.3 模型算法概率校准
 
@@ -77,6 +81,7 @@ $$
 :::{figure} ../img/score_card/calibration.png
 :width: 680px
 :align: center
+:alt: 逻辑回归、朴素贝叶斯、SVC与随机森林的概率校准可靠性曲线对比图
 
 常见分类算法的概率校准可靠性曲线对比（虚线对角线代表理想完美校准）
 :::
@@ -124,10 +129,10 @@ $$
 | BBB / Grade 4 | 0.40% | 1.00% | 0.65% | 中等偏低风险，正常经营状态下履约可靠 |
 | BB / Grade 5 | 1.00% | 2.50% | 1.60% | 中等风险，易受行业景气度或现金流波动影响 |
 | B / Grade 6 | 2.50% | 6.00% | 4.00% | 较高违约风险，需审慎控额或追加增信 |
-| CCC / Grade 7 | 6.00% | 15.00% | 9.50% | 高违约风险，原则上限制新增信用敞口 |
+| CCC / Grade 7 | 6.00% | < 100.00% | 12.00% | 极高违约风险，原则上禁止新增信用敞口（兜底承接全部非违约高危尾部） |
 | D / 违约级 | 100.00% | 100.00% | 100.00% | 已发生实质性违约 |
 
-*(上表为示意性 7 非违约级 + 1 违约级结构；实务中银行常细分至 12～20 个非违约子级，并采用 Beta 分布或等比缩放确定边界。)*
+*(上表为示意性 7 非违约级 + 1 违约级无缝覆盖结构，避免非违约高危客群出现未映射断层；实务中银行常细分至 12～20 个非违约子级，并采用几何级数或 Beta 分布设定边界。)*
 
 ### 3.3 主标尺开发与应用流程
 
@@ -163,6 +168,38 @@ flowchart LR
 - **地区维度**：按经济带或重点展业省份（如浙江、广东、上海、江苏、山东等）分别监测。
 
 > **实践难点提示**：跨机构或联合建模场景中，不同银行对「违约、关注、不良」的认定口径（如逾期 60 天 vs 90 天、本金逾期 vs 利息逾期、重组展期是否计入违约）往往存在差异，在测定长期平均违约率 CT 前必须先完成违约定义的口径对齐。
+
+## 5. 配套 `kivi` 概率校准与主标尺实操示例
+
+以下示例演示如何使用 `kivi.calibration` 精确求解长期中心趋势（CT）截距平移量、构造几何边界主标尺、映射信用等级并计算赫芬达尔集中度指数（详见 [kivi 概率校准与主标尺指南](https://gchensy.github.io/kivi/zh/user_guide/calibration.html)）：
+
+```python
+import numpy as np
+from kivi.datasets import make_applications
+from kivi.calibration import (
+    central_tendency_shift,
+    master_scale,
+    assign_grades,
+    herfindahl_index,
+)
+
+apps = make_applications(n_applicants=5_000, include_risk=True, rng=42)
+pd_raw = apps.loc[apps["approved"], "incumbent_pd"].to_numpy()
+
+# 1. 求解 Log-Odds 截距平移量，使组合平均违约率精确对齐长期中心趋势 CT = 4%
+shift = central_tendency_shift(pd_raw, central_tendency=0.04)
+pd_cal = 1.0 / (1.0 + np.exp(-(np.log(pd_raw / (1.0 - pd_raw)) + shift)))
+print(f"Log-Odds 截距调整量 = {shift:.4f}, 校准后均值 PD = {pd_cal.mean():.4%}")
+
+# 2. 构建 7 非违约级几何主标尺并完成全客群映射与集中度校验
+scale = master_scale(
+    [0.001, 0.003, 0.008, 0.02, 0.05, 0.12, 0.30],
+    labels=["AAA", "AA", "A", "BBB", "BB", "B", "CCC"],
+)
+grades = assign_grades(pd_cal, scale)
+print(scale)
+print("赫芬达尔指数 HHI =", round(float(herfindahl_index(grades.value_counts())), 4))
+```
 
 ---
 

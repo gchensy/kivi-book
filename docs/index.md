@@ -48,7 +48,7 @@ html_theme.sidebar_secondary.remove: true
 
 ## 知识体系全景
 
-全库按小微信贷业务与量化风控的自然演进链路划分为五大模块，共计 29 篇专题文档，支持按业务阶段循序精读或作为一线策略/建模手册随时检索。
+全库按小微信贷业务与量化风控的自然演进链路划分为五大模块，共计 32 篇专题文档，支持按业务阶段循序精读或作为一线策略/建模手册随时检索。
 
 ::::{grid} 1 1 2 3
 :gutter: 3
@@ -73,6 +73,7 @@ html_theme.sidebar_secondary.remove: true
 ```{rst-class} kivi-guides
 ```
 
+- {doc}`实控人个人征信 <data/personal_credit_report>`
 - {doc}`征信查询画像 <data/credit_bureau_queries>`
 - {doc}`税务数据与应用 <data/tax_data>`
 - {doc}`发票数据与风控 <data/invoice_data>`
@@ -88,6 +89,7 @@ html_theme.sidebar_secondary.remove: true
 
 - {doc}`标签与样本构造 <modeling/sample_design>`
 - {doc}`评分卡建设全流程 <modeling/scorecard>`
+- {doc}`树模型与 SHAP <modeling/gbdt_and_shap>`
 - {doc}`拒绝推断 <modeling/reject_inference>`
 - {doc}`概率校准与主标尺 <modeling/calibration_and_master_scale>`
 - {doc}`预期信用损失 ECL <modeling/ecl>`
@@ -103,6 +105,7 @@ html_theme.sidebar_secondary.remove: true
 - {doc}`额度策略管理 <strategy/credit_limit_strategy>`
 - {doc}`额度模型框架 <strategy/credit_limit_modeling>`
 - {doc}`决策树信贷规则 <strategy/decision_tree_rules>`
+- {doc}`策略实验与 Swap Set <strategy/strategy_experimentation>`
 - {doc}`渠道风控 <strategy/channel_risk>`
 - {doc}`小微反欺诈 <strategy/anti_fraud>`
 - {doc}`关联关系 <strategy/relationship_graph>`
@@ -134,44 +137,27 @@ html_theme.sidebar_secondary.remove: true
 :::
 ::::
 
-## 快速导航
+## 按角色推荐阅读路径
 
-::::{grid} 1 1 2 3
+不同岗位的风控从业者可按如下精选路径高效切入：
+
+::::{grid} 1 1 2 2
 :gutter: 3
 
-:::{grid-item-card} 入门与业务全景
-:link: intro/index
-:link-type: doc
-
-风控能力图谱、贷前/贷中/贷后流程、核心术语、信贷数据概览与普惠客户标签。
+:::{grid-item-card} 刚入行 / 业务转风控
+按 {doc}`intro/risk_basics` → {doc}`intro/credit_process` → {doc}`intro/glossary` → {doc}`intro/credit_data_overview` 顺序通读，先建立小微业务全局框架、核心术语与六大数据源地图。
 :::
 
-:::{grid-item-card} 数据源与小微指标体系
-:link: data/index
-:link-type: doc
-
-征信查询、税务数据、发票数据、数据埋点以及端到端小微指标工程实践。
+:::{grid-item-card} 建模与信用评级方向
+按 {doc}`data/indicator_practice` → {doc}`modeling/sample_design` → {doc}`modeling/scorecard` → {doc}`modeling/gbdt_and_shap` → {doc}`modeling/reject_inference` → {doc}`modeling/calibration_and_master_scale` → {doc}`modeling/ecl` 串联全链路建模与评级闭环。
 :::
 
-:::{grid-item-card} 评分卡与信用评级方法论
-:link: modeling/index
-:link-type: doc
-
-样本构建、评分卡全流程、拒绝推断、概率校准与主标尺、预期信用损失（ECL）。
+:::{grid-item-card} 风控策略与反欺诈方向
+重点精读 {doc}`data/personal_credit_report`、{doc}`data/credit_bureau_queries`、{doc}`data/tax_data`、{doc}`data/invoice_data`，再进入 {doc}`strategy/credit_limit_strategy`、{doc}`strategy/decision_tree_rules`、{doc}`strategy/strategy_experimentation`、{doc}`strategy/channel_risk`、{doc}`strategy/anti_fraud` 与 {doc}`strategy/relationship_graph`。
 :::
 
-:::{grid-item-card} 策略、授信额度与反欺诈
-:link: strategy/index
-:link-type: doc
-
-小微经营贷策略、额度策略与六维限额模型、决策树规则、渠道风控与关联反欺诈。
-:::
-
-:::{grid-item-card} 贷后、监控与盈利分析
-:link: operations/index
-:link-type: doc
-
-贷后催收、前后端模型监控、15 套监控报表、APR/IRR 盈利测算与智能化新场景。
+:::{grid-item-card} 贷后运营、监控与产品经理
+聚焦 {doc}`operations/post_loan_collection` → {doc}`operations/model_monitoring` → {doc}`operations/monitoring_reports` → {doc}`operations/profitability_analysis`，掌握资产质量巡检、模型治理红黄绿灯与 RAROC 盈利测算。
 :::
 ::::
 

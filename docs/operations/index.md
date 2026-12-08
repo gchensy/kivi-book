@@ -30,7 +30,7 @@
 :link: profitability_analysis
 :link-type: doc
 
-拆解利息收入与风险/资金/营销成本，基于真实投放案例演示 APR 与 IRR 双口径产品盈利性测算。
+拆解利息收入与风险/资金/营销成本，严格厘清放款口径、日均余额口径、APR/IRR 与 RAROC 风险定价测算。
 :::
 
 :::{grid-item-card} AI 与 RPA 在票税贷中的应用

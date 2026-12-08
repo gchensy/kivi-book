@@ -3,7 +3,7 @@
 > 基于银行对公/小微企业真实数据分层实践，系统演示从底层明细数据（DWD）到账户流水打标、时间窗口衍生（DWS）、交叉衍生与行业排名、样本宽表组装（ADS），再到单调性分箱与初步逻辑回归验证的完整指标体系建设链路。
 
 :::{note}
-本实践章节提炼自历史教学 Notebook（`00/01_小微指标体系构建框架与大数据实践`），已剔除冗余运行日志与过时接口调用，保留核心数据分层规范、业务逻辑、字段设计与可复用 Pandas 示例代码。若需在生产环境中直接调用成熟的分箱、WOE、评分卡及时间窗口特征 API，请参阅开源风控分析库 [kivi 官方文档](https://gchensy.github.io/kivi/)。
+本实践章节聚焦小微企业信贷风控的核心数据分层规范、业务逻辑、字段设计与可复用 Pandas 示例代码。若需在生产环境中直接调用成熟的分箱、WOE、评分卡及时间窗口特征 API，请参阅配套开源风控分析库 [kivi 官方文档](https://gchensy.github.io/kivi/)。
 :::
 
 ## 1. 整体架构与数仓分层
@@ -57,21 +57,21 @@ flowchart LR
 
 ## 2. 模拟数据构建（DWD 层）
 
-为了在脱敏环境下完整演示全链路，构造包含 $50{,}000$ 家模拟小微企业、违约率约为 $2\%$、时间跨度为 `20190131` 至 `20191231`（12 个月末快照）的虚拟数据集。
+为了在脱敏环境下完整演示全链路，构造包含 $5{,}000$ 家模拟小微企业、违约率约为 $2\%$、覆盖 `20190131` 至 `20191231` 共 12 个月末快照的面板数据集（共计 $60{,}000$ 条「企业 × 月末」观察记录）。
 
 ### 2.1 企业基础字段与业务映射
 
-| 字段名 | 业务含义 | 数值范围 / 枚举示例 |
+| 字段名 | 业务含义 | 数值范围 / 枚举示例（金额单位：元） |
 | :--- | :--- | :--- |
 | `scope` | 企业规模 | `1` 大、`2` 中、`3` 小、`4` 微 |
 | `industry` | 国民经济行业分类 | `C`（制造业）、`F51`（批发业）、`F52`（零售业） |
-| `nsr` / `zzc` | 年收入 / 总资产 | `[0, 1e5]` / `[0, 1e7]` |
-| `ygrs` / `year` | 员工人数 / 经营年限 | `[0, 500]` / `[0, 15]` |
-| `income` / `outcome` | 经营性回款 / 经营性支出 | `[1e5, 1e7]` |
-| `tax` / `wages` | 缴税金额 / 代发工资金额 | `[0, 1e5]` |
-| `loan` | 贷款余额 | `[0, 1e5]` |
+| `nsr` / `zzc` | 年收入 / 总资产 | `[1e5, 1e7]` / `[5e5, 5e7]` |
+| `ygrs` / `year` | 员工人数 / 经营年限 | `[1, 500]` / `[0, 15]` |
+| `income` / `outcome` | 月度经营性回款 / 经营性支出 | `[1e4, 1e6]` |
+| `tax` / `wages` | 月度缴税金额 / 代发工资金额 | `[0, 5e4]` |
+| `loan` | 月末贷款余额（存量指标） | `[0, 2e6]` |
 
-### 2.2 生成明细表与流水映射示例
+### 2.2 生成多月面板明细表与流水映射示例
 
 ```python
 from hashlib import md5
@@ -101,10 +101,10 @@ def rescale(series: pd.Series, low: float, high: float, direction: int = 1) -> p
     return (low + (s - s.min()) / (s.max() - s.min()) * (high - low)).round(2)
 
 
-# 1. 生成 5 万条不均衡模拟样本（约 2% 坏样本）
-n_samples = 50_000
+# 1. 生成 5,000 家模拟小微企业基准画像（约 2% 坏样本）
+n_entities = 5_000
 X, y = make_classification(
-    n_samples=n_samples,
+    n_samples=n_entities,
     n_features=10,
     n_informative=10,
     n_redundant=0,
@@ -113,31 +113,40 @@ X, y = make_classification(
     random_state=2,
 )
 cols = ["scope", "income", "loan", "wages", "year", "ygrs", "zzc", "tax", "outcome", "nsr"]
-df_data = pd.DataFrame(X, columns=cols)
-df_data["target"] = y
+df_ent = pd.DataFrame(X, columns=cols)
+df_ent["target"] = y
 
-# 2. 映射至真实业务量纲
-df_data["scope"] = rescale(df_data["scope"], 1, 4, direction=-1).astype(int)
-df_data["nsr"] = rescale(df_data["nsr"], 0, 1e5, 1)
-df_data["zzc"] = rescale(df_data["zzc"], 0, 1e7, 1)
-df_data["ygrs"] = rescale(df_data["ygrs"], 0, 500, 1)
-df_data["year"] = rescale(df_data["year"], 0, 15, 1)
-df_data["wages"] = rescale(df_data["wages"], 0, 1e5, 1)
-df_data["loan"] = rescale(df_data["loan"], 0, 1e5, 1)
-df_data["income"] = rescale(df_data["income"], 1e5, 1e7, -1)
-df_data["outcome"] = rescale(df_data["outcome"], 1e5, 1e7, 1)
-df_data["tax"] = rescale(df_data["tax"], 0, 1e5, -1)
+# 2. 映射至统一量纲（金额统一为元）
+df_ent["scope"] = rescale(df_ent["scope"], 1, 4, direction=-1).astype(int)
+df_ent["nsr"] = rescale(df_ent["nsr"], 1e5, 1e7, 1)
+df_ent["zzc"] = rescale(df_ent["zzc"], 5e5, 5e7, 1)
+df_ent["ygrs"] = rescale(df_ent["ygrs"], 1, 500, 1).astype(int)
+df_ent["year"] = rescale(df_ent["year"], 0, 15, 1)
+df_ent["wages"] = rescale(df_ent["wages"], 0, 5e4, 1)
+df_ent["loan"] = rescale(df_ent["loan"], 0, 2e6, 1)
+df_ent["income"] = rescale(df_ent["income"], 1e4, 1e6, -1)
+df_ent["outcome"] = rescale(df_ent["outcome"], 1e4, 1e6, 1)
+df_ent["tax"] = rescale(df_ent["tax"], 0, 5e4, -1)
 
 rng = np.random.default_rng(42)
 dates = month_end_dates("20190131", "20191231")
-df_data["uuid"] = [make_uuid(i) for i in range(n_samples)]
-df_data["load_date"] = rng.choice(dates, size=n_samples)
-df_data["industry"] = rng.choice(["C", "F51", "F52"], size=n_samples)
+df_ent["uuid"] = [make_uuid(i) for i in range(n_entities)]
+df_ent["industry"] = rng.choice(["C", "F51", "F52"], size=n_entities)
 
-# 3. 拆分 DWD 明细表：基本信息、贷款台账、对公流水长表、违约标签
+# 3. 展开为 12 个月末快照面板，并为月度流水与余额叠加合理月际波动
+panel_frames = []
+for dt in dates:
+    m = df_ent.copy()
+    m["load_date"] = dt
+    for flow_col in ("income", "outcome", "tax", "wages", "loan"):
+        m[flow_col] = (m[flow_col] * rng.uniform(0.85, 1.15, size=n_entities)).round(2)
+    panel_frames.append(m)
+df_data = pd.concat(panel_frames, ignore_index=True)
+
+# 4. 拆分 DWD 明细表：基本信息、贷款台账、对公流水长表、观察日违约标签
 df_basic = df_data[["uuid", "load_date", "scope", "year", "ygrs", "zzc", "nsr", "industry"]]
 df_loan = df_data[["uuid", "load_date", "loan"]].assign(dkzt="未结清")
-df_target = df_data[["uuid", "load_date", "target"]]
+df_target = df_ent[["uuid", "target"]].assign(load_date="20191231")
 
 df_account_long = df_data.melt(
     id_vars=["uuid", "load_date"],
@@ -200,7 +209,8 @@ df_account_wide = wide_je.join(wide_cnt, rsuffix="_cnt").reset_index()
 以观察时点 `20191231` 回溯为例，对流水指标与贷款余额分别构造**近 3 个月、近 6 个月、近 9 个月、近 12 个月**四个滚动窗口。
 
 :::{important}
-所有时间窗口聚合必须严格满足 **Point-in-Time（时点一致性）** 原则：仅使用观察日当日及之前的历史快照，严禁跨观察日使用未来流水或贷后信息。
+1. **Point-in-Time（时点一致性）**：所有时间窗口聚合必须严格使用观察日当日及之前的历史快照，严禁跨观察日引入未来流水或贷后信息；
+2. **区分流量与存量聚合口径**：账户回款、支出、纳税、工资等**流量（Flow）指标**适合按窗口求和（`sum`）；贷款余额等**时点存量（Stock）指标**严禁跨月直接求和，应按窗口取均值（`mean`）、峰值（`max`）或月末时点值（`last`）。
 :::
 
 ```python
@@ -217,13 +227,14 @@ def aggregate_windows(
     feature_cols: List[str],
     windows: list[tuple[str, List[str]]],
     snapshot_date: str,
+    agg_func: str = "sum",
 ) -> pd.DataFrame:
     """按多时间窗口汇总指标并转换为 DWS 长表格式。"""
     frames = []
     for wind_name, wind_dates in windows:
         sub = df.loc[df["load_date"].isin(wind_dates), ["uuid", *feature_cols]]
-        agg = sub.groupby("uuid")[feature_cols].sum()
-        agg.columns = [f"{c}_{wind_name}" for c in feature_cols]
+        agg = sub.groupby("uuid")[feature_cols].agg(agg_func)
+        agg.columns = [f"{c}_{agg_func}_{wind_name}" for c in feature_cols]
         frames.append(agg)
 
     wide = pd.concat(frames, axis=1).reset_index()
@@ -233,8 +244,18 @@ def aggregate_windows(
 
 
 account_cols = [c for c in df_account_wide.columns if c not in ("uuid", "load_date")]
-dws_account_long = aggregate_windows(df_account_wide, account_cols, time_windows, "20191231")
-dws_loan_long = aggregate_windows(df_loan, ["loan"], time_windows, "20191231")
+# 流量指标（流水金额与频次）按窗口求和
+dws_account_long = aggregate_windows(
+    df_account_wide, account_cols, time_windows, "20191231", agg_func="sum"
+)
+# 存量指标（贷款余额）按窗口取均值与峰值，避免跨月重复累加
+dws_loan_mean = aggregate_windows(
+    df_loan, ["loan"], time_windows, "20191231", agg_func="mean"
+)
+dws_loan_max = aggregate_windows(
+    df_loan, ["loan"], time_windows, "20191231", agg_func="max"
+)
+dws_loan_long = pd.concat([dws_loan_mean, dws_loan_max], ignore_index=True)
 ```
 
 使用**长表（`uuid`, `load_date`, `var_name`, `values`）**存储 DWS 指标有两大工程优势：
@@ -254,59 +275,105 @@ df_index_wide = df_index_long.pivot_table(
     index=["uuid", "load_date"], columns="var_name", values="values"
 ).reset_index()
 
-df_index = df_basic.drop(columns="load_date").merge(df_index_wide, on="uuid")
+# 按 ["uuid", "load_date"] 联合主键关联，严格保证多期面板的时点一致性
+df_index = df_basic.merge(df_index_wide, on=["uuid", "load_date"], how="inner")
 ```
 
 ### 5.2 交叉衍生（杠杆率）与缺失值特殊编码
 
-小微风控中，比率类指标（如「贷款余额 / 经营回款」即收入杠杆率）常遇到分子或分母为空的情况。直接填 `0` 或直接置 `NaN` 会混淆不同缺失语义：
+小微风控中，比率类指标（如「月均贷款余额 / 累计经营回款」即收入杠杆率）常遇到分子或分母为空的情况。直接填 `0` 或直接置 `NaN` 会混淆不同缺失语义，**更切忌用极小正小数（如 `1e-8`）编码**——否则连续分箱会将「有贷无回款」的高危客户与真实低杠杆优质客户混入同一区间。标准做法是使用**互不重叠的负数哨兵码（`special_codes`）**，并在分箱阶段将其独立成箱：
 
-| 分子（负债 `a`） | 分母（收入 `b`） | 特殊编码约定 | 业务语义 |
+| 分子（负债 `a`） | 分母（收入 `b`） | 哨兵编码约定 | 业务语义 |
 | :--- | :--- | :--- | :--- |
-| 缺失 | 缺失 | 特殊码（如 `1e-9`） | 无负债且无回款记录（信息极少） |
-| 缺失 | 正常 | 特殊码（如 `1e-7`） | 有经营回款但无贷款余额（通常资质较好） |
-| 正常 | 缺失 | 特殊码（如 `1e-8`） | 有贷款余额但无经营回款（通常风险偏高） |
-| 正常 | 正常（非零） | $a / b$ | 实际收入负债杠杆率 |
+| 缺失 | 缺失 | `-999.0` | 无负债且无回款记录（信息极少） |
+| 缺失 | 正常 | `-997.0` | 有经营回款但无贷款余额（通常资质较好） |
+| 正常 | 缺失或为 0 | `-998.0` | 有贷款余额但无经营回款（通常风险偏高） |
+| 正常 | 正常（非零） | $a / b$ | 实际收入负债杠杆率（非负连续值） |
 
 ```python
 def safe_ratio(a: pd.Series, b: pd.Series) -> pd.Series:
-    """区分分子/分母不同缺失情形的比率衍生。"""
+    """使用独立负数哨兵码区分分子/分母缺失语义的比率衍生。"""
     both_na = a.isna() & b.isna()
     a_na = a.isna() & b.notna()
     b_na = a.notna() & (b.isna() | (b == 0))
     return pd.Series(
-        np.select([both_na, a_na, b_na], [1e-9, 1e-7, 1e-8], default=a / b),
+        np.select([both_na, a_na, b_na], [-999.0, -997.0, -998.0], default=a / b),
         index=a.index,
     )
 
 
 for w in ("last_3m", "last_6m", "last_9m", "last_12m"):
-    df_index[f"income_level_{w}"] = safe_ratio(df_index[f"loan_{w}"], df_index[f"income_{w}"])
+    df_index[f"income_level_{w}"] = safe_ratio(
+        df_index[f"loan_mean_{w}"], df_index[f"income_sum_{w}"]
+    )
 ```
 
-### 5.3 同行业相对排名衍生
+### 5.3 同行业相对分位数衍生
 
-不同行业的流水量级与税负率天然存在显著差异（例如批发业流水大、毛利低，制造业固定资产重），因此构造行业内排名（或行业分位数）可以剥离行业量纲干扰：
+不同行业的流水量级与税负率天然存在显著差异（例如批发业流水大、毛利低，制造业固定资产重）。构造**行业内百分位排名（`pct=True`，值域 $(0, 1]$）**而非绝对整数名次，既可剥离行业量纲干扰，又能避免训练集、OOT 与线上样本量变化引起的排名分布漂移（生产部署时可进一步锚定训练集的行业分位数切点）：
 
 ```python
-for col in ("loan_last_12m", "income_last_12m", "outcome_last_12m", "tax_last_12m"):
-    df_index[f"{col}_industry_rank"] = df_index.groupby("industry")[col].rank(ascending=False)
+rank_cols = (
+    "loan_mean_last_12m",
+    "income_sum_last_12m",
+    "outcome_sum_last_12m",
+    "tax_sum_last_12m",
+)
+for col in rank_cols:
+    df_index[f"{col}_industry_pct"] = df_index.groupby("industry")[col].rank(
+        ascending=False, pct=True
+    )
 
-# 关联违约标签形成 ADS 建模宽表
-df_sample = df_index.merge(df_target[["uuid", "target"]], on="uuid")
+# 按 ["uuid", "load_date"] 关联违约标签形成 ADS 建模宽表
+df_sample = df_index.merge(df_target[["uuid", "load_date", "target"]], on=["uuid", "load_date"])
 ```
 
 ## 6. 分箱验证与初步模型拟合
 
 完成 `ads.t_sample_credit_pre_a` 建模样本组装后，进入指标有效性检验闭环：
 
-1. **批量自动分箱与单调性筛选**：对宽表内候选指标执行决策树分箱与单调重分箱，保留满足「单调上升」或「单调下降」且具备业务解释性的变量；
-2. **WOE / 指标分值映射**：将原始特征值转换为 WOE 或分箱分值；
-3. **逻辑回归初步拟合与评估**：检查回归系数符号一致性、p 值显著性，并绘制 ROC 与 KS 曲线检验区分度。
+1. **批量自动分箱与单调性筛选**：对宽表内候选指标执行决策树或单调分箱，保留满足「单调上升」或「单调下降」且具备业务解释性的变量；
+2. **WOE / 指标分值映射**：将原始特征值转换为 WOE（同时将 `-999/-998/-997` 等负数哨兵码独立成箱）；
+3. **逻辑回归初步拟合与评估**：检查回归系数符号一致性、p 值显著性，并计算 AUC 与 KS 检验区分度。
+
+以下承接第 5 节组装好的 `df_sample` 宽表，使用 `kivi` 完成端到端单调分箱、WOE 转换与初步逻辑回归验证：
+
+```python
+from kivi.binning import monotonic_edges, cut
+from kivi.woe import woe_table, woe_transform
+from kivi.selection import logistic_regression
+from kivi.metrics import roc_auc, ks
+
+candidate_cols = [
+    "year",
+    "income_sum_last_12m",
+    "tax_sum_last_12m",
+    "loan_mean_last_12m",
+    "income_level_last_12m",
+]
+special_codes = [-999.0, -998.0, -997.0]
+
+woe_X = pd.DataFrame(index=df_sample.index)
+y_sample = df_sample["target"].astype(int)
+
+for col in candidate_cols:
+    edges = monotonic_edges(df_sample[col], y_sample, max_bins=5, special=special_codes)
+    binned = cut(df_sample[col], edges, special=special_codes)
+    tbl = woe_table(binned, y_sample)
+    woe_X[col] = woe_transform(binned, tbl)
+
+lr_summary = logistic_regression(woe_X, y_sample)
+print(lr_summary[["coef", "p_value"]].round(4))
+
+logit_pred = float(lr_summary.loc["intercept", "coef"]) + woe_X @ lr_summary.loc[candidate_cols, "coef"]
+prob_pred = 1.0 / (1.0 + np.exp(-logit_pred))
+print(f"ROC AUC = {roc_auc(prob_pred, y_sample):.4f}, KS = {ks(prob_pred, y_sample):.4f}")
+```
 
 :::{figure} ../img/practice/sme_indicator_roc_ks.png
 :width: 680px
 :align: center
+:alt: 小微指标体系初步逻辑回归拟合效果ROC曲线与KS区分度
 
 小微指标体系初步逻辑回归拟合效果示例（ROC 曲线与 KS 区分度）
 :::
@@ -329,3 +396,4 @@ df_sample = df_index.merge(df_target[["uuid", "target"]], on="uuid")
 - 样本空间设计与表现期充足性验证：参见 [标签定义与样本构造](../modeling/sample_design.md)
 - 评分卡分箱、共线性检验与分数映射：参见 [评分卡建设全流程](../modeling/scorecard.md)
 - 线上模型稳定性监控与报表体系：参见 [评分卡模型监控](../operations/model_monitoring.md) 与 [风控监控报表体系](../operations/monitoring_reports.md)
+- 配套 Python 时间窗口与分箱 API：参阅 [kivi 时点特征指南](https://gchensy.github.io/kivi/zh/user_guide/features.html) 与 [kivi 分箱指南](https://gchensy.github.io/kivi/zh/user_guide/binning.html)

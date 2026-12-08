@@ -3,7 +3,7 @@
 > 系统阐述标准信用评分卡（A/B/C 卡）的逻辑回归数学原理、自动分箱与单调性校验、WOE/分数转换、单变量分析、相关性与 VIF 共线性筛选、模型拟合评估以及权重/概率分数映射的完整实务流程。
 
 :::{tip}
-本章节侧重**评分卡业务方法论与完整流程拆解**（已合并整理原 `score_card.md`、`评分卡流程.md` 与 `card_utils.md`）。若需在 Python 中使用最新稳定 API 完成分箱、WOE、VIF、评分卡构建与 JSON 生产化导出，请参阅 [kivi 官方文档](https://gchensy.github.io/kivi/)。
+本章节系统拆解标准信用评分卡的业务方法论与完整流程。若需在 Python 中直接调用成熟 API 完成分箱、WOE、VIF、评分卡构建与 JSON 生产化导出，请参阅配套开源风控分析库 [kivi 官方文档](https://gchensy.github.io/kivi/)。
 :::
 
 ## 1. 逻辑回归与评分卡数学原理
@@ -73,15 +73,25 @@ A &= \text{Base\_score} + B \times \ln(\text{Odds}_0)
 \end{aligned}
 $$
 
-生产落地上线时，将基础分与各特征所落分箱对应的分值逐项相加，即得客户最终评分：
+生产落地上线时，可将总评分拆解为**基础分（Base Points）**与**各特征对应分箱得分**之和，便于以静态评分表形式部署到决策引擎：
 
 $$
-\text{Score} = A - B(\theta_0 + \theta_1 x_1 + \dots + \theta_n x_n)
+\begin{aligned}
+\text{BasePoints} &= A - B \cdot b \\
+\text{Points}_{i, j} &= -B \cdot \theta_i \cdot \text{WOE}_{i, j} \\
+\text{Score} &= \text{BasePoints} + \sum_{i=1}^{n} \text{Points}_{i, j(x_i)}
+\end{aligned}
 $$
+
+其中 $\theta_i$ 为第 $i$ 个特征的逻辑回归系数，$\text{WOE}_{i, j}$ 为该特征第 $j$ 个分箱的证据权重，$j(x_i)$ 表示样本特征值 $x_i$ 所落入的分箱编号。
 
 ## 2. 评分卡建设全流程实践
 
-在正式进入建模前，需先完成样本构建与四大基础检查（违约迁徙、违约标签、观察期、表现期），详见 [标签定义与样本构造](sample_design.md)。以下以经典银行数据为例展示评分卡各环节的方法与判别标准。
+在正式进入建模前，需先完成样本构建与四大基础检查（违约迁徙、违约标签、观察期、表现期），详见 [标签定义与样本构造](sample_design.md)。
+
+:::{note}
+**示例数据说明**：以下数值表格与图表沿用公开银行数据集（UCI Bank Marketing：`age`、`balance`、`campaign`、`duration`、`previous`、`pdays` 等字段）演示分箱、WOE、VIF 与逻辑回归评分卡的标准工作流。实际小微企业信贷生产建模须替换为脱敏企业经营与征信宽表（参见 {doc}`../data/indicator_practice`），并严格剔除类似营销通话时长 `duration` 这类事后信息泄露变量。
+:::
 
 ### 2.1 指标自动分箱与业务判别
 
@@ -92,6 +102,7 @@ $$
 :::{figure} ../img/score_card/woe.png
 :width: 680px
 :align: center
+:alt: 评分卡自动分箱结果表示例，含分箱区间、好坏样本数、违约率、WOE与IV
 
 分箱结果表示例（展示分箱区间、好坏样本数、违约率、WOE 与 IV）
 :::
@@ -126,12 +137,14 @@ $$
 ::::{div} doc-figure-pair
 :::{figure} ../img/score_card/row_val.png
 :align: center
+:alt: 分箱映射前的原始连续指标数值表
 
 原始指标数值示例
 :::
 
 :::{figure} ../img/score_card/score_val.png
 :align: center
+:alt: 分箱映射后的特征WOE与分箱分值表
 
 映射后的指标分数值示例
 :::
@@ -158,6 +171,7 @@ $$
 :::{figure} ../img/score_card/mon_rebin.png
 :width: 780px
 :align: center
+:alt: 单个指标人工重分箱后的单调性与WOE分布分析图
 
 单个指标重分箱分析示例
 :::
@@ -203,11 +217,15 @@ $$
 | `day` | 1.6877 | 1.6861 | 1.6664 | 1.5828 |
 | `pdays` | 81.3612 | 5.0707 | **3.4380** | — |
 
-依次剔除 `previous` → `age` → `pdays` 后，所有保留变量的 VIF 均降至 3 以下。
+依次剔除 `previous` → `age` → `pdays` 后，剩余变量的数值 VIF 均降至 3 以下。
 
-#### 2.4.3 多变量逻辑回归拟合与符号检验
+:::{caution}
+**工程排坑提示（VIF 计算务必包含常数项）**：观察上表可发现一个极具教学意义的反常现象——在相关性矩阵中 `age` 与其余所有特征的 Pearson 相关系数均小于 `0.06`，其真实共线性应接近 `1.0`，但在 Step 1 中的 VIF 却高达 `8.01`。根因在于直接对非零均值特征（如正向分箱分值）调用 `statsmodels.variance_inflation_factor` 时**未添加截距列（`sm.add_constant(X)`）**，导致无截距回归虚高放大 VIF 并误删有效特征。在生产代码中计算 VIF 前务必显式补加常数列，同时保留 `previous` 与 `pdays` 中 IV 更高的一个即可。
+:::
 
-使用特征分值拟合逻辑回归的统计汇总示例：
+#### 2.4.3 多变量逻辑回归全变量初拟合与符号检验
+
+为直观展示多重共线性与无效特征对系数符号的影响，下表列出**未剔除冗余变量前的全量特征初拟合**统计汇总：
 
 | 变量 | 系数 (`coef`) | 标准误 (`std err`) | $z$ 统计量 | $P > \lvert z \rvert$ | 95% 置信区间 |
 | :--- | ---: | ---: | ---: | ---: | :--- |
@@ -235,6 +253,7 @@ $$
 :::{figure} ../img/score_card/roc.png
 :width: 480px
 :align: center
+:alt: 逻辑回归评分卡ROC曲线与KS区分度评估图
 
 逻辑回归评分卡 ROC 曲线示例（示例中 AUC = 0.86，KS = 0.56）
 :::
@@ -277,12 +296,14 @@ $$
 ::::{div} doc-figure-pair
 :::{figure} ../img/score_card/score_dist.png
 :align: center
+:alt: 评分卡映射后好坏样本信用分数分布直方图
 
 映射后的信用分数好坏样本分布
 :::
 
 :::{figure} ../img/score_card/score_roc.png
 :align: center
+:alt: 映射后信用分数的ROC与KS区分度曲线
 
 映射后分数的 ROC / KS 评估曲线
 :::
@@ -297,3 +318,50 @@ $$
 1. **入模指标数量**：受限于逻辑回归线性结构与业务可解释性要求，单个评分卡模型通常纳入 **5～30 个** 核心变量；
 2. **样本切分规范**：严格划分 **训练集（Train）**、**同时间测试集（Test）** 与 **跨时间验证集（OOT）**，严防信息泄露；
 3. **总模型与子模型结构**：针对小微企业多数据源、覆盖率参差不齐的特点，建议拆分为「基础工商、流水存款、税票经营、征信负债、关联风险」等子模型，再按数据可用性动态加权汇聚为总模型分。
+
+## 4. 配套 `kivi` 评分卡端到端实操示例
+
+以下示例演示如何使用 `kivi` 在 25 行内完成单调分箱、WOE 编码、VIF 共线性检查、逻辑回归拟合、标准 PDO 评分表生成及单样本评分计算（完整教程请参阅 [kivi 评分卡指南](https://gchensy.github.io/kivi/zh/user_guide/scorecard.html)）：
+
+```python
+import pandas as pd
+from kivi.datasets import make_applications
+from kivi.binning import monotonic_edges, cut
+from kivi.woe import woe_table, woe_transform
+from kivi.selection import vif, logistic_regression
+from kivi.scorecard import points_table, woe_to_points
+
+# 1. 加载模拟放款样本
+apps = make_applications(n_applicants=5_000, rng=42)
+booked = apps.loc[apps["approved"]].reset_index(drop=True)
+cols = ["age", "income", "debt_to_income", "inquiries"]
+y = booked["target"].astype(int)
+
+# 2. 单调分箱与 WOE 映射
+woe_tables, woe_df = {}, pd.DataFrame(index=booked.index)
+for c in cols:
+    edges = monotonic_edges(booked[c], y, max_bins=5)
+    binned = cut(booked[c], edges)
+    tbl = woe_table(binned, y)
+    woe_tables[c] = tbl
+    woe_df[c] = woe_transform(binned, tbl)
+
+# 3. 多重共线性检查（VIF）与逻辑回归拟合
+print("VIF:\n", vif(woe_df).round(3))
+lr = logistic_regression(woe_df, y)
+coefs = lr.loc[cols, "coef"]
+intercept = float(lr.loc["intercept", "coef"])
+
+# 4. 生成标准 PDO 评分卡对照表并计算逐变量得分（基础分 600，基准 Odds=0.05，PDO=40）
+card_table = points_table(woe_tables, coefs, intercept, pdo=40, base_score=600, base_odds=0.05)
+sample_points = woe_to_points(woe_df, coefs, intercept, pdo=40, base_score=600, base_odds=0.05)
+print(card_table.head(6))
+print("样本总分均值:", round(float(sample_points.sum(axis=1).mean()), 1))
+```
+
+## 延伸阅读
+
+- 非线性树模型（GBDT）与 SHAP 可解释性协同：参见 {doc}`gbdt_and_shap`
+- 样本选择偏差修正方法：参见 {doc}`reject_inference`
+- 模型概率校准、长期中心趋势 CT 与主标尺映射：参见 {doc}`calibration_and_master_scale`
+- 上线后 PSI/CSI 与区分度监控：参见 {doc}`../operations/model_monitoring`

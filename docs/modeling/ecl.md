@@ -9,6 +9,7 @@
 :::{figure} ../img/bank/expected_loss.png
 :width: 780px
 :align: center
+:alt: 预期信用损失EL等于PD乘以EAD乘以LGD测算框架图
 
 预期损失（EL = PD × EAD × LGD）测算框架
 :::
@@ -64,19 +65,59 @@ $$
 
 - **回收现金流**：通过构建历史累积回收率表现窗口，动态追踪违约债项的回收轨迹；当累积回收率趋于收敛稳定时，确定回收观察截止点；
 - **回收成本**：既涵盖直接成本（清收外包费、诉讼与执行费、抵押物处置费用），也包含间接成本（管理或催收违约债项分摊的通用运营成本）；
-- **折现率（$r$）**：反映资金的时间价值，用以度量因客户拖欠导致资金长期占用所产生的机会成本。
+- **折现率（$r$）**：反映资金的时间价值，在 IFRS 9 下采用贷款初始确认时的**实际利率（EIR）**折现；在巴塞尔内部评级法（IRB）资本计量中，还需额外测算经济下行周期的**衰退期 LGD（Downturn LGD）**以体现监管审慎性。
 
 ## 5. IFRS 9 预期信用损失（ECL）计算
 
-在新金融工具会计准则（IFRS 9 / CAS 22）框架下，金融机构需依据金融工具的风险分组与信用风险阶段（Stage 1 未来 12 个月 / Stage 2 与 Stage 3 整个存续期），结合各未来时点对应的边际违约概率 $PD_t$、违约损失率 $LGD_t$、违约风险暴露 $EAD_t$ 与时间折现因子 $DF_t$，汇总计算预期信用损失：
+在新金融工具会计准则（IFRS 9 / CAS 22）框架下，金融机构须依据金融资产自初始确认后信用风险的变化将其划分为三个阶段，并结合乐观/基准/悲观等多宏观情景概率加权计量预期信用损失：
+
+| 信用风险阶段 | 典型判定标准 | 减值计量期限 |
+| :--- | :--- | :--- |
+| **Stage 1（正常阶段）** | 初始确认后信用风险未显著增加（如当前正常或逾期 < 30 天） | 未来 **12 个月**预期信用损失 |
+| **Stage 2（风险显著增加 · SICR）** | 信用风险显著增加但尚未发生减值（如逾期 ≥ 30 天兜底红线，或评级显著下迁/PD 相对增幅突破阈值） | **整个存续期（Lifetime）**预期信用损失 |
+| **Stage 3（已发生信用减值）** | 已实质违约或发生信用减值（如逾期 ≥ 90 天或五级分类进入不良） | **整个存续期**预期信用损失（$PD = 100\%$） |
+
+多期存续期预期信用损失计算公式如下：
 
 $$
 ECL = \sum_{t=1}^{T} EAD_t \cdot PD_t \cdot LGD_t \cdot DF_t
 $$
 
+其中 $PD_t = S(t-1) - S(t)$ 为第 $t$ 期的**条件/边际违约概率**（由多期存活曲线 $S(t)$ 差分得到），$DF_t = (1 + \text{EIR})^{-t}$ 为按实际利率计算的折现因子。
+
 :::{tip}
-关于多期存活曲线、Stage 划分及 IFRS 9 存续期 ECL 的 Python 工程计算方法，可参考 [kivi 存续期 PD 与预期信用损失指南](https://gchensy.github.io/kivi/zh/user_guide/lifetime.html)。
+关于多期存活曲线、Stage 划分及 IFRS 9 存续期 ECL 的 Python 工程计算方法，可参考 [kivi 存续期 PD 与预期信用损失指南](https://gchensy.github.io/kivi/zh/user_guide/lifetime.html) 与 [kivi LGD 建模指南](https://gchensy.github.io/kivi/zh/user_guide/lgd.html)。
 :::
+
+## 6. 配套 `kivi` 阶段划分与多期 ECL 测算示例
+
+```python
+from kivi.lifetime import significant_increase, assign_stages, expected_credit_loss
+
+# 1. 判定信用风险是否显著增加（SICR：相对增幅 >= 2 倍且绝对增幅 >= 2%）并分配 IFRS 9 Stage
+sicr = significant_increase(
+    probability=[0.01, 0.04, 0.08],
+    origination_probability=[0.01, 0.01, 0.02],
+    relative=2.0,
+    absolute=0.02,
+)
+stages = assign_stages(sicr, days_past_due=[0, 15, 95])
+print("三笔贷款 IFRS 9 阶段划分:", list(stages))
+
+# 2. 计算 3 期存续期折现预期信用损失（二维输入：账户数 × 期数）
+ecl = expected_credit_loss(
+    probability=[[0.01, 0.015, 0.02]],
+    lgd=[[0.45, 0.45, 0.45]],
+    ead=[[100_000.0, 70_000.0, 35_000.0]],
+    rate=0.06,
+)
+print(f"3 期存续期折现 ECL = {float(ecl[0]):,.2f} 元")
+```
+
+## 延伸阅读
+
+- 违约概率校准、长期中心趋势 CT 与主标尺映射：参见 {doc}`calibration_and_master_scale`
+- 基于预期信用损失的产品盈利性与风险定价测算：参见 {doc}`../operations/profitability_analysis`
 
 ---
 

@@ -33,6 +33,13 @@
 利用浅层决策树自动挖掘高风险阈值边界、转译为可执行规则代码以及多规则体系概率一致性校验。
 :::
 
+:::{grid-item-card} 策略实验与 Swap Set 评估
+:link: strategy_experimentation
+:link-type: doc
+
+冠军-挑战者（Champion-Challenger）A/B 分流实验、Swap Set 置换矩阵定量拆解、放水边界与灰度熔断。
+:::
+
 :::{grid-item-card} 渠道风控管理
 :link: channel_risk
 :link-type: doc
@@ -70,6 +77,7 @@ sme_loan_strategy
 credit_limit_strategy
 credit_limit_modeling
 decision_tree_rules
+strategy_experimentation
 channel_risk
 anti_fraud
 relationship_graph

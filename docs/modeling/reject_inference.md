@@ -22,12 +22,14 @@
 ::::{div} doc-figure-pair
 :::{figure} ../img/score_card/reject_inference_01.png
 :align: center
+:alt: 硬截断法不同坏样本标记比例下的模型区分度迭代曲线视角一
 
 截断比例与模型效果迭代曲线（视角一）
 :::
 
 :::{figure} ../img/score_card/reject_inference_02.png
 :align: center
+:alt: 硬截断法不同坏样本标记比例下的模型区分度迭代曲线视角二
 
 截断比例与模型效果迭代曲线（视角二）
 :::
@@ -52,6 +54,47 @@
 1. **历史拒绝率较高**（例如审批通过率低于 $50\%$），通过样本与全量申请客群的特征分布（PSI）存在明显差异；
 2. **计划下沉客群或放宽准入阈值**，需要将模型排序能力向原先被拒绝的次优分数段外推；
 3. **具备部分外部验证锚点**（如放开小比例随机「放水测试组 / Swap-in 样本」，或借助多头/三方征信事后表现校准拒绝客群的真实违约率），能够客观检验拒绝推断是否真正提升了全量排序能力。
+
+:::{important}
+**理论前提与避坑提示（MAR vs MNAR）**：如果历史审批拒绝完全由已入模的可观测特征 $X$ 决定（即满足随机缺失假设 MAR），理论上基于 KGB 样本拟合的逻辑回归条件概率 $P(Y \mid X)$ 已经是一致的；此时在缺乏外部真实违约锚点（如 Swap-in 样本或三方征信事后表现）的情况下，强行使用硬截断或模糊展开往往只是在放大 KGB 模型自身的推断误差，反而可能拉低 OOT 区分度。拒绝推断真正发挥价值的场景在于存在不可观测选择偏差（MNAR，如人工信审或未入模规则拦截）且配合外部实证校准。
+:::
+
+## 5. 配套 `kivi` 拒绝推断实操示例
+
+以下示例演示使用 `kivi.reject_inference` 对被拒申请样本（`approved=False`）执行**模糊展开（Fuzzy Augmentation）**与**分段法（Parceling）**伪标签构造：
+
+```python
+from kivi.datasets import make_applications
+from kivi.binning import bin_edges
+from kivi.reject_inference import fuzzy_augmentation, parceling
+
+apps = make_applications(n_applicants=5_000, include_risk=True, rng=42)
+booked = apps.loc[apps["approved"]].reset_index(drop=True)
+rejected = apps.loc[~apps["approved"]].reset_index(drop=True)
+
+# 1. 模糊展开法：每条被拒样本展开为好/坏两条带权记录（factor=1.3 反映隐性风险溢价）
+fa_weights = fuzzy_augmentation(rejected["incumbent_pd"], factor=1.3)
+print("模糊展开记录数:", len(fa_weights), "，加权坏样本率:", round(float((fa_weights["target"] * fa_weights["weight"]).sum() / fa_weights["weight"].sum()), 4))
+
+# 2. 分段法（Parceling）：以通过样本分位边界切段，将各段违约率放大后映射至被拒样本
+edges = bin_edges(booked["age"], bins=4)
+parc = parceling(
+    booked["age"],
+    booked["target"].astype(int),
+    rejected["age"],
+    bins=edges,
+    factor=1.2,
+    rng=42,
+)
+print("Parceling 推断拒绝样本数:", len(parc))
+```
+
+## 延伸阅读
+
+- 拒绝样本的规范留存字段设计：参见 {doc}`sample_design`
+- 评分卡完整建模与验证流程：参见 {doc}`scorecard`
+- 放水测试组（Swap-in）边界与置换矩阵评估：参见 {doc}`../strategy/strategy_experimentation`
+- 配套 Python 实现可参阅 [kivi 拒绝推断指南](https://gchensy.github.io/kivi/zh/user_guide/reject_inference.html)
 
 ---
 
