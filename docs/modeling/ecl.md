@@ -118,6 +118,7 @@ print(f"3 期存续期折现 ECL = {float(ecl[0]):,.2f} 元")
 
 - 违约概率校准、长期中心趋势 CT 与主标尺映射：参见 {doc}`calibration_and_master_scale`
 - 基于预期信用损失的产品盈利性与风险定价测算：参见 {doc}`../operations/profitability_analysis`
+- 非预期损失（UL）、巴塞尔 IRB 监管资本与 RWA 计量：参见 {doc}`basel_irb_capital`
 
 ---
 

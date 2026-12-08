@@ -4,7 +4,7 @@
 
 ## 知识库目录结构
 
-全库按小微信贷风控完整业务链路组织为五大核心板块（共 32 篇专题文档）：
+全库按小微信贷风控完整业务链路组织为五大核心板块（共 33 篇专题文档）：
 
 ```text
 docs/
@@ -28,7 +28,8 @@ docs/
 │   ├── gbdt_and_shap.md                  #    树模型（XGBoost/LightGBM）与 SHAP 可解释性
 │   ├── reject_inference.md               #    拒绝推断（截断法与模糊展开）
 │   ├── calibration_and_master_scale.md   #    概率校准、长期 CT 与主标尺设计
-│   └── ecl.md                            #    预期信用损失（ECL）与 PD/EAD/LGD 测算
+│   ├── ecl.md                            #    预期信用损失（ECL）与 PD/EAD/LGD 测算
+│   └── basel_irb_capital.md              #    巴塞尔 IRB 监管资本、RWA 计量与 RAROC 衔接
 ├── strategy/                             # 4. 策略、授信额度与反欺诈
 │   ├── sme_loan_strategy.md              #    小企业经营性贷款模型策略设计
 │   ├── credit_limit_strategy.md          #    小微额度策略与全生命周期额度管理
@@ -64,6 +65,14 @@ python3 -m http.server -d docs/_build/html 8000
 ```
 
 随后在浏览器打开 <http://127.0.0.1:8000> 即可查阅并体验中文全文检索、浅色/深色主题切换、LaTeX 公式与 Mermaid 流程图渲染。
+
+## 端到端演示脚本
+
+[`scripts/sme_end_to_end_demo.py`](scripts/sme_end_to_end_demo.py) 用一份固定种子的合成小微企业面板数据，基于 kivi 串联全书核心方法（DWD→DWS→ADS 指标加工 → 单调分箱与 WOE/IV → VIF + 逻辑回归评分卡 → 单调约束 GBDT → 拒绝推断 → CT 校准与主标尺 → IFRS 9 ECL → OOT PSI 与二项检验监控），并内置自检断言，可作为文档各章节示例的统一可运行参考（需已安装 kivi）：
+
+```bash
+python scripts/sme_end_to_end_demo.py
+```
 
 ## 配套开源项目
 
