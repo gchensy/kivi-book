@@ -1,0 +1,32 @@
+[project]
+name = "kivi-book"
+version = "0.1.0"
+description = "中文小微风控业务知识库 — 覆盖信贷全流程、数据与指标体系、评分卡与信用评级、授信额度与反欺诈、贷后监控与盈利分析"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+authors = [{ name = "Chensy" }]
+keywords = [
+    "credit risk",
+    "sme credit risk",
+    "scorecard",
+    "risk management",
+    "documentation",
+    "sphinx",
+]
+
+[project.urls]
+Documentation = "https://gchensy.github.io/kivi-book/"
+Repository = "https://github.com/gchensy/kivi-book"
+"kivi Library" = "https://github.com/gchensy/kivi"
+
+[dependency-groups]
+docs = [
+    "sphinx>=8.0",
+    "pydata-sphinx-theme>=0.16",
+    "myst-parser>=4.0",
+    "sphinx-design>=0.6",
+    "sphinx-copybutton>=0.5",
+    "sphinxcontrib-mermaid>=1.0",
+    "jieba>=0.42",
+]
