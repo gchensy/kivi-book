@@ -74,21 +74,22 @@ flowchart LR
         param_amount_out["经营性流出限额参数"] --> amount_jylced["经营性流出限额"]
         val_amount_out["经营性流出（剔除回流）"] --> amount_jylced
 
-        param_tax["纳税恢复限额参数"] --> amount_nsed["纳税额度"]
+        param_tax["纳税恢复限额参数"] --> amount_nsed["纳税还原额度"]
         val_tax["纳税金额"] --> amount_nsed
 
-        amount_jylred -- "min" --> amount_min_liqudity["经营性流入流出限额"]
-        amount_jylced -- "min" --> amount_min_liqudity
+        amount_jylred -- "min" --> amount_min_liquidity["经营性流入流出限额"]
+        amount_jylced -- "min" --> amount_min_liquidity
 
-        amount_min_liqudity -- "max" --> amount_ldzjxqsx["流动资金需求上限"]
-        amount_nsed -- "max" --> amount_ldzjxqsx
+        amount_min_liquidity -- "max" --> amount_base_liq["流动资金需求基数"]
+        amount_nsed -- "max" --> amount_base_liq
+        amount_base_liq -- "× 需求系数" --> amount_ldzjxqsx["流动资金需求上限"]
     end
 
     %% 第二部分：纳税稳定性限额
     subgraph TaxAmount["2. 纳税稳定性限额"]
-        param_amount_tax_a["无纳税最大额度参数"] --> val_tax_a["纳税金额"]
-        val_tax_a -- "纳税为0" --> amount_nswdxxe["纳税稳定性限额"]
-        val_tax_quant["纳税季度数"] -- "100w-300w" --> amount_nswdxxe
+        val_tax_a["纳税金额 = 0 时"] --> amount_nswdxxe["纳税稳定性限额"]
+        param_amount_tax_a["无纳税最大额度参数"] -- "兜底封顶" --> amount_nswdxxe
+        val_tax_quant["有效纳税季度数"] -- "分档映射（100万-300万）" --> amount_nswdxxe
     end
 
     %% 第三部分：对公交易限额
@@ -101,32 +102,35 @@ flowchart LR
 
     %% 第四部分：履约历史限额
     subgraph history_credit["4. 履约历史限额"]
-        param_history_mutil["限额乘数"] -- "×" --> amount_history_credit_a["履约历史限额 A"]
+        param_history_mult["限额乘数"] -- "×" --> amount_history_credit_a["履约历史限额 A"]
         val_history_credit["过去一年还款额"] -- "×" --> amount_history_credit_a
         amount_history_credit_a -- "max" --> amount_history_credit["履约历史限额"]
-        param_max_credit["最大授信参数"] -- "max" --> amount_history_credit
+        param_max_credit["基础保底/最大授信参数"] -- "max" --> amount_history_credit
     end
 
     %% 第五部分：同业对比限额
     subgraph GuildAmount["5. 同业对比限额"]
-        val_bank_max_credit["银行最大信用授信"] -- "×2 / max" --> amount_guild["同业授信限额"]
-        val_bank_max_credit_zero["银行最大信用授信为 0"] -- "无记录兜底" --> param_max_credit_b["最大授信参数"]
+        val_bank_max_credit["同业最大信用授信"] -- "×2 / 锚定" --> amount_guild["同业授信限额"]
+        val_bank_max_credit_zero["无同业记录时兜底"] --> param_max_credit_b["分数额度限额兜底"]
         param_max_credit_b -- "max" --> amount_guild
     end
 
-    %% 第六部分：流动资产限额
+    %% 第六部分：流动资产净额限额
     subgraph AssetAmount["6. 流动资产限额"]
-        val_asset["一年活期存款金额"] -- "折算扣减" --> val_loan["未结清贷款余额"]
-        val_asset -- "折算扣减" --> val_credit_loan["未结清非抵质押余额"]
-        val_loan --> amount_asset_a["流动资产限额 A"]
-        val_credit_loan --> amount_asset_b["流动资产限额 B"]
+        val_asset["一年日均活期存款"] -- "折算放大" --> amount_asset_a["流动资产限额 A（扣总贷款余额）"]
+        val_loan["未结清贷款总余额"] -- "扣减" --> amount_asset_a
+        val_asset -- "折算放大" --> amount_asset_b["流动资产限额 B（扣信用贷余额）"]
+        val_credit_loan["未结清非抵质押余额"] -- "扣减" --> amount_asset_b
+        amount_asset_a -- "min" --> amount_asset["净流动资产限额"]
+        amount_asset_b -- "min" --> amount_asset
     end
 
     %% 分数参数驱动
     subgraph SCORE["分数额度策略参数"]
-        score["综合分数 Score"] --> param_total_liquidity["流动贷款需求系数"]
-        score --> param_score_cap["分数额度限额"]
+        score["A 卡综合分数 Score"] --> param_total_liquidity["流动贷款需求系数"]
+        score --> param_score_cap["分数额度天花板"]
         score --> param_amount_tax["无纳税最大额度"]
+        param_total_liquidity --> amount_ldzjxqsx
         param_score_cap --> param_max_credit_b
         param_amount_tax --> param_amount_tax_a
     end
@@ -138,7 +142,7 @@ flowchart LR
         amount_dgjyxe -- "min" --> final_amount
         amount_history_credit -- "min" --> final_amount
         amount_guild -- "min" --> final_amount
-        amount_asset_b -- "min" --> final_amount
+        amount_asset -- "min" --> final_amount
     end
 ```
 
@@ -147,3 +151,9 @@ flowchart LR
 - **剔除资金回流**：经营性流入与流出计算必须先剥离同名账户互转、关联方对倒与过桥资金，防止虚假流水撑高授信；
 - **多维交叉封顶（取 `min`）**：单一维度数据容易被黑产定向包装（如突击刷流水或短期存定期），通过「流动性、纳税稳定性、对公交易、历史履约、同业授信、净流动资产」六维联动取小，可显著抬高造假成本；
 - **评分动态联动**：A 卡综合分数不直接凭空吐出额度，而是通过调节**需求系数**、**无纳税上限**与**最大授信天花板**间接控制最终额度，保证业务高度可解释、策略可灰度调参。
+
+## 延伸阅读
+
+- 基础额度测算原理与全生命周期调额策略：参见 {doc}`credit_limit_strategy`
+- 小企业经营性贷款模型与规则协同架构：参见 {doc}`sme_loan_strategy`
+- A 卡信用评分与分数映射方法论：参见 {doc}`../modeling/scorecard`

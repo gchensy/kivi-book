@@ -16,9 +16,13 @@
 | `X3` | `EDUCATION` | 教育程度 | `1` = 研究生；`2` = 大学；`3` = 高中；`4` = 其他 |
 | `X4` | `MARRIAGE` | 婚姻状况 | `1` = 已婚；`2` = 单身；`3` = 其他 |
 | `X5` | `AGE` | 年龄 | 连续数值 |
-| `X6-X11` | `PAY_0`～`PAY_6` | 2005 年 4～9 月历史还款状态 | `1` = 延迟 1 个月，`2` = 延迟 2 个月，…，`9` = 延迟 9 个月及以上 |
+| `X6-X11` | `PAY_0`～`PAY_6` | 2005 年 4～9 月历史还款状态 | `-2` = 无消费，`-1` = 全额按期还清，`0` = 使用循环信用正常还款，`1` = 延迟 1 个月，…，`9` = 延迟 9 个月及以上 |
 | `X12-X17` | `BILL_AMT1`～`BILL_AMT6` | 2005 年 4～9 月账单金额（新台币） | 连续数值 |
 | `X18-X23` | `PAY_AMT1`～`PAY_AMT6` | 2005 年 4～9 月前次还款金额（新台币） | 连续数值 |
+
+:::{note}
+**公平信贷合规提示**：上表按公开数据集原字段列出；在真实银行信贷生产规则与模型开发中，`SEX`（性别）等受保护/敏感个人属性严禁作为拒绝或定价依据。
+:::
 
 ## 2. 构建浅层决策树挖掘规则
 
@@ -28,7 +32,6 @@
 
 ```python
 import pandas as pd
-from sklearn import tree
 from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor, _tree
 
 
@@ -101,7 +104,9 @@ def tree_to_code(model, feature_names):
             print(f"{indent}else:  # {name} > {threshold:.1f}")
             recurse(tree_.children_right[node], depth + 1)
         else:
-            val = float(tree_.value[node].ravel()[0])
+            raw = tree_.value[node].ravel()
+            # 回归树单值直接为叶节点平均违约率；二分类树需计算正类（class 1）占比
+            val = float(raw[1] / raw.sum()) if raw.size >= 2 else float(raw[0])
             print(f"{indent}return {val:.4f}")
 
     recurse(0, 1)
@@ -164,6 +169,11 @@ flowchart LR
 :::{important}
 当并行运行多个规则体系时，需执行**多规则体系违约概率一致性检验**，确保不同规则路径输出的风险等级与违约概率口径统一、横向可排序。
 :::
+
+## 延伸阅读
+
+- 小微经营贷「评分 + 规则」协同策略设计：参见 {doc}`sme_loan_strategy`
+- 规则命中率与拒绝瀑布流线上监控：参见 {doc}`../operations/model_monitoring` 与 {doc}`../operations/monitoring_reports`
 
 ---
 

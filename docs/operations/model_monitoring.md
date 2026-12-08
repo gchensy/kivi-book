@@ -40,6 +40,24 @@
 | **模型表现监控** | Ranking & Accuracy、PSI、CSI、Vintage Analysis、Portfolio Analysis、Marginal IV、Concept Drift、Score Misalignment | 模型是否依然稳定、区分度是否衰减、预测违约率是否准确？ |
 | **模型影响分析** | Reject Waterfall、Concordance Analysis、Override Analysis | 模型在实际审批策略与人工干预下是否按预期发挥作用？ |
 
+### 2.1 PSI / CSI 量化公式与红黄绿灯治理阈值
+
+群体稳定性指标（PSI）与特征稳定性指标（CSI）均基于预期分布（开发样本 $E_i$）与实际分布（线上样本 $A_i$）的对称散度构造：
+
+$$
+\text{PSI} = \sum_{i=1}^{k} \left(A_i - E_i\right) \ln\left(\frac{A_i}{E_i}\right), \qquad
+\text{CSI}_j = \sum_{i=1}^{k_j} \left(A_{j,i} - E_{j,i}\right) \times \text{Points}_{j,i}
+$$
+
+*(注：实务中亦有将单个特征各分箱占比直接套用 PSI 公式记为特征分布 PSI，而将加权分值变化量 $\sum (A_{j,i} - E_{j,i})\text{Points}_{j,i}$ 记为打分偏移 CSI，报表口径须预先统一。)*
+
+| 监控信号 | 绿灯（正常） | 黄灯（预警观察） | 红灯（触发干预） | 典型处置动作 |
+| :--- | :--- | :--- | :--- | :--- |
+| **总分 PSI** | `< 0.10` | `0.10 ～ 0.25` | `> 0.25` | 下钻 CSI 定位漂移特征与渠道变化 |
+| **KS / AUC 相对衰减** | `< 10%` | `10% ～ 20%` | `> 20%` | 排序显著恶化时启动模型重开发（Refit） |
+| **实际/预测 PD 偏离（排序稳定）** | 落在二项检验置信区间内 | 单边轻度偏离 | 连续多期突破检验边界 | 优先执行截距重校准（Recalibration）或调 Cut-off |
+| **人工推翻率（Override Rate）** | `< 5%` | `5% ～ 10%` | `> 10%` | 复核推翻样本真实违约率，校准审批权限与规则 |
+
 ## 3. 主标尺准确度检验：二项检验（Binomial Test）
 
 对于已映射至主标尺的内部评级模型，需逐级检验预测违约概率 $PD_k$ 与实际观测违约率之间是否存在统计显著偏差。
@@ -59,13 +77,17 @@ $$
 d_{k,\,L_{\alpha/2}} = \max \left\{ d : \sum_{i=0}^{d} \binom{N_k}{i} PD_k^i (1 - PD_k)^{N_k - i} \le \frac{\alpha}{2} \right\}
 $$
 
-使得原假设下观测违约数落在区间内的概率满足：
+使得原假设下观测违约数落在开区间内的覆盖概率满足：
 
 $$
-P\left(d_{k,\,L_{\alpha/2}} \le D_k \le d_{k,\,U_{\alpha/2}}\right) \ge 1 - \alpha
+P\left(d_{k,\,L_{\alpha/2}} < D_k < d_{k,\,U_{\alpha/2}}\right) \ge 1 - \alpha
 $$
 
-**判定准则**：若实际违约客户数 $D_k > d_{k,\,U_{\alpha/2}}$（实际违约显著高于预测，保守度不足）或 $D_k < d_{k,\,L_{\alpha/2}}$（预测显著高估），则拒绝该等级的 $H_0$，判定该级别 $PD$ 估计失准，需启动校准或复评。
+**判定准则**：若实际违约客户数 $D_k \ge d_{k,\,U_{\alpha/2}}$（实际违约显著高于预测，保守度不足）或 $D_k \le d_{k,\,L_{\alpha/2}}$（预测显著高估），则在显著性水平 $\alpha$ 下拒绝原假设 $H_0$，判定该级别 $PD$ 估计失准，需启动校准或复评（实务中从监管审慎视角亦常仅执行单边右侧检验 $D_k \ge d_{k,\,U_\alpha}$）。
+
+:::{note}
+**方法假设局限提示**：标准二项检验假设同一等级内债务人违约相互独立；在经济周期共振下，小微企业往往存在正向资产相关性（$\rho > 0$），会导致违约数方差显著大于二项分布方差、检验过严。监管与进阶验证中可配合 **单因子 Vasicek 扩展二项检验**、**Jeffreys 检验** 或组合层面 **Hosmer-Lemeshow / Brier Score** 交叉印证。
+:::
 
 符号说明：
 

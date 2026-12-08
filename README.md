@@ -67,7 +67,8 @@ python3 -m http.server -d docs/_build/html 8000
 - **[kivi](https://github.com/gchensy/kivi)**：开源 Python 信用风险分析工具包，提供时点窗口特征、分箱、WOE/IV、拒绝推断、评分卡、概率校准与主标尺、PSI/CSI 监控、Vintage 分析、巴塞尔监管资本与 IFRS 9 预期信用损失计算。
 - **[kivi 使用文档](https://gchensy.github.io/kivi/)**：中英双语 API 参考与端到端建模教程。
 
-## 开源许可
+## 开源许可与内容说明
 
 - 本仓库的**文档构建配置、主题样式与自动化脚本**采用 [MIT License](LICENSE) 开源；
-- 本仓库的**中文知识库文档内容**采用 **CC BY 4.0（署名 4.0 国际许可协议）** 发布，详见 [LICENSE](LICENSE)。引用或转载时请注明出处并保留原始参考链接。
+- 本仓库中**作者原创撰写与系统重构的知识库正文、代码与 Mermaid 图表**采用 **CC BY 4.0（署名 4.0 国际许可协议）** 发布，详见 [LICENSE](LICENSE)；
+- 部分章节末尾标注了外部公开参考链接的行业资料整理笔记（含少量行业公开示例截图）仅用于非商业开源学习交流，原图文版权归对应原作者所有。如有版权疑义，请通过 GitHub Issue 联系移除或替换。

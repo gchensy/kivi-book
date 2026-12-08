@@ -29,9 +29,15 @@ SOFTWARE.
 2. Documentation Content — Creative Commons Attribution 4.0 International (CC BY 4.0)
 -------------------------------------------------------------------------------------
 
-Unless otherwise noted, all written documentation, diagrams, and explanatory
-content under `docs/` are licensed under the Creative Commons Attribution 4.0
-International License (CC BY 4.0).
+Unless otherwise noted, all original written documentation, code examples,
+Mermaid diagrams, and refactored explanatory content under `docs/` are licensed
+under the Creative Commons Attribution 4.0 International License (CC BY 4.0).
+
+Third-party reference excerpts, illustrative screenshots, and external article
+summaries that explicitly cite original external sources remain the copyright
+of their respective authors and are included solely for non-commercial
+educational reference. If you are a rights holder and wish to request removal
+or replacement, please open an issue in the repository.
 
 You are free to:
 - Share — copy and redistribute the material in any medium or format
