@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+
+
+<html lang="zh-CN" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>标签定义与样本构造 &#8212; kivi-book · 中文小微风控业务知识库</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=023eeabe" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+
+    <script src="../_static/documentation_options.js?v=b5f389fc"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=fd10adb8"></script>
+    <script src="../_static/translations.js?v=540d3cec"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'modeling/sample_design';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="canonical" href="https://gchensy.github.io/kivi-book/modeling/sample_design.html" />
+    <link rel="icon" href="../_static/kivi-mark.svg"/>
+    <link rel="index" title="索引" href="../genindex.html" />
+    <link rel="search" title="搜索" href="../search.html" />
+    <link rel="next" title="评分卡建设全流程" href="scorecard.html" />
+    <link rel="prev" title="评分卡与信用评级方法论" href="index.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="zh-CN"/>
+  <meta name="docsearch:version" content="0.1.0" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">跳转至主要内容</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>回到顶部</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="版本警告"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="网页导航" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class=" navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../_static/kivi-mark.svg" class="logo__image only-light" alt="kivi-book · 中文小微风控业务知识库"/>
+    <img src="../_static/kivi-mark.svg" class="logo__image only-dark pst-js-only" alt="kivi-book · 中文小微风控业务知识库"/>
+  
+  
+    <p class="title logo__title">kivi-book</p>
+  
+</a></div>
+    
+      <div class="navbar-item"><span class="kivi-version" title="kivi-book · 中文小微风控业务知识库 v0.1.0">v0.1.0</span></div>
+    
+  </div>
+  
+  <div class=" navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../intro/index.html">
+    入门与业务全景
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../data/index.html">
+    数据源与小微指标体系
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    评分卡与信用评级方法论
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../strategy/index.html">
+    策略、授信额度与反欺诈
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../operations/index.html">
+    贷后、监控与盈利分析
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="搜索" aria-label="搜索" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">搜索</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="亮色"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="暗色"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>亮色</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>暗色</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi-book" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi" title="kivi 工具包" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-cube fa-lg" aria-hidden="true"></i><span class="visually-hidden">kivi 工具包</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="搜索" aria-label="搜索" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">搜索</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="当前页面" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../intro/index.html">
+    入门与业务全景
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../data/index.html">
+    数据源与小微指标体系
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    评分卡与信用评级方法论
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../strategy/index.html">
+    策略、授信额度与反欺诈
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../operations/index.html">
+    贷后、监控与盈利分析
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="亮色"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="暗色"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>亮色</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>暗色</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi-book" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi" title="kivi 工具包" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-cube fa-lg" aria-hidden="true"></i><span class="visually-hidden">kivi 工具包</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="章节导航">
+  <p class="bd-links__title" role="heading" aria-level="1">章节导航</p>
+  <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
+<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">标签定义与样本构造</a></li>
+<li class="toctree-l1"><a class="reference internal" href="scorecard.html">评分卡建设全流程</a></li>
+<li class="toctree-l1"><a class="reference internal" href="gbdt_and_shap.html">树模型（XGBoost / LightGBM）与 SHAP 可解释性</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reject_inference.html">拒绝推断</a></li>
+<li class="toctree-l1"><a class="reference internal" href="calibration_and_master_scale.html">概率校准、分数调整与主标尺设计</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ecl.html">预期信用损失（ECL）与三要素测算</a></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../index.html" class="nav-link" aria-label="初始页面">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="index.html" class="nav-link">评分卡与信用评级方法论</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">标签定义与样本构造</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="id1">
+<span id="标签定义与样本构造"></span><h1>标签定义与样本构造<a class="headerlink" href="#id1" title="链接到此标题。">#</a></h1>
+<blockquote>
+<div><p>模型要解决的业务目的不同，样本的构建方式也会有较大差异。本篇围绕违约概率模型（PD 模型），系统梳理贷前与贷中阶段在客群切分、违约标签定义、表现期验证、样本存储及全量评分分析中的关键实务要点。</p>
+</div></blockquote>
+<section id="id2">
+<span id="1-样本构建"></span><h2>1. 样本构建<a class="headerlink" href="#id2" title="链接到此标题。">#</a></h2>
+<section id="id3">
+<span id="11-客群条件"></span><h3>1.1 客群条件<a class="headerlink" href="#id3" title="链接到此标题。">#</a></h3>
+<p>样本构建应充分考虑不同客群、不同信贷产品在企业经营模式和用信过程中的差异；在构建样本时应合理细分客群，使数据能够充分表征该客群的经营模式与信用风险，从而提升模型的区分度与稳定性。</p>
+<ul class="simple">
+<li><p><strong>客户维度</strong>：客户的规模、行业、地区等。</p></li>
+<li><p><strong>信贷产品维度</strong>：贷款类型、额度范围、还款方式、担保类型、信贷周期等。</p></li>
+<li><p><strong>其他维度</strong>：若发现其他维度呈现出明显的数据异质性，也需考虑按该维度切分样本或分客群建模。</p></li>
+</ul>
+</section>
+<section id="id4">
+<span id="12-目标标签的定义"></span><h3>1.2 目标标签的定义<a class="headerlink" href="#id4" title="链接到此标题。">#</a></h3>
+<section id="id5">
+<h4>一般目标标签的选择<a class="headerlink" href="#id5" title="链接到此标题。">#</a></h4>
+<ul class="simple">
+<li><p><strong>五级分类</strong>：正常、关注、次级、可疑、损失。通常将次级、可疑、损失类定义为不良贷款。<code class="docutils literal notranslate"><span class="pre">关注</span></code>类样本是否纳入不良值得进一步评估——可统计<code class="docutils literal notranslate"><span class="pre">关注</span></code>向<code class="docutils literal notranslate"><span class="pre">后三类（次级、可疑、损失）</span></code>的迁徙转换率，若转换率高可纳入不良；若存在不确定性则可将<code class="docutils literal notranslate"><span class="pre">关注</span></code>列为灰客户（在建模中剔除或单独分析）。</p></li>
+<li><p><strong>逾期口径标签</strong>：逾期天数、利息逾期等。按逾期天数定义违约时，应结合滚动率分析（如 Vintage / Roll-Rate）确定逾期界限，实务中通常定在 30 天至 60 天，亦有采用 90 天（M3+）作为不良标准。</p></li>
+</ul>
+</section>
+<section id="id6">
+<h4>观察时点标签与表现期结束时点标签<a class="headerlink" href="#id6" title="链接到此标题。">#</a></h4>
+<p>实务中常用 <code class="docutils literal notranslate"><span class="pre">G</span></code>（Good，正常好客户）、<code class="docutils literal notranslate"><span class="pre">M</span></code>（Medium / Indeterminate，关注或灰客户）、<code class="docutils literal notranslate"><span class="pre">B</span></code>（Bad，违约坏客户）及 <code class="docutils literal notranslate"><span class="pre">Null</span></code>（首次申贷无历史表现）标记客户在不同时点的信用状态：</p>
+<ol class="arabic simple">
+<li><p><strong>违约概率模型</strong>：预测好客户在未来表现期内变坏的可能性——观察时点标签为 <code class="docutils literal notranslate"><span class="pre">G</span> <span class="pre">/</span> <span class="pre">Null</span></code>，表现期结束时点标签为 <code class="docutils literal notranslate"><span class="pre">M</span> <span class="pre">/</span> <span class="pre">B</span></code>；</p></li>
+<li><p><strong>灰/坏客户捞回模型</strong>：预测灰/坏客户未来转好的可能性——观察时点标签为 <code class="docutils literal notranslate"><span class="pre">M</span> <span class="pre">/</span> <span class="pre">B</span></code>，表现期结束时点标签为 <code class="docutils literal notranslate"><span class="pre">G</span></code>。</p></li>
+</ol>
+</section>
+</section>
+<section id="id7">
+<span id="13-样本基本信息"></span><h3>1.3 样本基本信息<a class="headerlink" href="#id7" title="链接到此标题。">#</a></h3>
+<p>为便于后续分维度回溯与稳定性检验，样本空间应保留必要的辅助元数据字段：</p>
+<ol class="arabic simple">
+<li><p><strong>违约标签</strong>：观察时点的违约状态、表现期结束时点的违约状态等。</p></li>
+<li><p><strong>客户信息</strong>：行业、企业规模、地区等。</p></li>
+<li><p><strong>信贷信息</strong>：合同额度、担保方式、期限等。</p></li>
+</ol>
+</section>
+<section id="id8">
+<span id="14-表现期不足时的应对思路"></span><h3>1.4 表现期不足时的应对思路<a class="headerlink" href="#id8" title="链接到此标题。">#</a></h3>
+<p>若新产品上线时间较短、表现期不足导致可用坏样本极少，不足以支撑有监督建模，可结合业务探索以下替代方案：</p>
+<ul class="simple">
+<li><p>纳入已提前结清的优质好客户或提前暴露严重违约的坏客户；</p></li>
+<li><p>适当放宽违约定义阈值（如将较早期的本金逾期或利息逾期纳入早期风险标签）；</p></li>
+<li><p>采用专家规则卡或迁移学习/冷启动评分过渡，待表现期成熟后再迭代。</p></li>
+</ul>
+</section>
+</section>
+<section id="id9">
+<span id="2-样本分析"></span><h2>2. 样本分析<a class="headerlink" href="#id9" title="链接到此标题。">#</a></h2>
+<p>样本分析的核心目标在于验证以下四个问题：</p>
+<ol class="arabic simple">
+<li><p><strong>样本量充分性</strong>：总样本量与坏客户量是否足够支撑有监督建模。</p></li>
+<li><p><strong>结构与时间稳定性</strong>：样本在各维度上是否符合业务直觉、在时间序列上是否平稳，从而论证开发样本能够代表未来客群。</p></li>
+<li><p><strong>标签合理性</strong>：违约标签定义及滚动率转换是否符合单调递减规律，能够真实刻画风险排序。</p></li>
+<li><p><strong>表现期充分性</strong>：设定的表现期窗口是否足以充分暴露违约风险。</p></li>
+</ol>
+<section id="id10">
+<span id="21-一般基本分析"></span><h3>2.1 一般基本分析<a class="headerlink" href="#id10" title="链接到此标题。">#</a></h3>
+<section id="id11">
+<h4>时间维度检查<a class="headerlink" href="#id11" title="链接到此标题。">#</a></h4>
+<p>统计各月样本量、客户唯一性、坏客户数及违约率：</p>
+<div class="highlight-sql notranslate"><div class="highlight"><pre><span></span><span class="k">SELECT</span><span class="w"> </span><span class="n">load_date</span><span class="w">                          </span><span class="c1">-- 样本观察日期</span>
+<span class="w">     </span><span class="p">,</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="n">uuid</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">uuid_cnt</span><span class="w">            </span><span class="c1">-- 样本量</span>
+<span class="w">     </span><span class="p">,</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="k">DISTINCT</span><span class="w"> </span><span class="n">uuid</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">dist_uuid</span><span class="w">  </span><span class="c1">-- 去重客户样本量</span>
+<span class="w">     </span><span class="p">,</span><span class="w"> </span><span class="k">SUM</span><span class="p">(</span><span class="n">target</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">bad</span><span class="w">                 </span><span class="c1">-- 坏客户数量</span>
+<span class="w">     </span><span class="p">,</span><span class="w"> </span><span class="k">AVG</span><span class="p">(</span><span class="n">target</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">bad_rate</span><span class="w">            </span><span class="c1">-- 违约率</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">ads</span><span class="p">.</span><span class="n">t_sample_credit_pre_a</span><span class="w">            </span><span class="c1">-- 样本表或样本空间表</span>
+<span class="k">WHERE</span><span class="w"> </span><span class="n">target</span><span class="w"> </span><span class="k">IN</span><span class="w"> </span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w">                    </span><span class="c1">-- 排除灰样本（如 -1）或未成熟样本（NULL）</span>
+<span class="k">GROUP</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">load_date</span>
+<span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">load_date</span>
+</pre></div>
+</div>
+<p>重点检查事项：</p>
+<ol class="arabic simple">
+<li><p>各月样本量是否平稳，突变幅度超过 <code class="docutils literal notranslate"><span class="pre">30%</span></code> 时需排查业务口径或数据采集异常；</p></li>
+<li><p>按月聚合时检查 <code class="docutils literal notranslate"><span class="pre">uuid</span></code> 与 <code class="docutils literal notranslate"><span class="pre">dist_uuid</span></code> 是否一致，若存在重复记录需核查取数脚本；</p></li>
+<li><p>各月坏客户数量是否充足，单月至少需 <code class="docutils literal notranslate"><span class="pre">30</span></code> 个坏客户，理想情况下达到 <code class="docutils literal notranslate"><span class="pre">100</span></code> 个以上；</p></li>
+<li><p>各月违约率是否平稳可解释，违约率波动超过 <code class="docutils literal notranslate"><span class="pre">30%</span></code> 需结合宏观政策、渠道变化或产品迭代排查原因；</p></li>
+<li><p>在时间维度上是否能切分出足量、有效的跨时间验证集（OOT）用于模型泛化检验。</p></li>
+</ol>
+</section>
+<section id="id12">
+<h4>客群维度检查<a class="headerlink" href="#id12" title="链接到此标题。">#</a></h4>
+<p>按规模、行业、地区统计样本分布与违约率：</p>
+<div class="highlight-sql notranslate"><div class="highlight"><pre><span></span><span class="k">SELECT</span><span class="w"> </span><span class="k">scope</span><span class="w">                              </span><span class="c1">-- 可按需替换为 industry（行业）或 zone（地区）</span>
+<span class="w">     </span><span class="p">,</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="n">uuid</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">uuid_cnt</span><span class="w">            </span><span class="c1">-- 样本量</span>
+<span class="w">     </span><span class="p">,</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="k">DISTINCT</span><span class="w"> </span><span class="n">uuid</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">dist_uuid</span><span class="w">  </span><span class="c1">-- 去重客户样本量</span>
+<span class="w">     </span><span class="p">,</span><span class="w"> </span><span class="k">SUM</span><span class="p">(</span><span class="n">target</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">bad</span><span class="w">                 </span><span class="c1">-- 坏客户数量</span>
+<span class="w">     </span><span class="p">,</span><span class="w"> </span><span class="k">AVG</span><span class="p">(</span><span class="n">target</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">bad_rate</span><span class="w">            </span><span class="c1">-- 违约率</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">ads</span><span class="p">.</span><span class="n">t_sample_credit_pre_a</span><span class="w">            </span><span class="c1">-- 样本表或样本空间表</span>
+<span class="k">WHERE</span><span class="w"> </span><span class="n">target</span><span class="w"> </span><span class="k">IN</span><span class="w"> </span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w">                    </span><span class="c1">-- 仅统计好/坏明确样本</span>
+<span class="k">GROUP</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="k">scope</span>
+<span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="k">scope</span>
+</pre></div>
+</div>
+<p>重点检查事项：</p>
+<ol class="arabic simple">
+<li><p>一般而言企业规模与违约率满足 <code class="docutils literal notranslate"><span class="pre">微</span> <span class="pre">&gt;</span> <span class="pre">小</span> <span class="pre">&gt;</span> <span class="pre">中</span> <span class="pre">&gt;</span> <span class="pre">大</span></code> 的风险排序规律；</p></li>
+<li><p>各行业、地区的违约率是否符合行业常识，同时警惕小样本细分客群带来的统计噪音。</p></li>
+</ol>
+</section>
+</section>
+<section id="id13">
+<span id="22-表现充足性分析"></span><h3>2.2 表现充足性分析<a class="headerlink" href="#id13" title="链接到此标题。">#</a></h3>
+<p>不同期限的信贷产品，模型预测周期也不同，需通过 Vintage / 账龄曲线验证表现期长度是否足以充分暴露风险：</p>
+<ol class="arabic simple">
+<li><p>构建不同表现期长度（如 3 个月、6 个月、9 个月、12 个月、15 个月、18 个月）的样本空间；</p></li>
+<li><p>统计不同表现期下的违约转换率；</p></li>
+<li><p>随着表现期拉长，累计违约率通常先快速上升后趋于平缓，进入平台期的时点即为合理表现期长度。</p></li>
+</ol>
+<blockquote>
+<div><p>经验参考：对于一年期小微信贷产品，合同签订后第 14～15 个月坏账暴露通常趋于稳定，稳健起见常将表现期设为 16 个月。</p>
+</div></blockquote>
+</section>
+<section id="id14">
+<span id="23-不良状态转化分析"></span><h3>2.3 不良状态转化分析<a class="headerlink" href="#id14" title="链接到此标题。">#</a></h3>
+<p>通过状态迁徙矩阵检验违约定义的准确性，至少应统计以下转化路径：</p>
+<ol class="arabic simple">
+<li><p>不良 → 不良（滞留/恶化率）</p></li>
+<li><p>关注 → 不良</p></li>
+<li><p>逾期 → 不良</p></li>
+</ol>
+<p>通常上述转化率应呈现明确的递减梯度；条件允许时，还应检验各期转化率在时间维度上的稳定性。</p>
+</section>
+<section id="id15">
+<span id="24-其他维度的样本分析"></span><h3>2.4 其他维度的样本分析<a class="headerlink" href="#id15" title="链接到此标题。">#</a></h3>
+<ol class="arabic simple">
+<li><p><strong>交叉维度稳定性</strong>：考察 <code class="docutils literal notranslate"><span class="pre">时间</span> <span class="pre">×</span> <span class="pre">规模</span></code>、<code class="docutils literal notranslate"><span class="pre">时间</span> <span class="pre">×</span> <span class="pre">行业</span></code>、<code class="docutils literal notranslate"><span class="pre">行业</span> <span class="pre">×</span> <span class="pre">规模</span></code> 等交叉结构是否出现漂移；</p></li>
+<li><p><strong>核心字段分布</strong>：观察总资产、年收入、员工人数、纳税额等关键基础变量的均值、分位数及缺失率随时间的变化。</p></li>
+</ol>
+</section>
+</section>
+<section id="id16">
+<span id="3-样本存储规范"></span><h2>3. 样本存储规范<a class="headerlink" href="#id16" title="链接到此标题。">#</a></h2>
+<ul class="simple">
+<li><p><strong>样本空间表</strong>：至少包含 <code class="docutils literal notranslate"><span class="pre">uuid</span></code>（客户唯一标识）、违约标签与观察日期；建议同步冗余客户规模、行业、授信额度、担保方式等分析字段。</p></li>
+<li><p><strong>样本指标表</strong>：建模样本是在样本空间基础上关联特征宽表得到的。工程上通常维护两张表——<strong>样本指标长表</strong>（便于灵活增删与版本管理）以及由长表透视生成的<strong>样本建模宽表</strong>（直接用于特征分析与模型训练）。</p></li>
+</ul>
+</section>
+<section id="id17">
+<span id="4-全量最新客群的评分与落表"></span><h2>4. 全量最新客群的评分与落表<a class="headerlink" href="#id17" title="链接到此标题。">#</a></h2>
+<section id="id18">
+<span id="41-全量最新客群选取"></span><h3>4.1 全量最新客群选取<a class="headerlink" href="#id18" title="链接到此标题。">#</a></h3>
+<ol class="arabic simple">
+<li><p>根据业务覆盖范围确定需评分的全量客群 <code class="docutils literal notranslate"><span class="pre">uuid</span></code>；</p></li>
+<li><p>维护各客群的<strong>子模型适用标签</strong>：由于部分企业缺失特定数据源（如无流水、无融资记录），无法计算对应子模型，需通过标签显式标定适用范围，在子模型计算阶段避免无意义赋分。</p></li>
+</ol>
+</section>
+<section id="id19">
+<span id="42-分层评分计算框架"></span><h3>4.2 分层评分计算框架<a class="headerlink" href="#id19" title="链接到此标题。">#</a></h3>
+<p>完整的评分计算配置表至少包含五类参数：</p>
+<ol class="arabic simple">
+<li><p>各子模型的指标分箱与分数映射参数；</p></li>
+<li><p>子模型内各指标的权重参数；</p></li>
+<li><p>总模型汇总各子模型分数的权重参数；</p></li>
+<li><p>子模型缺失（空值）时的兜底赋分参数；</p></li>
+<li><p>业务调整与扣分项参数（如对观察时点存在不良记录或司法高风险的主体执行扣分或降级）。</p></li>
+</ol>
+<p>分层加权计算公式如下：</p>
+<ol class="arabic simple">
+<li><p>指标分数映射：</p></li>
+</ol>
+<div class="math notranslate nohighlight">
+\[\text{index\_score}_i = f(\text{index\_value}_i)\]</div>
+<ol class="arabic simple" start="2">
+<li><p>子模型分数计算：</p></li>
+</ol>
+<div class="math notranslate nohighlight">
+\[\text{module\_score} = \mathbf{w}_{\text{module}}^T \cdot \mathbf{s}_{\text{index}}\]</div>
+<ol class="arabic simple" start="3">
+<li><p>总模型分数计算：</p></li>
+</ol>
+<div class="math notranslate nohighlight">
+\[\text{model\_score} = \mathbf{w}_{\text{model}}^T \cdot \mathbf{s}_{\text{module}}\]</div>
+</section>
+<section id="id20">
+<span id="43-评分结果落表结构"></span><h3>4.3 评分结果落表结构<a class="headerlink" href="#id20" title="链接到此标题。">#</a></h3>
+<section id="id21">
+<h4>指标分数表<a class="headerlink" href="#id21" title="链接到此标题。">#</a></h4>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>字段含义</p></th>
+<th class="head text-left"><p>示例值</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p>客户唯一标识（<code class="docutils literal notranslate"><span class="pre">uuid</span></code>）</p></td>
+<td class="text-left"><p>脱敏企业编号</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>指标编号</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">I10101001</span></code></p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>指标分数</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">0</span></code>～<code class="docutils literal notranslate"><span class="pre">100</span></code> 分</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>评估日期（分区字段）</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">20200131</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="id22">
+<h4>模型分数表<a class="headerlink" href="#id22" title="链接到此标题。">#</a></h4>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>字段</p></th>
+<th class="head text-left"><p>中文含义</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">uuid</span></code></p></td>
+<td class="text-left"><p>客户唯一标识</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">account</span></code></p></td>
+<td class="text-left"><p>存款流水子模型分数</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">liab</span></code></p></td>
+<td class="text-left"><p>负债子模型分数</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">glr</span></code></p></td>
+<td class="text-left"><p>关联人子模型分数</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">finance</span></code></p></td>
+<td class="text-left"><p>融资子模型分数</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">account_t</span></code></p></td>
+<td class="text-left"><p>存款流水子模型评分适用标签</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">liab_t</span></code></p></td>
+<td class="text-left"><p>负债子模型评分适用标签</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">glr_t</span></code></p></td>
+<td class="text-left"><p>关联人子模型评分适用标签</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">finance_t</span></code></p></td>
+<td class="text-left"><p>过去一年是否存在融资行为标记</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">finance_curr_t</span></code></p></td>
+<td class="text-left"><p>融资子模型评分适用标签</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">score</span></code></p></td>
+<td class="text-left"><p>模型总分</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">load_date</span></code></p></td>
+<td class="text-left"><p>评价日期</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</section>
+<section id="id23">
+<span id="44-总体评分的分析要点"></span><h3>4.4 总体评分的分析要点<a class="headerlink" href="#id23" title="链接到此标题。">#</a></h3>
+<ol class="arabic simple">
+<li><p><strong>分布一致性</strong>：对比全量客群评分分布与建模样本评分分布，若偏移过大需排查特征分布漂移或空值率变化；</p></li>
+<li><p><strong>通过率对比</strong>：对比全量客群在既定阈值下的通过率与开发样本通过率；</p></li>
+<li><p><strong>跨期评分迁徙</strong>：跟踪同一主体在不同评价时点上的分数/等级迁徙矩阵，避免评分剧烈抖动；</p></li>
+<li><p><strong>特殊客群检视</strong>：重点核验观察时点坏客户、灰客户、命中扣分项客户的得分位置是否合理；</p></li>
+<li><p><strong>微观可解释性</strong>：不仅看总分分布，更要抽样拆解个体企业的子模型分、指标分与扣分明细，确保结果经得起业务推敲。</p></li>
+</ol>
+</section>
+<section id="id24">
+<span id="45-规则结论与被拒绝客户信息留存"></span><h3>4.5 规则结论与被拒绝客户信息留存<a class="headerlink" href="#id24" title="链接到此标题。">#</a></h3>
+<section id="id25">
+<h4>准入与反欺诈规则表结构<a class="headerlink" href="#id25" title="链接到此标题。">#</a></h4>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>字段含义</p></th>
+<th class="head text-left"><p>示例值</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p>客户唯一标识（<code class="docutils literal notranslate"><span class="pre">uuid</span></code>）</p></td>
+<td class="text-left"><p>脱敏企业编号</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>规则名称</p></td>
+<td class="text-left"><p>规则集 1、子规则明细</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>规则结论</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">0</span></code> 通过、<code class="docutils literal notranslate"><span class="pre">1</span></code> 拒绝</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>所属模块（分区字段）</p></td>
+<td class="text-left"><p>准入、反欺诈</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>评估日期（分区字段）</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">20200131</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="id26">
+<h4>被拒绝客户信息分类留存<a class="headerlink" href="#id26" title="链接到此标题。">#</a></h4>
+<p>系统应完整留存以下三类被拒客户记录：</p>
+<ol class="arabic simple">
+<li><p>准入规则拒绝客户；</p></li>
+<li><p>反欺诈规则拒绝客户；</p></li>
+<li><p>评分卡阈值拒绝客户。</p></li>
+</ol>
+<p>留存的拒绝样本将直接服务于后续风控迭代：</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="reject_inference.html"><span class="std std-doc">拒绝推断</span></a> 与模型样本偏差修正；</p></li>
+<li><p>拒绝客户捞回策略评估；</p></li>
+<li><p>客群细分、市场下沉、风险定价与产品拓展。</p></li>
+</ul>
+</section>
+</section>
+</section>
+<section id="id27">
+<span id="延伸阅读"></span><h2>延伸阅读<a class="headerlink" href="#id27" title="链接到此标题。">#</a></h2>
+<ul class="simple">
+<li><p>小微企业 DWD → DWS → ADS 指标与建模宽表构建实践：参见 <a class="reference internal" href="../data/indicator_practice.html"><span class="doc">小微指标体系构建框架与大数据实践</span></a></p></li>
+<li><p>基于样本宽表的评分卡建设全流程：参见 <a class="reference internal" href="scorecard.html"><span class="doc">评分卡建设全流程</span></a></p></li>
+</ul>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="index.html"
+       title="上一页">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">上一页</p>
+        <p class="prev-next-title">评分卡与信用评级方法论</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="scorecard.html"
+       title="下一页">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">下一页</p>
+        <p class="prev-next-title">评分卡建设全流程</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> 当前页面
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">1. 样本构建</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">1.1 客群条件</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">1.2 目标标签的定义</a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">一般目标标签的选择</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">观察时点标签与表现期结束时点标签</a></li>
+</ul>
+</li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">1.3 样本基本信息</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">1.4 表现期不足时的应对思路</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id9">2. 样本分析</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id10">2.1 一般基本分析</a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#id11">时间维度检查</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#id12">客群维度检查</a></li>
+</ul>
+</li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id13">2.2 表现充足性分析</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id14">2.3 不良状态转化分析</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id15">2.4 其他维度的样本分析</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id16">3. 样本存储规范</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id17">4. 全量最新客群的评分与落表</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id18">4.1 全量最新客群选取</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id19">4.2 分层评分计算框架</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id20">4.3 评分结果落表结构</a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#id21">指标分数表</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#id22">模型分数表</a></li>
+</ul>
+</li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id23">4.4 总体评分的分析要点</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id24">4.5 规则结论与被拒绝客户信息留存</a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#id25">准入与反欺诈规则表结构</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#id26">被拒绝客户信息分类留存</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id27">延伸阅读</a></li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+
+  
+  <div class="tocsection editthispage">
+    <a href="https://github.com/gchensy/kivi-book/edit/main/docs/modeling/sample_design.md">
+      <i class="fa-solid fa-pencil"></i>
+      
+      
+        
+          由 GitHub 编辑
+        
+      
+    </a>
+  </div>
+</div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2024-2026, Chensy.
+      <br/>
+    
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    由 <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.1创建。
+  </p>
+</div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

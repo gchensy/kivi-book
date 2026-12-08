@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+
+
+<html lang="zh-CN" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>小微反欺诈体系 &#8212; kivi-book · 中文小微风控业务知识库</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=023eeabe" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+
+    <script src="../_static/documentation_options.js?v=b5f389fc"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=fd10adb8"></script>
+    <script src="../_static/translations.js?v=540d3cec"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'strategy/anti_fraud';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="canonical" href="https://gchensy.github.io/kivi-book/strategy/anti_fraud.html" />
+    <link rel="icon" href="../_static/kivi-mark.svg"/>
+    <link rel="index" title="索引" href="../genindex.html" />
+    <link rel="search" title="搜索" href="../search.html" />
+    <link rel="next" title="关联关系与下游客户风险" href="relationship_graph.html" />
+    <link rel="prev" title="渠道风控管理" href="channel_risk.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="zh-CN"/>
+  <meta name="docsearch:version" content="0.1.0" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">跳转至主要内容</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>回到顶部</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="版本警告"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="网页导航" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class=" navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../_static/kivi-mark.svg" class="logo__image only-light" alt="kivi-book · 中文小微风控业务知识库"/>
+    <img src="../_static/kivi-mark.svg" class="logo__image only-dark pst-js-only" alt="kivi-book · 中文小微风控业务知识库"/>
+  
+  
+    <p class="title logo__title">kivi-book</p>
+  
+</a></div>
+    
+      <div class="navbar-item"><span class="kivi-version" title="kivi-book · 中文小微风控业务知识库 v0.1.0">v0.1.0</span></div>
+    
+  </div>
+  
+  <div class=" navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../intro/index.html">
+    入门与业务全景
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../data/index.html">
+    数据源与小微指标体系
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../modeling/index.html">
+    评分卡与信用评级方法论
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    策略、授信额度与反欺诈
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../operations/index.html">
+    贷后、监控与盈利分析
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="搜索" aria-label="搜索" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">搜索</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="亮色"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="暗色"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>亮色</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>暗色</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi-book" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi" title="kivi 工具包" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-cube fa-lg" aria-hidden="true"></i><span class="visually-hidden">kivi 工具包</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="搜索" aria-label="搜索" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">搜索</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="当前页面" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../intro/index.html">
+    入门与业务全景
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../data/index.html">
+    数据源与小微指标体系
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../modeling/index.html">
+    评分卡与信用评级方法论
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    策略、授信额度与反欺诈
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../operations/index.html">
+    贷后、监控与盈利分析
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="亮色"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="暗色"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>亮色</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>暗色</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi-book" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi" title="kivi 工具包" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-cube fa-lg" aria-hidden="true"></i><span class="visually-hidden">kivi 工具包</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="章节导航">
+  <p class="bd-links__title" role="heading" aria-level="1">章节导航</p>
+  <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="sme_loan_strategy.html">普惠金融：小企业经营性贷款模型策略设计</a></li>
+<li class="toctree-l1"><a class="reference internal" href="credit_limit_strategy.html">额度策略与生命周期管理</a></li>
+<li class="toctree-l1"><a class="reference internal" href="credit_limit_modeling.html">额度模型构建与限额框架</a></li>
+<li class="toctree-l1"><a class="reference internal" href="decision_tree_rules.html">决策树生成信贷规则</a></li>
+<li class="toctree-l1"><a class="reference internal" href="strategy_experimentation.html">策略实验、A/B 测试与 Swap Set 置换矩阵</a></li>
+<li class="toctree-l1"><a class="reference internal" href="channel_risk.html">渠道风控管理</a></li>
+<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">小微反欺诈体系</a></li>
+<li class="toctree-l1"><a class="reference internal" href="relationship_graph.html">关联关系与下游客户风险</a></li>
+<li class="toctree-l1"><a class="reference internal" href="associated_risk.html">关联风险</a></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../index.html" class="nav-link" aria-label="初始页面">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="index.html" class="nav-link">策略、授信额度与反欺诈</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">小微反欺诈体系</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="id1">
+<span id="小微反欺诈体系"></span><h1>小微反欺诈体系<a class="headerlink" href="#id1" title="链接到此标题。">#</a></h1>
+<blockquote>
+<div><p>立足大数据风控模式，系统拆解小微企业信贷八大核心欺诈类型（空壳、虚增收入、伪冒、中介代办与团伙欺诈等）、欺诈标签口径及常用反欺诈排查策略维度。</p>
+</div></blockquote>
+<p>主流小微风控模式分为 <code class="docutils literal notranslate"><span class="pre">IPC</span></code>（德国微贷技术，偏重人工下户交叉验证）、<code class="docutils literal notranslate"><span class="pre">信贷工厂</span></code> 与 <code class="docutils literal notranslate"><span class="pre">大数据自动化风控</span></code> 三大类。本篇聚焦全线上或半自动化的<strong>大数据风控模式</strong>，围绕信贷全流程将小微常见欺诈风险归纳为八大类。</p>
+<section id="id2">
+<span id="八大小微核心欺诈风险类型"></span><h2>八大小微核心欺诈风险类型<a class="headerlink" href="#id2" title="链接到此标题。">#</a></h2>
+<section id="id3">
+<span id="1-空壳风险"></span><h3>1. 空壳风险<a class="headerlink" href="#id3" title="链接到此标题。">#</a></h3>
+<p>空壳即企业无实际经营。可以查询工商信息里的企业状态是否异常，另外也可以通过判断经营地址是否为真实地址，或者同一法人名下有多个企业，且这些企业的注册日期、注册资本、注册地址、主要人员等信息是否接近。</p>
+<p>目前市场上主流的票贷税贷会有年销售收入和企业成立年限的准入条件，可以识别出一部分空壳无实际经营的企业。但是有纳税申报销售收入，或者有一定开票规模的企业，不一定就不是空壳企业，这里需要在开票收入里剔除关联企业的开票。</p>
+</section>
+<section id="id4">
+<span id="2-实际经营内容与经营范围不符"></span><h3>2. 实际经营内容与经营范围不符<a class="headerlink" href="#id4" title="链接到此标题。">#</a></h3>
+<p>一方面可以通过舆情信息、招聘信息来判断企业的真实经营范围，举一个极端的例子，企业经营范围是做食品的批发零售，网上的招聘信息却发现公司正在招一名信贷推广业务员，这就是典型的挂羊头卖狗肉的行为。</p>
+<p>另外一方面可以通过企业开票的货物明细，查看货物类别是否与经营范围相符。</p>
+</section>
+<section id="id5">
+<span id="3-虚增收入"></span><h3>3. 虚增收入<a class="headerlink" href="#id5" title="链接到此标题。">#</a></h3>
+<p>关于虚增收入，主要分为应纳税申报销售的虚报以及发票的虚开（详细案例参见 <a class="reference internal" href="../data/tax_data.html"><span class="doc">税务数据与应用</span></a> 与 <a class="reference internal" href="../data/invoice_data.html"><span class="doc">发票数据与风控应用</span></a>）。骗贷的企业会比较虚报收入后多缴的税款与可能获批的贷款金额，当授信收益能覆盖税费成本时，便具备作假动机。</p>
+<p>风控应围绕上下游关联开票、单一对手开票占比过高、红废票比例异常、单笔开票金额与经营范围不符等维度布控。除通过工商对外投资穿透显性关联企业外，还需警惕<strong>隐性关联开票</strong>（如法人联系人名下企业或同一商圈相邻商户互开）。</p>
+</section>
+<section id="id6">
+<span id="4-濒临破产"></span><h3>4. 濒临破产<a class="headerlink" href="#id6" title="链接到此标题。">#</a></h3>
+<p>这类风险在于企业曾真实经营，但当前每况愈下、资不抵债，存在「最后撸一笔即失联」的末日欺诈动机。</p>
+<p>重点关注多头共债与经营拐点信号，结合开庭及在审司法信息判断：例如营收与下游开票客户数明显下滑、近期新增企业或法人作为被告的诉讼/执行案件、负债远超偿债能力且短期集中多头申贷，或企业/法人已命中行业黑名单。</p>
+</section>
+<section id="id7">
+<span id="5-资料虚假"></span><h3>5. 资料虚假<a class="headerlink" href="#id7" title="链接到此标题。">#</a></h3>
+<ol class="arabic simple">
+<li><p><strong>法人同名不同人</strong>：通过<strong>工商四要素认证</strong>核验申请人身份与企业法定代表人真实一致；</p></li>
+<li><p><strong>申请法人非实际经营者（挂名法人/背债人）</strong>：线上大数据风控可结合授权定位轨迹（校验法人是否常规出现在企业经营地附近）及经营问答交叉核验识别异常；</p></li>
+<li><p><strong>工商变更信息异常</strong>：对近期法定代表人、实控人或大股东频繁变更设限，并辅以贷中监控防止放款后迅速转出法人身份；</p></li>
+<li><p><strong>企业基本信息虚假</strong>：通过营业执照 OCR、工商直连交叉比对、企业成立年限与法人年龄逻辑校验识别造假；</p></li>
+<li><p><strong>纳税申报数据虚假</strong>：构建「税-票-财」勾稽衍生字段，拦截突击补报与异常类目填报；</p></li>
+<li><p><strong>个人基本信息虚假</strong>：将申请表填写的婚姻、住址、学历、联系人信息与征信报告等客观记录交叉核验。</p></li>
+</ol>
+</section>
+<section id="id8">
+<span id="6-身份伪冒"></span><h3>6. 身份伪冒<a class="headerlink" href="#id8" title="链接到此标题。">#</a></h3>
+<p>线上申请流程中的伪冒申请可通过前端埋点抓取交互行为特征识别（参见 <a class="reference internal" href="../data/data_tracking.html"><span class="doc">数据埋点与行为分析</span></a>）：</p>
+<ul class="simple">
+<li><p>身份信息整段复制粘贴、关键字段反复修改；</p></li>
+<li><p>单一表单页面停留时间异常过短或过长；</p></li>
+<li><p>短时异地登录、频繁切换账号或修改密码；</p></li>
+<li><p>辅以身份证 OCR 与活体人脸识别作为基础防线。</p></li>
+</ul>
+</section>
+<section id="id9">
+<span id="7-中介代办"></span><h3>7. 中介代办<a class="headerlink" href="#id9" title="链接到此标题。">#</a></h3>
+<p>指申请主体信息真实但非本人操作、由贷款中介批量代办，主要包括两类风险：一是中介隐瞒关键信息代申并将资金转走；二是中介与申请人合谋包装骗贷。</p>
+<p>主要通过以下手段拦截：</p>
+<ul class="simple">
+<li><p>集中申请识别（同 IP、同 GPS、同设备指纹短时聚集进件）；</p></li>
+<li><p>一对多碰撞校验（同一联系人、联系方式或地址关联多个无业务关系的申请企业）。</p></li>
+</ul>
+</section>
+<section id="id10">
+<span id="8-团伙欺诈"></span><h3>8. 团伙欺诈<a class="headerlink" href="#id10" title="链接到此标题。">#</a></h3>
+<p>依托图数据库、关系网络构建与社区发现算法（参见 <a class="reference internal" href="associated_risk.html"><span class="doc">关联风险</span></a>）识别风险圈团，通过圈团级特征（如团伙内多头均值、历史不良密度）或团伙评分卡识别有组织欺诈集群。</p>
+<div class="admonition important">
+<p class="admonition-title">重要</p>
+<p><strong>小微欺诈标签口径提示</strong>：零售信贷常以首期逾期（<code class="docutils literal notranslate"><span class="pre">FPD</span></code>）界定欺诈标签；但线下渠道占比较高的小微产品应同步观察<strong>前三期逾期（<code class="docutils literal notranslate"><span class="pre">FSTQPD</span></code>）</strong>——部分不良渠道为掩盖首逾考核，会人为代还前 1～3 期利息。</p>
+</div>
+</section>
+</section>
+<section id="id11">
+<span id="常用反欺诈排查策略维度速查"></span><h2>常用反欺诈排查策略维度速查<a class="headerlink" href="#id11" title="链接到此标题。">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>策略类别</p></th>
+<th class="head text-left"><p>核心定义</p></th>
+<th class="head text-left"><p>典型应用场景</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><strong>异常申贷行为策略</strong></p></td>
+<td class="text-left"><p>监测申请金额、时段、频次与正常小微客群分布的显著偏离</p></td>
+<td class="text-left"><p>拦截深夜集中试探、异常大额或高频重复申贷</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>失信与黑名单比对</strong></p></td>
+<td class="text-left"><p>核查企业、法人及实控人的司法失信、限高及行业风险名单</p></td>
+<td class="text-left"><p>贷前零容忍硬拦截</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>虚假资料核验策略</strong></p></td>
+<td class="text-left"><p>交叉比对申请表单、工商登记、征信与财税票面要素</p></td>
+<td class="text-left"><p>阻断拼凑资料与伪造证照</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>联系人风险关联策略</strong></p></td>
+<td class="text-left"><p>核查紧急联系人/财务联系人是否命中黑名单或关联多个异常申贷</p></td>
+<td class="text-left"><p>发现中介代办与团伙关联线索</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>信息真实性三方验真</strong></p></td>
+<td class="text-left"><p>调用权威实名、工商四要素、运营商在网时长等合规验证接口</p></td>
+<td class="text-left"><p>确保主体身份与企业经营存续真实</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>复杂关系网络策略</strong></p></td>
+<td class="text-left"><p>穿透股权、任职、担保及资金/发票交易网络（当前与历史）</p></td>
+<td class="text-left"><p>识别隐性实控人、空壳集群与风险担保圈</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>多头借贷与查询策略</strong></p></td>
+<td class="text-left"><p>统计近 1/3/6/12 个月跨机构申请与硬查询频次及趋势</p></td>
+<td class="text-left"><p>识别资金链紧绷与多头共债（详见 <a class="reference internal" href="../data/credit_bureau_queries.html"><span class="doc">征信查询要求与客群画像</span></a>）</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>设备指纹与身份碰撞</strong></p></td>
+<td class="text-left"><p>分析手机号、身份证号、企业税号与设备/IP 的多对多绑定关系</p></td>
+<td class="text-left"><p>识别批量机刷、养号与团伙作案</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>舆情与司法监测策略</strong></p></td>
+<td class="text-left"><p>实时监控企业负面舆情、裁判文书、欠税与经营异常名录</p></td>
+<td class="text-left"><p>贷前拦截 + 贷中实时止付预警</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>GPS 区域一致性策略</strong></p></td>
+<td class="text-left"><p>校验授权定位位置与企业工商注册地/实际经营地是否合理匹配</p></td>
+<td class="text-left"><p>识别异地远程代办与挂名法人</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>进件流量熔断策略</strong></p></td>
+<td class="text-left"><p>监控单渠道/单时段/单地域进件流量突发尖峰</p></td>
+<td class="text-left"><p>防范自动化脚本或黑产定向口子攻击</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="admonition warning">
+<p class="admonition-title">警告</p>
+<p><strong>数据隐私合规提示</strong>：早期消费信贷中曾出现的「读取手机通讯录比对风险名单」等做法，在现行《个人信息保护法》与金融监管要求下已属严禁越界采集的敏感个人隐私范畴，小微信贷风控应依托合法授权的企业经营、征信、工商司法与合规设备/行为埋点构建反欺诈防线。</p>
+</div>
+</section>
+<section id="id12">
+<span id="延伸阅读"></span><h2>延伸阅读<a class="headerlink" href="#id12" title="链接到此标题。">#</a></h2>
+<ul class="simple">
+<li><p>财税申报与发票虚开反欺诈实战案例：参见 <a class="reference internal" href="../data/tax_data.html"><span class="doc">税务数据与应用</span></a> 与 <a class="reference internal" href="../data/invoice_data.html"><span class="doc">发票数据与风控应用</span></a></p></li>
+<li><p>前端交互埋点与反欺诈特征设计：参见 <a class="reference internal" href="../data/data_tracking.html"><span class="doc">数据埋点与行为分析</span></a></p></li>
+<li><p>上下游交易对手与关联风险图谱：参见 <a class="reference internal" href="relationship_graph.html"><span class="doc">关联关系与下游客户风险</span></a> 与 <a class="reference internal" href="associated_risk.html"><span class="doc">关联风险</span></a></p></li>
+</ul>
+</section>
+<hr class="docutils" />
+<section id="id13">
+<span id="参考资料"></span><h2>参考资料<a class="headerlink" href="#id13" title="链接到此标题。">#</a></h2>
+<ul class="simple">
+<li><p><a class="reference external" href="https://mp.weixin.qq.com/s?__biz=MzkwODQ0NDMwNg==&amp;mid=2247483698&amp;idx=1&amp;sn=1c64bd7b18687aacc7d6155468ccd758&amp;chksm=c0c896cff7bf1fd9d596eec6f9028bae580b7ee2e6eba06642b8da99b9ac1bc3fabb1b472347&amp;cur_album_id=3422701629458382855&amp;scene=189#wechat_redirect">小微信贷反欺诈可以这么做</a></p></li>
+<li><p><a class="reference external" href="https://mp.weixin.qq.com/s/5rI11Avq6nre-Rm54kQVYg">17个风控反欺诈指标解析</a></p></li>
+</ul>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="channel_risk.html"
+       title="上一页">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">上一页</p>
+        <p class="prev-next-title">渠道风控管理</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="relationship_graph.html"
+       title="下一页">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">下一页</p>
+        <p class="prev-next-title">关联关系与下游客户风险</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> 当前页面
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">八大小微核心欺诈风险类型</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">1. 空壳风险</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">2. 实际经营内容与经营范围不符</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">3. 虚增收入</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">4. 濒临破产</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">5. 资料虚假</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">6. 身份伪冒</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id9">7. 中介代办</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id10">8. 团伙欺诈</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id11">常用反欺诈排查策略维度速查</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id12">延伸阅读</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id13">参考资料</a></li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+
+  
+  <div class="tocsection editthispage">
+    <a href="https://github.com/gchensy/kivi-book/edit/main/docs/strategy/anti_fraud.md">
+      <i class="fa-solid fa-pencil"></i>
+      
+      
+        
+          由 GitHub 编辑
+        
+      
+    </a>
+  </div>
+</div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2024-2026, Chensy.
+      <br/>
+    
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    由 <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.1创建。
+  </p>
+</div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

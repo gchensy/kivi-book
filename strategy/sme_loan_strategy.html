@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+
+
+<html lang="zh-CN" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>普惠金融：小企业经营性贷款模型策略设计 &#8212; kivi-book · 中文小微风控业务知识库</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=023eeabe" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+
+    <script src="../_static/documentation_options.js?v=b5f389fc"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=fd10adb8"></script>
+    <script src="../_static/translations.js?v=540d3cec"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'strategy/sme_loan_strategy';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="canonical" href="https://gchensy.github.io/kivi-book/strategy/sme_loan_strategy.html" />
+    <link rel="icon" href="../_static/kivi-mark.svg"/>
+    <link rel="index" title="索引" href="../genindex.html" />
+    <link rel="search" title="搜索" href="../search.html" />
+    <link rel="next" title="额度策略与生命周期管理" href="credit_limit_strategy.html" />
+    <link rel="prev" title="策略、授信额度与反欺诈" href="index.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="zh-CN"/>
+  <meta name="docsearch:version" content="0.1.0" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">跳转至主要内容</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>回到顶部</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="版本警告"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="网页导航" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class=" navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../_static/kivi-mark.svg" class="logo__image only-light" alt="kivi-book · 中文小微风控业务知识库"/>
+    <img src="../_static/kivi-mark.svg" class="logo__image only-dark pst-js-only" alt="kivi-book · 中文小微风控业务知识库"/>
+  
+  
+    <p class="title logo__title">kivi-book</p>
+  
+</a></div>
+    
+      <div class="navbar-item"><span class="kivi-version" title="kivi-book · 中文小微风控业务知识库 v0.1.0">v0.1.0</span></div>
+    
+  </div>
+  
+  <div class=" navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../intro/index.html">
+    入门与业务全景
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../data/index.html">
+    数据源与小微指标体系
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../modeling/index.html">
+    评分卡与信用评级方法论
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    策略、授信额度与反欺诈
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../operations/index.html">
+    贷后、监控与盈利分析
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="搜索" aria-label="搜索" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">搜索</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="亮色"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="暗色"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>亮色</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>暗色</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi-book" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi" title="kivi 工具包" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-cube fa-lg" aria-hidden="true"></i><span class="visually-hidden">kivi 工具包</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="搜索" aria-label="搜索" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">搜索</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="当前页面" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../intro/index.html">
+    入门与业务全景
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../data/index.html">
+    数据源与小微指标体系
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../modeling/index.html">
+    评分卡与信用评级方法论
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    策略、授信额度与反欺诈
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../operations/index.html">
+    贷后、监控与盈利分析
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="亮色"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="暗色"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>亮色</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>暗色</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi-book" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi" title="kivi 工具包" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-cube fa-lg" aria-hidden="true"></i><span class="visually-hidden">kivi 工具包</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="章节导航">
+  <p class="bd-links__title" role="heading" aria-level="1">章节导航</p>
+  <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
+<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">普惠金融：小企业经营性贷款模型策略设计</a></li>
+<li class="toctree-l1"><a class="reference internal" href="credit_limit_strategy.html">额度策略与生命周期管理</a></li>
+<li class="toctree-l1"><a class="reference internal" href="credit_limit_modeling.html">额度模型构建与限额框架</a></li>
+<li class="toctree-l1"><a class="reference internal" href="decision_tree_rules.html">决策树生成信贷规则</a></li>
+<li class="toctree-l1"><a class="reference internal" href="strategy_experimentation.html">策略实验、A/B 测试与 Swap Set 置换矩阵</a></li>
+<li class="toctree-l1"><a class="reference internal" href="channel_risk.html">渠道风控管理</a></li>
+<li class="toctree-l1"><a class="reference internal" href="anti_fraud.html">小微反欺诈体系</a></li>
+<li class="toctree-l1"><a class="reference internal" href="relationship_graph.html">关联关系与下游客户风险</a></li>
+<li class="toctree-l1"><a class="reference internal" href="associated_risk.html">关联风险</a></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../index.html" class="nav-link" aria-label="初始页面">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="index.html" class="nav-link">策略、授信额度与反欺诈</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">普惠金融：小企业经营性贷款模型策略设计</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="id1">
+<span id="普惠金融小企业经营性贷款模型策略设计"></span><h1>普惠金融：小企业经营性贷款模型策略设计<a class="headerlink" href="#id1" title="链接到此标题。">#</a></h1>
+<p>各家银行根据当地经济特色、政策倾向、银行风险偏好设计出多场景的普惠产品，不同场景下风险模型各异。根据行业经验将市场普惠产品按照额度大致分为三类：</p>
+<ul class="simple">
+<li><p>个人经营性贷款</p></li>
+<li><p>小企业经营性贷款</p></li>
+<li><p>中小企业供应链贷款</p></li>
+</ul>
+<p>其中，小企业经营性贷款一般配合企业流水或税务信息与企业主实控人个人信息为风险预测主体。其特点主要为：</p>
+<ul class="simple">
+<li><p>贷款额度200万-500万。</p></li>
+<li><p>无抵押贷款，需提供企业运营数据或税务数据，配合企业主或实控人信息共同作为数据来源。</p></li>
+<li><p>企业运营数据或税务数据应用较大，常应用于税贷、发票贷、烟草贷、鲜花贷（统一交易平台类型）。</p></li>
+<li><p>线上审批加人工核准</p></li>
+</ul>
+<section id="id2">
+<span id="小企业经营性贷款模型构建"></span><h2>小企业经营性贷款模型构建<a class="headerlink" href="#id2" title="链接到此标题。">#</a></h2>
+<p>考虑到小企业经营性贷款的风险，银行通常会选择建立如下贷款模型，从多方面评价筛选客户。模型构建从多维度数据的收集出发，对客户的<code class="docutils literal notranslate"><span class="pre">财务信息、客户信息、征信信息、流水数据、税务数据、和交易历史</span></code>进行收集，形成客户信用评级和企业经营评级两套评级体系。结合<code class="docutils literal notranslate"><span class="pre">债项评级</span></code>和<code class="docutils literal notranslate"><span class="pre">客户评级</span></code>的结果，筛选出低风险优质客户开展信贷业务，对两项评级结果分数均不高的客户不予受理，对仅一项评级结果好的客户合适定价。</p>
+<figure class="align-center" id="id7">
+<a class="reference internal image-reference" href="../_images/micro_company_20240621_0.png"><img alt="小企业经营性贷款客户评级与债项评级二维筛选架构图" src="../_images/micro_company_20240621_0.png" style="width: 380px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">小企业经营性贷款二维评级筛选框架</span><a class="headerlink" href="#id7" title="链接到此图片">#</a></p>
+</figcaption>
+</figure>
+<p>以税务数据为例，在本模型中，主要包含以下5类应用：</p>
+<ol class="arabic simple">
+<li><p>企业概况：企业基本信息、所属行业、纳税人类型、纳税信用等级等；</p></li>
+<li><p>发票分析：进销对比分析、虚开发票风险、采购虚假发票风险等；</p></li>
+<li><p>财务风险评估：基础指标分析、隐匿收入指标综合分析、虚增成本指标综合分析等；</p></li>
+<li><p>税务风险评估：增值税税负率、企业所得税贡献率、企业所得税纳税调整增加率、企业所得税纳税调整减少率、印花税变动分析、资源税变动分析、房产税变动分析等；</p></li>
+<li><p>财税票综合风险评估：税务申报收入、开票收入对比分析、增值税应纳税额与毛利比值分析等。</p></li>
+</ol>
+</section>
+<section id="id3">
+<span id="小企业经营性贷款模型指标设计"></span><h2>小企业经营性贷款模型指标设计<a class="headerlink" href="#id3" title="链接到此标题。">#</a></h2>
+<p>对于小企业经营性贷款模型的指标设计，银行结合实际经营业务场景，通常围绕客户信息、财务信息、交易历史、征信局信息、押品信息、债项信息 6 个维度全方位构建指标体系，并在各维度下按核心评价因素进行分类分层管理。其中，针对小微企业主与经营实体的核心评价维度构成示例如下：</p>
+<ol class="arabic simple">
+<li><p><strong>控制人基本情况</strong>：住房状况、本地居住年限、区域、婚姻状况等；</p></li>
+<li><p><strong>控制人资产实力</strong>：家庭及企业净资产、家庭及企业收入偿债比等；</p></li>
+<li><p><strong>征信局信息</strong>：近 24 个月贷款最大逾期期数、近 3 个月审批查询次数、近 6 个月平均额度使用率等；</p></li>
+<li><p><strong>企业财务与经营信息</strong>：规模类指标、偿债能力指标、流动性与盈利能力指标等。</p></li>
+</ol>
+<figure class="align-center" id="id8">
+<a class="reference internal image-reference" href="../_images/micro_company_20240621_1.png"><img alt="小企业经营性贷款多维度指标分层设计结构图" src="../_images/micro_company_20240621_1.png" style="width: 780px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">小企业经营性贷款多维指标分层设计</span><a class="headerlink" href="#id8" title="链接到此图片">#</a></p>
+</figcaption>
+</figure>
+</section>
+<section id="id4">
+<span id="小企业经营性贷款策略设计"></span><h2>小企业经营性贷款策略设计<a class="headerlink" href="#id4" title="链接到此标题。">#</a></h2>
+<p>在贷款策略方面，银行基于账户数量和贷款金额两方面设计策略，由评分和规则两部分构成。</p>
+<p>个人借款人账户数量多、贷款金额小，策略设计以评分卡量化预测为主；大中型企业借款人账户数量少、贷款金额大，策略主要依赖经验积累做个性化设计；相比前两者，小企业经营性贷款策略设计围绕「评分 + 规则」协同开展——评分卡提供风险量化排序核心，策略规则承载行业准入、反欺诈与经验硬拦截。</p>
+<figure class="align-center" id="id9">
+<a class="reference internal image-reference" href="../_images/micro_company_20240621_2.png"><img alt="个人、小微与大中型企业贷款策略模式（评分与规则权重）对比图" src="../_images/micro_company_20240621_2.png" style="width: 780px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">不同客群贷款策略组合模式对比</span><a class="headerlink" href="#id9" title="链接到此图片">#</a></p>
+</figcaption>
+</figure>
+</section>
+<section id="id5">
+<span id="小企业经营性贷款授信审批框架与流程"></span><h2>小企业经营性贷款授信审批框架与流程<a class="headerlink" href="#id5" title="链接到此标题。">#</a></h2>
+<p>在小企业经营性贷款审批框架和流程方面，商业银行在基础流程上引入「复审评分卡」环节，为初审通过的客群提供更精细的二次分层评分，进一步为后续授信额度、产品匹配与差异化定价提供科学量化支持。</p>
+<figure class="align-center" id="id10">
+<a class="reference internal image-reference" href="../_images/micro_company_20240621_3.png"><img alt="小企业经营性贷款含复审评分卡的授信审批流程图" src="../_images/micro_company_20240621_3.png" style="width: 780px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">小企业经营性贷款授信审批流程框架</span><a class="headerlink" href="#id10" title="链接到此图片">#</a></p>
+</figcaption>
+</figure>
+<p>小企业经营性贷款模型能够有效控制普惠金融信贷风险，通过精准评分提升审批效率与资产质量，支撑普惠金融服务触达更多优质实体小微企业。</p>
+</section>
+<section id="id6">
+<span id="延伸阅读"></span><h2>延伸阅读<a class="headerlink" href="#id6" title="链接到此标题。">#</a></h2>
+<ul class="simple">
+<li><p>小微基础额度测算与六维限额框架：参见 <a class="reference internal" href="credit_limit_strategy.html"><span class="doc">额度策略与生命周期管理</span></a> 与 <a class="reference internal" href="credit_limit_modeling.html"><span class="doc">额度模型构建与限额框架</span></a></p></li>
+<li><p>决策树自动挖掘与转译信贷规则：参见 <a class="reference internal" href="decision_tree_rules.html"><span class="doc">决策树生成信贷规则</span></a></p></li>
+<li><p>标准信用评分卡建设全流程：参见 <a class="reference internal" href="../modeling/scorecard.html"><span class="doc">评分卡建设全流程</span></a></p></li>
+</ul>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="index.html"
+       title="上一页">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">上一页</p>
+        <p class="prev-next-title">策略、授信额度与反欺诈</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="credit_limit_strategy.html"
+       title="下一页">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">下一页</p>
+        <p class="prev-next-title">额度策略与生命周期管理</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> 当前页面
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">小企业经营性贷款模型构建</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">小企业经营性贷款模型指标设计</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">小企业经营性贷款策略设计</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">小企业经营性贷款授信审批框架与流程</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">延伸阅读</a></li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+
+  
+  <div class="tocsection editthispage">
+    <a href="https://github.com/gchensy/kivi-book/edit/main/docs/strategy/sme_loan_strategy.md">
+      <i class="fa-solid fa-pencil"></i>
+      
+      
+        
+          由 GitHub 编辑
+        
+      
+    </a>
+  </div>
+</div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2024-2026, Chensy.
+      <br/>
+    
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    由 <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.1创建。
+  </p>
+</div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

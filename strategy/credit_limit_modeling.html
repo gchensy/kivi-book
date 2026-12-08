@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+
+
+<html lang="zh-CN" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>额度模型构建与限额框架 &#8212; kivi-book · 中文小微风控业务知识库</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=023eeabe" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+
+    <script src="../_static/documentation_options.js?v=b5f389fc"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=fd10adb8"></script>
+    <script src="../_static/translations.js?v=540d3cec"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script type="module">import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.12.1/dist/mermaid.esm.min.mjs";
+
+
+
+
+
+const initStyles = () => {
+    const defaultStyle = document.createElement('style');
+    defaultStyle.textContent = "pre.mermaid {\n    /* Same as .mermaid-container > pre */\n    display: block;\n    width: 100%;\n}\n\npre.mermaid > svg {\n    /* Same as .mermaid-container > pre > svg */\n    height: 500px;\n    width: 100%;\n    max-width: 100% !important;\n}";
+    document.head.appendChild(defaultStyle);
+
+    const fullscreenStyle = document.createElement('style');
+    fullscreenStyle.textContent = ".mermaid-container {\n    position: relative;\n    display: flex;\n    flex-direction: row;\n    width: 100%;\n}\n\n.mermaid-container > pre {\n    display: block;\n    width: 100%;\n}\n\n.mermaid-container > pre > svg {\n    height: 500px;\n    width: 100%;\n    max-width: 100% !important;\n}\n\n.mermaid-fullscreen-btn {\n    position: absolute;\n    width: 28px;\n    height: 28px;\n    background: rgba(255, 255, 255, 0.95);\n    border: 1px solid rgba(0, 0, 0, 0.3);\n    border-radius: 4px;\n    cursor: pointer;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    transition: all 0.2s;\n    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);\n    font-size: 14px;\n    line-height: 1;\n    padding: 0;\n    color: #333;\n}\n\n.mermaid-fullscreen-btn:hover {\n    opacity: 100% !important;\n    background: rgba(255, 255, 255, 1);\n    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);\n    transform: scale(1.1);\n}\n\n.mermaid-fullscreen-btn.dark-theme {\n    background: rgba(50, 50, 50, 0.95);\n    border: 1px solid rgba(255, 255, 255, 0.3);\n    color: #e0e0e0;\n}\n\n.mermaid-fullscreen-btn.dark-theme:hover {\n    background: rgba(60, 60, 60, 1);\n    box-shadow: 0 3px 10px rgba(255, 255, 255, 0.2);\n}\n\n.mermaid-fullscreen-modal {\n    display: none;\n    position: fixed !important;\n    top: 0 !important;\n    left: 0 !important;\n    width: 95vw;\n    height: 100vh;\n    background: rgba(255, 255, 255, 0.98);\n    z-index: 9999;\n    padding: 20px;\n    overflow: auto;\n}\n\n.mermaid-fullscreen-modal.dark-theme {\n    background: rgba(0, 0, 0, 0.98);\n}\n\n.mermaid-fullscreen-modal.active {\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen {\n    position: relative;\n    width: 95vw;\n    height: 90vh;\n    max-width: 95vw;\n    max-height: 90vh;\n    background: white;\n    border-radius: 8px;\n    padding: 20px;\n    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);\n    overflow: auto;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen.dark-theme {\n    background: #1a1a1a;\n    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);\n}\n\n.mermaid-container-fullscreen pre.mermaid {\n    width: 100%;\n    height: 100%;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen .mermaid svg {\n    height: 100% !important;\n    width: 100% !important;\n    cursor: grab;\n}\n\n.mermaid-fullscreen-close {\n    position: fixed !important;\n    top: 20px !important;\n    right: 20px !important;\n    width: 40px;\n    height: 40px;\n    background: rgba(255, 255, 255, 0.95);\n    border: 1px solid rgba(0, 0, 0, 0.2);\n    border-radius: 50%;\n    cursor: pointer;\n    z-index: 10000;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);\n    transition: all 0.2s;\n    font-size: 24px;\n    line-height: 1;\n    color: #333;\n}\n\n.mermaid-fullscreen-close:hover {\n    background: white;\n    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);\n    transform: scale(1.1);\n}\n\n.mermaid-fullscreen-close.dark-theme {\n    background: rgba(50, 50, 50, 0.95);\n    border: 1px solid rgba(255, 255, 255, 0.2);\n    color: #e0e0e0;\n}\n\n.mermaid-fullscreen-close.dark-theme:hover {\n    background: rgba(60, 60, 60, 1);\n    box-shadow: 0 6px 16px rgba(255, 255, 255, 0.2);\n}\n\n.mermaid-fullscreen-modal .mermaid-fullscreen-btn {\n    display: none !important;\n}";
+    document.head.appendChild(fullscreenStyle);
+}
+
+// Detect if page has dark background
+const isDarkTheme = () => {
+    // We use a set of heuristics:
+    // 1. Check for common dark mode classes or attributes
+    // 2. Check computed background color brightness
+    if (document.documentElement.classList.contains('dark') ||
+        document.documentElement.getAttribute('data-theme') === 'dark' ||
+        document.body.classList.contains('dark') ||
+        document.body.getAttribute('data-theme') === 'dark') {
+        // console.log("Dark theme detected via class/attribute");
+        return true;
+    }
+    if (document.documentElement.classList.contains('light') ||
+        document.documentElement.getAttribute('data-theme') === 'light' ||
+        document.body.classList.contains('light') ||
+        document.body.getAttribute('data-theme') === 'light') {
+        // console.log("Light theme detected via class/attribute");
+        return false;
+    }
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        // console.log("Dark theme detected via prefers-color-scheme");
+        return true;
+    }
+    const bgColor = window.getComputedStyle(document.body).backgroundColor;
+    const match = bgColor.match(/rgb\((\d+),\s*(\d+),\s*(\d+)/);
+    if (match) {
+        const r = parseInt(match[1]);
+        const g = parseInt(match[2]);
+        const b = parseInt(match[3]);
+        const brightness = (r * 299 + g * 587 + b * 114) / 1000;
+        // console.log("Background color brightness:", brightness);
+        return brightness < 128;
+    }
+    // console.log("No dark or light theme detected, defaulting to light theme");
+    return false;
+};
+
+let darkTheme = isDarkTheme();
+let modal = null;
+let modalContent = null;
+let previousScrollOffset = [window.scrollX, window.scrollY];
+let _lazyObserver = null;
+let _renderQueue = Promise.resolve();
+let closeModal = () => {};
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal?.classList.contains('active')) {
+        closeModal();
+    }
+});
+
+// Apply d3 zoom to each SVG. Idempotent: an SVG already wrapped is skipped,
+// so this is safe to call both for the initial batch and for diagrams that
+// render lazily once they become visible.
+const addZoomToSvgs = (svgs) => {
+    svgs.each(function() {
+        if (this.getAttribute('data-zoom-applied') === 'true') return;
+        var svg = d3.select(this);
+        svg.html("<g class='wrapper'>" + svg.html() + "</g>");
+        var inner = svg.select("g");
+        var zoom = d3.zoom().on("zoom", function(event) {
+            inner.attr("transform", event.transform);
+        });
+        svg.call(zoom);
+        this.setAttribute('data-zoom-applied', 'true');
+    });
+};
+
+const runMermaid = async (rerun) => {
+    console.log("Running mermaid diagrams, rerun =", rerun);
+    // clear all existing mermaid charts
+    let all_mermaids = document.querySelectorAll(".mermaid");
+
+    if (rerun) {
+        // Disconnect any previous lazy rendering observer
+        if (_lazyObserver) {
+            _lazyObserver.disconnect();
+            _lazyObserver = null;
+        }
+
+        all_mermaids.forEach((el) => {
+            el.removeAttribute('data-mermaid-deferred');
+            el.removeAttribute('data-mermaid-render-failed');
+            if(!el.hasAttribute("data-original-code")) {
+                // store original code
+                // console.log(`Storing original code for first run: `, el.innerHTML);
+                el.setAttribute('data-original-code', el.innerHTML);
+            }
+            if(el.getAttribute("data-processed") === "true") {
+                // remove and restore original
+                el.removeAttribute("data-processed");
+                // console.log(`Restoring original code for re-run: `, el.getAttribute('data-original-code'));
+                el.innerHTML = el.getAttribute('data-original-code');
+            } else {
+                // store original code
+                // console.log(`Storing original code for re-run: `, el.innerHTML);
+                el.setAttribute('data-original-code', el.innerHTML);
+            }
+        });
+
+        // Separate visible and hidden elements. Mermaid's layout engine measures
+        // text dimensions via the DOM, which fails for elements hidden by a parent
+        // (e.g., Reveal.js non-active slides, sphinx-design unopened tabs),
+        // producing broken SVGs. Render visible elements now, defer hidden ones.
+        const visible = [];
+        const hidden = [];
+        all_mermaids.forEach((el) => {
+            // offsetParent is null for display:none ancestors.
+            // getClientRects().length > 0 catches position:fixed elements
+            // (which also have null offsetParent but are still visible).
+            if (el.offsetParent !== null || el.getClientRects().length > 0) {
+                visible.push(el);
+            } else {
+                hidden.push(el);
+                el.setAttribute('data-mermaid-deferred', 'true');
+            }
+        });
+
+        if (visible.length > 0) {
+            try {
+                await mermaid.run({ nodes: visible });
+            } catch (e) {
+                console.error("Mermaid rendering failed:", e);
+            }
+        }
+
+        // Lazily render hidden elements when they become visible.
+        // Uses a promise chain (_renderQueue) to serialize rendering,
+        // since IntersectionObserver may report multiple entries at once
+        // and mermaid.run() is not safe to call concurrently.
+        if (hidden.length > 0) {
+            if (typeof IntersectionObserver === 'undefined') {
+                console.warn("IntersectionObserver not available; hidden mermaid diagrams will not render.");
+            } else {
+                _renderQueue = Promise.resolve();
+                _lazyObserver = new IntersectionObserver((entries) => {
+                    for (const entry of entries) {
+                        if (entry.isIntersecting && entry.target.getAttribute("data-processed") !== "true") {
+                            _lazyObserver.unobserve(entry.target);
+                            const el = entry.target;
+                            _renderQueue = _renderQueue.then(async () => {
+                                try {
+                                    await mermaid.run({ nodes: [el] });
+                                    el.removeAttribute('data-mermaid-deferred');
+                                    // Apply zoom to the now-rendered diagram, matching
+                                    // the decoration visible diagrams receive.
+                                    if (false) {
+                                        addZoomToSvgs(d3.selectAll("").select(function() {
+                                            return this.querySelector("svg");
+                                        }));
+                                    }
+                                } catch (e) {
+                                    console.error("Mermaid deferred rendering failed:", e);
+                                    el.removeAttribute('data-mermaid-deferred');
+                                    el.setAttribute('data-mermaid-render-failed', 'true');
+                                }
+                            });
+                        }
+                    }
+                });
+                hidden.forEach((el) => _lazyObserver.observe(el));
+            }
+        }
+    }
+
+    all_mermaids = document.querySelectorAll(".mermaid");
+    // Exclude deferred (hidden) and render-failed elements from completion checks
+    const mermaids_active = document.querySelectorAll(".mermaid:not([data-mermaid-deferred]):not([data-mermaid-render-failed])");
+    const mermaids_processed = document.querySelectorAll(".mermaid:not([data-mermaid-deferred]):not([data-mermaid-render-failed])[data-processed='true']");
+
+    if (false) {
+        const mermaids_to_add_zoom = 0 === -1 ? mermaids_active.length : 0;
+        if(mermaids_to_add_zoom > 0) {
+            var svgs = d3.selectAll("").select(function() {
+                return this.querySelector("svg");
+            });
+            // Wait until every active (visible) diagram has rendered. Deferred
+            // diagrams are excluded, so a fixed d3_node_count that counts a
+            // hidden diagram no longer loops forever waiting for its SVG.
+            if(mermaids_active.length !== mermaids_processed.length) {
+                setTimeout(() => runMermaid(false), 200);
+                return;
+            }
+            addZoomToSvgs(svgs);
+        }
+    } else if(mermaids_active.length !== mermaids_processed.length) {
+        // Wait for mermaid to process all diagrams
+        setTimeout(() => runMermaid(false), 200);
+        return;
+    }
+
+    // Stop here if not adding fullscreen capability
+    if (!true) return;
+
+    if (modal !== null ) {
+        // Destroy existing modal
+        modal.remove();
+        modal = null;
+        modalContent = null;
+    }
+
+    modal = document.createElement('div');
+    modal.className = 'mermaid-fullscreen-modal' + (darkTheme ? ' dark-theme' : '');
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-label', 'Fullscreen diagram viewer');
+    modal.innerHTML = `
+        <button class="mermaid-fullscreen-close${darkTheme ? ' dark-theme' : ''}" aria-label="Close fullscreen">✕</button>
+        <div class="mermaid-container-fullscreen${darkTheme ? ' dark-theme' : ''}"></div>
+    `;
+    document.body.appendChild(modal);
+
+    modalContent = modal.querySelector('.mermaid-container-fullscreen');
+    const closeBtn = modal.querySelector('.mermaid-fullscreen-close');
+
+    closeModal = () => {
+        modal.classList.remove('active');
+        modalContent.innerHTML = '';
+        document.body.style.overflow = ''
+        window.scrollTo({left: previousScrollOffset[0], top: previousScrollOffset[1], behavior: 'instant'});
+    };
+
+    closeBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+    });
+    document.querySelectorAll('.mermaid').forEach((mermaidDiv) => {
+        if (mermaidDiv.parentNode.classList.contains('mermaid-container') ||
+            mermaidDiv.closest('.mermaid-fullscreen-modal')) {
+            // Already processed, adjust button class if needed
+            const existingBtn = mermaidDiv.parentNode.querySelector('.mermaid-fullscreen-btn');
+            if (existingBtn) {
+                existingBtn.className = 'mermaid-fullscreen-btn' + (darkTheme ? ' dark-theme' : '');
+            }
+            return;
+        }
+
+        const container = document.createElement('div');
+        container.className = 'mermaid-container';
+        mermaidDiv.parentNode.insertBefore(container, mermaidDiv);
+        container.appendChild(mermaidDiv);
+
+        const fullscreenBtn = document.createElement('button');
+        fullscreenBtn.className = 'mermaid-fullscreen-btn' + (darkTheme ? ' dark-theme' : '');
+        fullscreenBtn.setAttribute('aria-label', 'View diagram in fullscreen');
+        fullscreenBtn.textContent = "\u26f6";
+        fullscreenBtn.style.opacity = "50%";
+
+        // Calculate dynamic position based on diagram's margin and padding
+        const diagramStyle = window.getComputedStyle(mermaidDiv);
+        const marginTop = parseFloat(diagramStyle.marginTop) || 0;
+        const marginRight = parseFloat(diagramStyle.marginRight) || 0;
+        const paddingTop = parseFloat(diagramStyle.paddingTop) || 0;
+        const paddingRight = parseFloat(diagramStyle.paddingRight) || 0;
+        fullscreenBtn.style.top = `${marginTop + paddingTop + 4}px`;
+        fullscreenBtn.style.right = `${marginRight + paddingRight + 4}px`;
+
+        fullscreenBtn.addEventListener('click', () => {
+            previousScrollOffset = [window.scrollX, window.scrollY];
+            const clone = mermaidDiv.cloneNode(true);
+            modalContent.innerHTML = '';
+            modalContent.appendChild(clone);
+
+            const svg = clone.querySelector('svg');
+            if (svg) {
+                svg.removeAttribute('width');
+                svg.removeAttribute('height');
+                svg.style.width = '100%';
+                svg.style.height = 'auto';
+                svg.style.maxWidth = '100%';
+                svg.style.display = 'block';
+
+                if (false) {
+                    setTimeout(() => {
+                        const g = svg.querySelector('g');
+                        if (g) {
+                            var svgD3 = d3.select(svg);
+                            svgD3.html("<g class='wrapper'>" + svgD3.html() + "</g>");
+                            var inner = svgD3.select("g");
+                            var zoom = d3.zoom().on("zoom", function(event) {
+                                inner.attr("transform", event.transform);
+                            });
+                            svgD3.call(zoom);
+                        }
+                    }, 100);
+                }
+            }
+
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        });
+        container.appendChild(fullscreenBtn);
+    });
+};
+
+
+
+const load = async () => {
+    initStyles();
+
+
+    await runMermaid(true);
+
+    const reRunIfThemeChanges = async () => {
+        const newDarkTheme = isDarkTheme();
+        if (newDarkTheme !== darkTheme) {
+            darkTheme = newDarkTheme;
+            console.log("Theme change detected, re-running mermaid with", darkTheme ? "dark" : "default", "theme");
+            await mermaid.initialize(
+                {...{"startOnLoad": false},
+                ...{ darkMode: darkTheme, theme: darkTheme ? "dark" : "default" },
+                }
+            );
+            await runMermaid(true);
+        }
+    };
+
+    // Update theme classes when theme changes
+    const themeObserver = new MutationObserver(reRunIfThemeChanges);
+    themeObserver.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['class', 'style', 'data-theme']
+    });
+    themeObserver.observe(document.body, {
+        attributes: true,
+        attributeFilter: ['class', 'style', 'data-theme']
+    });
+};
+
+
+
+
+
+console.log("Initializing mermaid with", darkTheme ? "dark" : "default", "theme");
+mermaid.initialize(
+    {...{"startOnLoad": false},
+    ...{ darkMode: darkTheme, theme: darkTheme ? "dark" : "default" },
+    }
+);
+
+window.addEventListener("load", load);
+window.runMermaid = runMermaid;</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'strategy/credit_limit_modeling';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="canonical" href="https://gchensy.github.io/kivi-book/strategy/credit_limit_modeling.html" />
+    <link rel="icon" href="../_static/kivi-mark.svg"/>
+    <link rel="index" title="索引" href="../genindex.html" />
+    <link rel="search" title="搜索" href="../search.html" />
+    <link rel="next" title="决策树生成信贷规则" href="decision_tree_rules.html" />
+    <link rel="prev" title="额度策略与生命周期管理" href="credit_limit_strategy.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="zh-CN"/>
+  <meta name="docsearch:version" content="0.1.0" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">跳转至主要内容</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>回到顶部</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="版本警告"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="网页导航" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class=" navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../_static/kivi-mark.svg" class="logo__image only-light" alt="kivi-book · 中文小微风控业务知识库"/>
+    <img src="../_static/kivi-mark.svg" class="logo__image only-dark pst-js-only" alt="kivi-book · 中文小微风控业务知识库"/>
+  
+  
+    <p class="title logo__title">kivi-book</p>
+  
+</a></div>
+    
+      <div class="navbar-item"><span class="kivi-version" title="kivi-book · 中文小微风控业务知识库 v0.1.0">v0.1.0</span></div>
+    
+  </div>
+  
+  <div class=" navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../intro/index.html">
+    入门与业务全景
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../data/index.html">
+    数据源与小微指标体系
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../modeling/index.html">
+    评分卡与信用评级方法论
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    策略、授信额度与反欺诈
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../operations/index.html">
+    贷后、监控与盈利分析
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="搜索" aria-label="搜索" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">搜索</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="亮色"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="暗色"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>亮色</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>暗色</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi-book" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi" title="kivi 工具包" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-cube fa-lg" aria-hidden="true"></i><span class="visually-hidden">kivi 工具包</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="搜索" aria-label="搜索" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">搜索</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="当前页面" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../intro/index.html">
+    入门与业务全景
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../data/index.html">
+    数据源与小微指标体系
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../modeling/index.html">
+    评分卡与信用评级方法论
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    策略、授信额度与反欺诈
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../operations/index.html">
+    贷后、监控与盈利分析
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="亮色"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="暗色"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>亮色</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>暗色</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi-book" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi" title="kivi 工具包" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-cube fa-lg" aria-hidden="true"></i><span class="visually-hidden">kivi 工具包</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="章节导航">
+  <p class="bd-links__title" role="heading" aria-level="1">章节导航</p>
+  <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="sme_loan_strategy.html">普惠金融：小企业经营性贷款模型策略设计</a></li>
+<li class="toctree-l1"><a class="reference internal" href="credit_limit_strategy.html">额度策略与生命周期管理</a></li>
+<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">额度模型构建与限额框架</a></li>
+<li class="toctree-l1"><a class="reference internal" href="decision_tree_rules.html">决策树生成信贷规则</a></li>
+<li class="toctree-l1"><a class="reference internal" href="strategy_experimentation.html">策略实验、A/B 测试与 Swap Set 置换矩阵</a></li>
+<li class="toctree-l1"><a class="reference internal" href="channel_risk.html">渠道风控管理</a></li>
+<li class="toctree-l1"><a class="reference internal" href="anti_fraud.html">小微反欺诈体系</a></li>
+<li class="toctree-l1"><a class="reference internal" href="relationship_graph.html">关联关系与下游客户风险</a></li>
+<li class="toctree-l1"><a class="reference internal" href="associated_risk.html">关联风险</a></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../index.html" class="nav-link" aria-label="初始页面">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="index.html" class="nav-link">策略、授信额度与反欺诈</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">额度模型构建与限额框架</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="id1">
+<span id="额度模型构建与限额框架"></span><h1>额度模型构建与限额框架<a class="headerlink" href="#id1" title="链接到此标题。">#</a></h1>
+<blockquote>
+<div><p>在明确额度业务战略（参见 <a class="reference internal" href="credit_limit_strategy.html"><span class="std std-doc">额度策略与生命周期管理</span></a>）后，工程落地的核心是将企业的经营流入流出、纳税稳定性、历史履约、同业授信、流动资产及 A 卡综合评分整合为可解释、可参数化的多模块限额体系。</p>
+</div></blockquote>
+<section id="id2">
+<span id="1-额度模型理论框架与建模方法"></span><h2>1. 额度模型理论框架与建模方法<a class="headerlink" href="#id2" title="链接到此标题。">#</a></h2>
+<section id="id3">
+<span id="11-四大理论决定因素"></span><h3>1.1 四大理论决定因素<a class="headerlink" href="#id3" title="链接到此标题。">#</a></h3>
+<p>小微企业合理授信额度的测算需同时平衡四个约束面：</p>
+<ol class="arabic simple">
+<li><p><strong>金融机构自身放款能力</strong>（资金规模、资本充足率与行业集中度限额）；</p></li>
+<li><p><strong>风险偏好</strong>（容忍不良率与收益覆盖目标）；</p></li>
+<li><p><strong>客户实际资金需求</strong>（经营周期与旺季备货资金缺口）；</p></li>
+<li><p><strong>企业实际经营与偿债状况</strong>（真实流水、税票与负债杠杆）。</p></li>
+</ol>
+</section>
+<section id="id4">
+<span id="12-常见定量建模路径"></span><h3>1.2 常见定量建模路径<a class="headerlink" href="#id4" title="链接到此标题。">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>建模方法</p></th>
+<th class="head text-left"><p>核心思路</p></th>
+<th class="head text-left"><p>业务特点</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p>决策树分段预测（回归 / 分类）</p></td>
+<td class="text-left"><p>按风险与经营变量切分叶子节点并赋予区间额度</p></td>
+<td class="text-left"><p>规则直观，天然适配策略矩阵</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>Softmax 多分类回归</p></td>
+<td class="text-left"><p>预测客户落入各额度档位的概率分布</p></td>
+<td class="text-left"><p>便于离散额度档位审批</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>线性回归</p></td>
+<td class="text-left"><p>以收入、资产、负债等直接拟合目标额度</p></td>
+<td class="text-left"><p>经济含义清晰，系数可直接解释边际贡献</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>逻辑回归 + 系数映射</p></td>
+<td class="text-left"><p>先估计违约概率 / A 卡评分，再驱动限额乘数</p></td>
+<td class="text-left"><p>银行最主流架构，风控与定价解耦</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="id5">
+<span id="13-额度业务考量与数据输入"></span><h3>1.3 额度业务考量与数据输入<a class="headerlink" href="#id5" title="链接到此标题。">#</a></h3>
+<ul class="simple">
+<li><p><strong>业务考量要素</strong>：利率、期限、已用授信、所属行业、企业规模、企业杠杆率、担保与抵质押情况；</p></li>
+<li><p><strong>模型数据输入</strong>：主模型综合分数、各子模型分数（流水/税务/负债/关联）、现有债务程度；</p></li>
+<li><p><strong>可用历史标签</strong>：历史合同金额、执行利率、贷款期限（需核查实际提前还款与展期口径）；</p></li>
+<li><p><strong>效果验证标准</strong>：对比模型输出额度分布与真实放款/履约表现分布的差异，并检验额度与逾期率的负相关单调性。</p></li>
+</ul>
+</section>
+</section>
+<section id="id6">
+<span id="2-基础流动性限额与最终额度约束"></span><h2>2. 基础流动性限额与最终额度约束<a class="headerlink" href="#id6" title="链接到此标题。">#</a></h2>
+<p>在实际小微经营贷规则引擎中，最基础的「流动资金需求上限 + 取整与阈值约束」计算流如下：</p>
+<pre  class="mermaid">
+        flowchart TB
+    subgraph ldzjxqsx[&quot;流动资金需求上限&quot;]
+        param_amount_in[&quot;经营性流入限额参数&quot;] --&gt; amount_jylred[&quot;经营性流入限额&quot;]
+        val_amount_in[&quot;经营性流入金额&quot;] --&gt; amount_jylred
+        param_amount_out[&quot;经营性流出限额参数&quot;] --&gt; amount_jylced[&quot;经营性流出限额&quot;]
+        val_amount_out[&quot;经营性流出金额&quot;] --&gt; amount_jylced
+        param_tax[&quot;纳税恢复限额参数&quot;] --&gt; amount_nsed[&quot;纳税额度&quot;]
+        val_tax[&quot;纳税金额&quot;] --&gt; amount_nsed
+
+        amount_jylred -- &quot;min&quot; --&gt; amount_flow[&quot;流入流出取小&quot;]
+        amount_jylced -- &quot;min&quot; --&gt; amount_flow
+        amount_flow -- &quot;max&quot; --&gt; amount_ldzjxqsx[&quot;流动资金需求上限&quot;]
+        amount_nsed -- &quot;max&quot; --&gt; amount_ldzjxqsx
+    end
+
+    subgraph Amount[&quot;最终额度输出&quot;]
+        amount_ldzjxqsx --&gt; amount[&quot;综合限额&quot;]
+        amount -- &quot;按千元取整&quot; --&gt; amount_thousand[&quot;取整额度&quot;]
+        amount_thousand -- &quot;阈值约束：5万至300万&quot; --&gt; amount_thres[&quot;最终授信额度&quot;]
+    end
+    </pre></section>
+<section id="id7">
+<span id="3-六大维度综合限额决策架构"></span><h2>3. 六大维度综合限额决策架构<a class="headerlink" href="#id7" title="链接到此标题。">#</a></h2>
+<p>针对具备对公流水、税务申报、人行征信与行内历史数据的成熟小微经营贷产品，可将授信额度拆解为三大步骤与<strong>六大限额模块</strong>，最终取六大限额的最小值，并由 A 卡综合分数动态驱动各模块限额参数：</p>
+<ol class="arabic simple">
+<li><p><strong>流动资金限额</strong>：综合经营性流入（剔除回流）、经营性流出（剔除回流）与纳税还原额度；</p></li>
+<li><p><strong>新增流动资金空间</strong>：结合对公交易规模、活期流动资产及现有未结清贷款余额扣除已有负债占用；</p></li>
+<li><p><strong>稳定性与同业锚定</strong>：引入纳税稳定性限额、历史履约还款乘数限额与同业最大信用授信对比限额。</p></li>
+</ol>
+<pre  class="mermaid">
+        flowchart LR
+    %% 第一部分：经营流动性限额
+    subgraph AmountLiquidity[&quot;1. 流动性限额&quot;]
+        param_amount_in[&quot;经营性流入限额参数&quot;] --&gt; amount_jylred[&quot;经营性流入限额&quot;]
+        val_amount_in[&quot;经营性流入（剔除回流）&quot;] --&gt; amount_jylred
+
+        param_amount_out[&quot;经营性流出限额参数&quot;] --&gt; amount_jylced[&quot;经营性流出限额&quot;]
+        val_amount_out[&quot;经营性流出（剔除回流）&quot;] --&gt; amount_jylced
+
+        param_tax[&quot;纳税恢复限额参数&quot;] --&gt; amount_nsed[&quot;纳税还原额度&quot;]
+        val_tax[&quot;纳税金额&quot;] --&gt; amount_nsed
+
+        amount_jylred -- &quot;min&quot; --&gt; amount_min_liquidity[&quot;经营性流入流出限额&quot;]
+        amount_jylced -- &quot;min&quot; --&gt; amount_min_liquidity
+
+        amount_min_liquidity -- &quot;max&quot; --&gt; amount_base_liq[&quot;流动资金需求基数&quot;]
+        amount_nsed -- &quot;max&quot; --&gt; amount_base_liq
+        amount_base_liq -- &quot;× 需求系数&quot; --&gt; amount_ldzjxqsx[&quot;流动资金需求上限&quot;]
+    end
+
+    %% 第二部分：纳税稳定性限额
+    subgraph TaxAmount[&quot;2. 纳税稳定性限额&quot;]
+        val_tax_a[&quot;纳税金额 = 0 时&quot;] --&gt; amount_nswdxxe[&quot;纳税稳定性限额&quot;]
+        param_amount_tax_a[&quot;无纳税最大额度参数&quot;] -- &quot;兜底封顶&quot; --&gt; amount_nswdxxe
+        val_tax_quant[&quot;有效纳税季度数&quot;] -- &quot;分档映射（100万-300万）&quot; --&gt; amount_nswdxxe
+    end
+
+    %% 第三部分：对公交易限额
+    subgraph TransWithCom[&quot;3. 对公交易限额&quot;]
+        val_in_com[&quot;COM 对公流入金额&quot;] -- &quot;求和&quot; --&gt; com_in[&quot;对公流入总额&quot;]
+        val_in_gov[&quot;GOV 对公流入金额&quot;] -- &quot;求和&quot; --&gt; com_in
+        com_in -- &quot;×&quot; --&gt; amount_dgjyxe[&quot;对公交易限额&quot;]
+        param_amount_in_B[&quot;经营性流入限额参数&quot;] -- &quot;×&quot; --&gt; amount_dgjyxe
+    end
+
+    %% 第四部分：履约历史限额
+    subgraph history_credit[&quot;4. 履约历史限额&quot;]
+        param_history_mult[&quot;限额乘数&quot;] -- &quot;×&quot; --&gt; amount_history_credit_a[&quot;履约历史限额 A&quot;]
+        val_history_credit[&quot;过去一年还款额&quot;] -- &quot;×&quot; --&gt; amount_history_credit_a
+        amount_history_credit_a -- &quot;max&quot; --&gt; amount_history_credit[&quot;履约历史限额&quot;]
+        param_max_credit[&quot;基础保底/最大授信参数&quot;] -- &quot;max&quot; --&gt; amount_history_credit
+    end
+
+    %% 第五部分：同业对比限额
+    subgraph GuildAmount[&quot;5. 同业对比限额&quot;]
+        val_bank_max_credit[&quot;同业最大信用授信&quot;] -- &quot;×2 / 锚定&quot; --&gt; amount_guild[&quot;同业授信限额&quot;]
+        val_bank_max_credit_zero[&quot;无同业记录时兜底&quot;] --&gt; param_max_credit_b[&quot;分数额度限额兜底&quot;]
+        param_max_credit_b -- &quot;max&quot; --&gt; amount_guild
+    end
+
+    %% 第六部分：流动资产净额限额
+    subgraph AssetAmount[&quot;6. 流动资产限额&quot;]
+        val_asset[&quot;一年日均活期存款&quot;] -- &quot;折算放大&quot; --&gt; amount_asset_a[&quot;流动资产限额 A（扣总贷款余额）&quot;]
+        val_loan[&quot;未结清贷款总余额&quot;] -- &quot;扣减&quot; --&gt; amount_asset_a
+        val_asset -- &quot;折算放大&quot; --&gt; amount_asset_b[&quot;流动资产限额 B（扣信用贷余额）&quot;]
+        val_credit_loan[&quot;未结清非抵质押余额&quot;] -- &quot;扣减&quot; --&gt; amount_asset_b
+        amount_asset_a -- &quot;min&quot; --&gt; amount_asset[&quot;净流动资产限额&quot;]
+        amount_asset_b -- &quot;min&quot; --&gt; amount_asset
+    end
+
+    %% 分数参数驱动
+    subgraph SCORE[&quot;分数额度策略参数&quot;]
+        score[&quot;A 卡综合分数 Score&quot;] --&gt; param_total_liquidity[&quot;流动贷款需求系数&quot;]
+        score --&gt; param_score_cap[&quot;分数额度天花板&quot;]
+        score --&gt; param_amount_tax[&quot;无纳税最大额度&quot;]
+        param_total_liquidity --&gt; amount_ldzjxqsx
+        param_score_cap --&gt; param_max_credit_b
+        param_amount_tax --&gt; param_amount_tax_a
+    end
+
+    %% 最终额度汇聚
+    subgraph Amount[&quot;最终额度（六维取小）&quot;]
+        amount_ldzjxqsx -- &quot;min&quot; --&gt; final_amount[&quot;最终核定额度&quot;]
+        amount_nswdxxe -- &quot;min&quot; --&gt; final_amount
+        amount_dgjyxe -- &quot;min&quot; --&gt; final_amount
+        amount_history_credit -- &quot;min&quot; --&gt; final_amount
+        amount_guild -- &quot;min&quot; --&gt; final_amount
+        amount_asset -- &quot;min&quot; --&gt; final_amount
+    end
+    </pre><section id="id8">
+<span id="各限额模块设计要点"></span><h3>各限额模块设计要点<a class="headerlink" href="#id8" title="链接到此标题。">#</a></h3>
+<ul class="simple">
+<li><p><strong>剔除资金回流</strong>：经营性流入与流出计算必须先剥离同名账户互转、关联方对倒与过桥资金，防止虚假流水撑高授信；</p></li>
+<li><p><strong>多维交叉封顶（取 <code class="docutils literal notranslate"><span class="pre">min</span></code>）</strong>：单一维度数据容易被黑产定向包装（如突击刷流水或短期存定期），通过「流动性、纳税稳定性、对公交易、历史履约、同业授信、净流动资产」六维联动取小，可显著抬高造假成本；</p></li>
+<li><p><strong>评分动态联动</strong>：A 卡综合分数不直接凭空吐出额度，而是通过调节<strong>需求系数</strong>、<strong>无纳税上限</strong>与<strong>最大授信天花板</strong>间接控制最终额度，保证业务高度可解释、策略可灰度调参。</p></li>
+</ul>
+</section>
+</section>
+<section id="id9">
+<span id="延伸阅读"></span><h2>延伸阅读<a class="headerlink" href="#id9" title="链接到此标题。">#</a></h2>
+<ul class="simple">
+<li><p>基础额度测算原理与全生命周期调额策略：参见 <a class="reference internal" href="credit_limit_strategy.html"><span class="doc">额度策略与生命周期管理</span></a></p></li>
+<li><p>小企业经营性贷款模型与规则协同架构：参见 <a class="reference internal" href="sme_loan_strategy.html"><span class="doc">普惠金融：小企业经营性贷款模型策略设计</span></a></p></li>
+<li><p>A 卡信用评分与分数映射方法论：参见 <a class="reference internal" href="../modeling/scorecard.html"><span class="doc">评分卡建设全流程</span></a></p></li>
+</ul>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="credit_limit_strategy.html"
+       title="上一页">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">上一页</p>
+        <p class="prev-next-title">额度策略与生命周期管理</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="decision_tree_rules.html"
+       title="下一页">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">下一页</p>
+        <p class="prev-next-title">决策树生成信贷规则</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> 当前页面
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">1. 额度模型理论框架与建模方法</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">1.1 四大理论决定因素</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">1.2 常见定量建模路径</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">1.3 额度业务考量与数据输入</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">2. 基础流动性限额与最终额度约束</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">3. 六大维度综合限额决策架构</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">各限额模块设计要点</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id9">延伸阅读</a></li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+
+  
+  <div class="tocsection editthispage">
+    <a href="https://github.com/gchensy/kivi-book/edit/main/docs/strategy/credit_limit_modeling.md">
+      <i class="fa-solid fa-pencil"></i>
+      
+      
+        
+          由 GitHub 编辑
+        
+      
+    </a>
+  </div>
+</div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2024-2026, Chensy.
+      <br/>
+    
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    由 <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.1创建。
+  </p>
+</div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

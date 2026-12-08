@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+
+
+<html lang="zh-CN" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>贷后催收策略与 C 卡 &#8212; kivi-book · 中文小微风控业务知识库</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=023eeabe" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+
+    <script src="../_static/documentation_options.js?v=b5f389fc"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=fd10adb8"></script>
+    <script src="../_static/translations.js?v=540d3cec"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'operations/post_loan_collection';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="canonical" href="https://gchensy.github.io/kivi-book/operations/post_loan_collection.html" />
+    <link rel="icon" href="../_static/kivi-mark.svg"/>
+    <link rel="index" title="索引" href="../genindex.html" />
+    <link rel="search" title="搜索" href="../search.html" />
+    <link rel="next" title="评分卡模型监控与主标尺检验" href="model_monitoring.html" />
+    <link rel="prev" title="贷后、监控与盈利分析" href="index.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="zh-CN"/>
+  <meta name="docsearch:version" content="0.1.0" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">跳转至主要内容</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>回到顶部</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="版本警告"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="网页导航" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class=" navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../_static/kivi-mark.svg" class="logo__image only-light" alt="kivi-book · 中文小微风控业务知识库"/>
+    <img src="../_static/kivi-mark.svg" class="logo__image only-dark pst-js-only" alt="kivi-book · 中文小微风控业务知识库"/>
+  
+  
+    <p class="title logo__title">kivi-book</p>
+  
+</a></div>
+    
+      <div class="navbar-item"><span class="kivi-version" title="kivi-book · 中文小微风控业务知识库 v0.1.0">v0.1.0</span></div>
+    
+  </div>
+  
+  <div class=" navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../intro/index.html">
+    入门与业务全景
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../data/index.html">
+    数据源与小微指标体系
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../modeling/index.html">
+    评分卡与信用评级方法论
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../strategy/index.html">
+    策略、授信额度与反欺诈
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    贷后、监控与盈利分析
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="搜索" aria-label="搜索" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">搜索</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="亮色"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="暗色"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>亮色</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>暗色</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi-book" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi" title="kivi 工具包" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-cube fa-lg" aria-hidden="true"></i><span class="visually-hidden">kivi 工具包</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="搜索" aria-label="搜索" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">搜索</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="当前页面" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../intro/index.html">
+    入门与业务全景
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../data/index.html">
+    数据源与小微指标体系
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../modeling/index.html">
+    评分卡与信用评级方法论
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../strategy/index.html">
+    策略、授信额度与反欺诈
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    贷后、监控与盈利分析
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="亮色"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="暗色"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>亮色</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>暗色</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi-book" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi" title="kivi 工具包" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-cube fa-lg" aria-hidden="true"></i><span class="visually-hidden">kivi 工具包</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="章节导航">
+  <p class="bd-links__title" role="heading" aria-level="1">章节导航</p>
+  <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
+<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">贷后催收策略与 C 卡</a></li>
+<li class="toctree-l1"><a class="reference internal" href="model_monitoring.html">评分卡模型监控与主标尺检验</a></li>
+<li class="toctree-l1"><a class="reference internal" href="monitoring_reports.html">风控监控报表体系（15 套核心报表）</a></li>
+<li class="toctree-l1"><a class="reference internal" href="profitability_analysis.html">信贷产品盈利分析</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ai_and_rpa.html">AI 与 RPA 在票税贷中的应用</a></li>
+<li class="toctree-l1"><a class="reference internal" href="new_scenarios.html">隐私计算、数据合成与小微风控新场景</a></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../index.html" class="nav-link" aria-label="初始页面">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="index.html" class="nav-link">贷后、监控与盈利分析</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">贷后催收策略与 C 卡</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="c">
+<span id="贷后催收策略与-c-卡"></span><h1>贷后催收策略与 C 卡<a class="headerlink" href="#c" title="链接到此标题。">#</a></h1>
+<blockquote>
+<div><p>系统梳理贷后催收评分卡（C 卡）建模逻辑、M1 阶段三大细分模型应用、贷后资产与运营监控指标体系、分层催收策略及小微企业贷后处置要点（相关术语详见 <a class="reference internal" href="../intro/glossary.html"><span class="doc">风控核心术语手册</span></a>）。</p>
+</div></blockquote>
+<section id="id1">
+<span id="催收评分卡c-卡建设框架"></span><h2>催收评分卡（C 卡）建设框架<a class="headerlink" href="#id1" title="链接到此标题。">#</a></h2>
+<section id="id2">
+<span id="背景与建设目的"></span><h3>背景与建设目的<a class="headerlink" href="#id2" title="链接到此标题。">#</a></h3>
+<p>在完整风控体系中，贷前依托反欺诈与 A 卡，贷中依托 B 卡，贷后依托 C 卡。在催收强监管与精细化运营趋势下，构建催收评分卡（C 卡）的核心目标在于：</p>
+<ol class="arabic simple">
+<li><p>按客户自愈能力与回款概率分层配置催收人力与触达手段，提升回收率并压降成本与投诉率；</p></li>
+<li><p>将贷后催收轨迹与失联/恶意拖欠特征反哺至贷前反欺诈与准入策略。</p></li>
+</ol>
+</section>
+<section id="m1">
+<span id="m1-阶段核心子模型分类"></span><h3>M1 阶段核心子模型分类<a class="headerlink" href="#m1" title="链接到此标题。">#</a></h3>
+<p>实务中 C 卡的工作重心高度集中在 <strong>M1 阶段</strong>（逾期 1～30 天）——该阶段客户出催概率最高，一旦滚动进入 M2+ 后回收率断崖式下降。M1 阶段常细分为三类子模型：</p>
+<ul class="simple">
+<li><p><strong>缓催模型（自愈预测）</strong>：识别因遗忘或短期周转错配导致的轻度逾期客群（无需强干预或轻提醒即可还款），延后人工介入以节省坐席资源、提升客户体验；</p></li>
+<li><p><strong>迁徙率/滚降模型</strong>：预测当前逾期客户向下一更严重逾期阶段（如 <code class="docutils literal notranslate"><span class="pre">M1</span> <span class="pre">→</span> <span class="pre">M2</span></code>）恶化的概率，用于预估不良资产流转与高危案件前置施压；</p></li>
+<li><p><strong>失联预测模型</strong>：预测逾期客户在未来窗口内失联（如连续多次拒接、空号停机）的概率，尽早触发信息修复与合规委外分流。</p></li>
+</ul>
+</section>
+<section id="id3">
+<span id="建模样本与特征选择要点"></span><h3>建模样本与特征选择要点<a class="headerlink" href="#id3" title="链接到此标题。">#</a></h3>
+<ol class="arabic simple">
+<li><p><strong>样本选择三原则</strong>：</p>
+<ul class="simple">
+<li><p><strong>特征与时间均衡</strong>：合理选取建模窗口，剔除春节/极端政策冲击等异常月份；</p></li>
+<li><p><strong>催收策略平稳</strong>：确保建模窗口内催收动作与外呼力度未发生剧烈政策变动，防止历史动作混淆标签；</p></li>
+<li><p><strong>客群结构稳定</strong>：关注前端放款结构变化导致的入催客群分布偏移。</p></li>
+</ul>
+</li>
+<li><p><strong>核心特征维度</strong>：围绕<strong>还款能力</strong>（主业与经营收入、资产与负债状况）与<strong>还款意愿</strong>（历史履约轨迹、历史催收配合度、PTP 履约率、联系触达记录）展开。</p></li>
+</ol>
+</section>
+</section>
+<section id="id4">
+<span id="贷后评分模型三大细分应用"></span><h2>贷后评分模型三大细分应用<a class="headerlink" href="#id4" title="链接到此标题。">#</a></h2>
+<p>以下重点拆解 <strong>M1 阶段</strong>三类主流细分模型：<strong>C-M1 模型、CPD1–10 模型与失联预测模型</strong>。</p>
+<figure class="align-center" id="id19">
+<a class="reference internal image-reference" href="../_images/c_card_model_20240704_0.png"><img alt="不同逾期阶段客户风险等级与精细化催收策略对应图" src="../_images/c_card_model_20240704_0.png" style="width: 680px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">不同逾期阶段客户的风险等级分层示意</span><a class="headerlink" href="#id19" title="链接到此图片">#</a></p>
+</figcaption>
+</figure>
+<section id="c-m1">
+<span id="1-c-m1-模型预催收模型"></span><h3>1. C-M1 模型（预催收模型）<a class="headerlink" href="#c-m1" title="链接到此标题。">#</a></h3>
+<ul class="simple">
+<li><p><strong>预测目标</strong>：在还款日前 5 天（<code class="docutils literal notranslate"><span class="pre">DD-5</span></code>）预测客户是否会在到期后进入逾期（<code class="docutils literal notranslate"><span class="pre">CPD=1</span></code>）；</p></li>
+<li><p><strong>应用场景</strong>：驱动 <strong>Pre 催收（贷前/到期前提醒）</strong>，按风险分层匹配短信、App Push 或 IVR 语音提醒；</p></li>
+<li><p><strong>效果参考</strong>：一般要求 <code class="docutils literal notranslate"><span class="pre">KS</span> <span class="pre">&gt;</span> <span class="pre">0.50</span></code>、<code class="docutils literal notranslate"><span class="pre">AUC</span> <span class="pre">&gt;</span> <span class="pre">0.80</span></code>（因纳入了强相关的近期履约行为特征）。</p></li>
+</ul>
+<figure class="align-center" id="id20">
+<a class="reference internal image-reference" href="../_images/c_card_model_20240704_1.png"><img alt="C-M1预催收模型常用入模特征变量表" src="../_images/c_card_model_20240704_1.png" style="width: 680px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">C-M1 模型常用入模变量示例</span><a class="headerlink" href="#id20" title="链接到此图片">#</a></p>
+</figcaption>
+</figure>
+</section>
+<section id="cpd110">
+<span id="2-cpd110-模型"></span><h3>2. CPD1–10 模型<a class="headerlink" href="#cpd110" title="链接到此标题。">#</a></h3>
+<ul class="simple">
+<li><p><strong>预测目标</strong>：当客户触发 <code class="docutils literal notranslate"><span class="pre">CPD=1</span></code> 时立即运行，预测其在未来 10 天内未能还款、滚入 <code class="docutils literal notranslate"><span class="pre">CPD</span> <span class="pre">≥</span> <span class="pre">10</span></code> 的概率；</p></li>
+<li><p><strong>应用场景</strong>：指导 M1 早期差异化动作（高自愈客群缓催/短信，中高风险客群进入 IVR、预测式外呼或预览式外呼）；</p></li>
+<li><p><strong>效果参考</strong>：一般要求 <code class="docutils literal notranslate"><span class="pre">KS</span> <span class="pre">&gt;</span> <span class="pre">0.45</span></code>、<code class="docutils literal notranslate"><span class="pre">AUC</span> <span class="pre">&gt;</span> <span class="pre">0.75</span></code>。图中 <code class="docutils literal notranslate"><span class="pre">TPC</span></code>（Third Party Contact）标识是否为第三方联系人信息，<code class="docutils literal notranslate"><span class="pre">BDR</span></code>（Debt Burden Ratio）代表债务负担比率。</p></li>
+</ul>
+<figure class="align-center" id="id21">
+<a class="reference internal image-reference" href="../_images/c_card_model_20240704_2.png"><img alt="CPD1-10模型常用入模特征变量表" src="../_images/c_card_model_20240704_2.png" style="width: 680px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">CPD1–10 模型常用入模变量示例</span><a class="headerlink" href="#id21" title="链接到此图片">#</a></p>
+</figcaption>
+</figure>
+</section>
+<section id="id5">
+<span id="3-失联预测模型"></span><h3>3. 失联预测模型<a class="headerlink" href="#id5" title="链接到此标题。">#</a></h3>
+<ul class="simple">
+<li><p><strong>预测目标</strong>：面向处于 <code class="docutils literal notranslate"><span class="pre">CPD=10</span></code> 状态的客户，预测其在 <code class="docutils literal notranslate"><span class="pre">CPD=16</span></code> 时发生失联的概率；</p></li>
+<li><p><strong>应用场景</strong>：对高失联风险客群提前启动合规信息修复与提前委外/法务介入流程；</p></li>
+<li><p><strong>效果参考</strong>：一般要求 <code class="docutils literal notranslate"><span class="pre">KS</span> <span class="pre">&gt;</span> <span class="pre">0.50</span></code>、<code class="docutils literal notranslate"><span class="pre">AUC</span> <span class="pre">&gt;</span> <span class="pre">0.80</span></code>。</p></li>
+</ul>
+<figure class="align-center" id="id22">
+<a class="reference internal image-reference" href="../_images/c_card_model_20240704_3.png"><img alt="失联预测模型常用入模特征变量表" src="../_images/c_card_model_20240704_3.png" style="width: 680px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">失联预测模型常用入模变量示例</span><a class="headerlink" href="#id22" title="链接到此图片">#</a></p>
+</figcaption>
+</figure>
+<p>将不同逾期阶段的子评分模型与风险等级矩阵交叉联用，可确保跨阶段风险等级口径一致，实现全周期精细化贷后管理。</p>
+</section>
+</section>
+<section id="id6">
+<span id="贷后指标与策略应用"></span><h2>贷后指标与策略应用<a class="headerlink" href="#id6" title="链接到此标题。">#</a></h2>
+<section id="id7">
+<span id="贷后指标体系"></span><h3>贷后指标体系<a class="headerlink" href="#id7" title="链接到此标题。">#</a></h3>
+<p>贷后指标划分为<strong>贷后资产指标</strong>（回收率、迁徙率、逾期率）与<strong>催收运营指标</strong>（员工效能、外呼触达、系统监控）两大类。</p>
+<section id="id8">
+<h4>贷后资产指标<a class="headerlink" href="#id8" title="链接到此标题。">#</a></h4>
+<ul class="simple">
+<li><p><strong>回收率</strong>：可分为件数回收率、逾期金额回收率与<strong>余额回收率（剩余本金退出率）</strong>。严格口径要求分子回款完全来源于分母同一批次入催案件（Cohort 对齐）；余额回收率以案件剩余本金为权重，能够引导催收优先攻克大额高敞口案件，且与 Vintage 资产指标口径天然契合。</p></li>
+<li><p><strong>迁徙率（Flow Rate / Roll-Rate）</strong>：按件数/金额、月末截面（Month-End）/账单周期（Cycle-End）及即期/延滞口径计算（完整口径与报表模板参见 <a class="reference internal" href="monitoring_reports.html"><span class="doc">风控监控报表体系（15 套核心报表）</span></a>）。</p></li>
+</ul>
+</section>
+<section id="id9">
+<h4>催收运营指标<a class="headerlink" href="#id9" title="链接到此标题。">#</a></h4>
+<ul class="simple">
+<li><p><strong>员工效能指标</strong>：</p>
+<ul>
+<li><p>覆盖率：当日完成跟进客户数 / 当日需跟进客户数；</p></li>
+<li><p>有效投诉率：定性为有效投诉的客户数 / 在催客户数；</p></li>
+<li><p>PTP 率（下 P 率）：获得承诺还款客户数 / 在催客户数（或有效触达客户数）；</p></li>
+<li><p>跟 P 率：P 期到期日（或 P 期内）完成跟进的客户数 / 承诺应还款客户数；</p></li>
+<li><p>K-PTP 率（履约率）：按约兑现还款次数 / 承诺还款次数；</p></li>
+<li><p>人均在案量：待催客户数 / 催收坐席数。</p></li>
+</ul>
+</li>
+<li><p><strong>外呼过程指标</strong>：</p>
+<ul>
+<li><p>外呼通数与总外呼时长；</p></li>
+<li><p>工时利用率：外呼通话时长 / 在线工作时长；</p></li>
+<li><p>接通率：外呼接通次数 / 总外呼次数；</p></li>
+<li><p>有效通话时长：接通并确认有效联系人后的通话时长；</p></li>
+<li><p>单通平均通话时长：总通话时长 / 接通通数（日均通话时长则为总通话时长 / 出勤日数）；</p></li>
+<li><p>呼损率：系统呼通但因坐席未及时承接等原因导致挂断的通数 / 总外呼通数。</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="id10">
+<h4>贷后监控指标<a class="headerlink" href="#id10" title="链接到此标题。">#</a></h4>
+<ul class="simple">
+<li><p><strong>失联率</strong>：按外呼结果、催收标识或规则综合界定；</p></li>
+<li><p><strong>短信成功率</strong>：短信成功送达数 / 短信发送总数；</p></li>
+<li><p><strong>批扣成功率</strong>：批量代扣成功数 / 批扣发起客户数；</p></li>
+<li><p><strong>新增逾期率</strong>：当期新增逾期客户数 / 当期应还到期客户数（剔除提前结清）；</p></li>
+<li><p><strong>在催留存率</strong>：<code class="docutils literal notranslate"><span class="pre">T+N</span></code> 日仍在催客户数（或余额） / <code class="docutils literal notranslate"><span class="pre">T</span></code> 日入催客户数（或余额）；</p></li>
+<li><p><strong>恶意拖欠率</strong>：放款后超过 90 天且从未发生任何还款记录的客户数（或金额） / 总放款客户数（或金额）。</p></li>
+</ul>
+</section>
+</section>
+<section id="id11">
+<span id="贷后分析与异常归因案例"></span><h3>贷后分析与异常归因案例<a class="headerlink" href="#id11" title="链接到此标题。">#</a></h3>
+<p>贷后分析主要服务于<strong>案量预估</strong>（结合新增放款、迁徙率与目标产能测算坐席配置）、<strong>催收员画像与分案匹配</strong>（拆解「生产效率：每小时触达量」与「付款效率：有效沟通回款转化率」）以及<strong>回收率波动归因</strong>。</p>
+<p>以下以某月回收率异常下滑的排查路径为例：</p>
+<ol class="arabic simple">
+<li><p>先核查前端资产结构与入催分布是否存在异常：</p></li>
+</ol>
+<figure class="align-center" id="id23">
+<a class="reference internal image-reference" href="../_images/after_credit_20240704_0.png"><img alt="回收率下降排查第一步：资产指标与入催量监控表" src="../_images/after_credit_20240704_0.png" style="width: 680px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">排查步骤一：资产指标与入催量核查</span><a class="headerlink" href="#id23" title="链接到此图片">#</a></p>
+</figcaption>
+</figure>
+<ol class="arabic simple" start="2">
+<li><p>再核查催收团队运营效能指标有无异常：</p></li>
+</ol>
+<figure class="align-center" id="id24">
+<a class="reference internal image-reference" href="../_images/after_credit_20240704_1.png"><img alt="回收率下降排查第二步：催收运营效能监控表" src="../_images/after_credit_20240704_1.png" style="width: 680px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">排查步骤二：催收运营数据核查</span><a class="headerlink" href="#id24" title="链接到此图片">#</a></p>
+</figcaption>
+</figure>
+<ol class="arabic simple" start="3">
+<li><p>进一步下钻外呼通话触达数据：</p></li>
+</ol>
+<figure class="align-center" id="id25">
+<a class="reference internal image-reference" href="../_images/after_credit_20240704_2.png"><img alt="回收率下降排查第三步：外呼接通率与号码池异常监测表" src="../_images/after_credit_20240704_2.png" style="width: 680px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">排查步骤三：通话触达数据核查</span><a class="headerlink" href="#id25" title="链接到此图片">#</a></p>
+</figcaption>
+</figure>
+<p><strong>归因结论与整改</strong>：定位到根因为外呼号码池未及时轮换导致大量外显号码被标记拦截，接通率骤降。对应措施包括扩容并定期轮换号码池、建立接通率自动告警联动切号、按客户归属地匹配同城外显号段，以及优先复用历史成功触达号码。</p>
+</section>
+<section id="id12">
+<span id="贷后策略体系与客群分层"></span><h3>贷后策略体系与客群分层<a class="headerlink" href="#id12" title="链接到此标题。">#</a></h3>
+<p>贷后策略的核心是回答「<strong>对哪些客户、在逾期第几天、通过何种渠道以何种强度介入</strong>」，其系统配置由七大要素构成：</p>
+<ul class="simple">
+<li><p><strong>用户（权限）</strong>：具体执行坐席账号（如催收员 A、B、C）；</p></li>
+<li><p><strong>岗位（权限）</strong>：岗位或委外机构实体（与用户为一对多关系）；</p></li>
+<li><p><strong>角色（权限）</strong>：职能汇总角色（如催收管理、电催质检、委外质检、外包角色）；</p></li>
+<li><p><strong>队列（分案单元）</strong>：案件逻辑池（如宽限队列、M1 队列、委外队列、特催队列）；</p></li>
+<li><p><strong>变量</strong>：构建规则与评分卡的基础特征；</p></li>
+<li><p><strong>规则</strong>：实现队列分流、宽限期判定、分案与费率减免的业务逻辑；</p></li>
+<li><p><strong>评分卡</strong>：量化逾期出催概率与催收难度的风险分层依据。</p></li>
+</ul>
+<p><strong>缓催策略规则示例</strong>：针对极低风险的短期忘还客群，可配置规则「<code class="docutils literal notranslate"><span class="pre">逾期天数</span> <span class="pre">&lt;=</span> <span class="pre">3</span></code> 且 <code class="docutils literal notranslate"><span class="pre">不在高风险区域</span></code> 且 <code class="docutils literal notranslate"><span class="pre">首次还款违约</span> <span class="pre">=</span> <span class="pre">0</span></code>（非首逾欺诈客群）且 <code class="docutils literal notranslate"><span class="pre">历史无连续恶意逾期</span></code>」，命中客户自动进入宽限队列，前 1～3 天仅发温馨短信提醒、暂不分配人工电催。</p>
+<section id="id13">
+<h4>贷后策略常用特征变量<a class="headerlink" href="#id13" title="链接到此标题。">#</a></h4>
+<ul class="simple">
+<li><p><strong>基本信息</strong>：年龄、地域、学历、婚姻状况、所属行业、企业规模等；</p></li>
+<li><p><strong>催收记录</strong>：历史 <code class="docutils literal notranslate"><span class="pre">BP</span></code>（跳票）次数、平均 <code class="docutils literal notranslate"><span class="pre">PTP</span></code> 次数、当次入催跟进次数、最近一次短信/外呼触达结果、催收状态标识；</p></li>
+<li><p><strong>还款行为</strong>：历史逾期次数、历史最大逾期天数、累计与平均逾期天数；</p></li>
+<li><p><strong>借款行为</strong>：额度使用率、分期期数、用信时长、提现频次、授信状态；</p></li>
+<li><p><strong>其他辅助特征</strong>：已还利息占比、授信到动支时间差、通话语音质检 NLP 情感特征、贷前高区分度反欺诈特征。</p></li>
+</ul>
+</section>
+<section id="id14">
+<h4>逾期客群动态标签分类<a class="headerlink" href="#id14" title="链接到此标题。">#</a></h4>
+<ul class="simple">
+<li><p><strong>待催新户</strong>：新进入当前催收周期的待跟进案件；</p></li>
+<li><p><strong>承诺还款户（PTP）</strong>：明确承诺在约定 P 期内归还欠款的客户；</p></li>
+<li><p><strong>打破承诺户（BP）</strong>：承诺到期仍未履约或代扣余额不足的客户；</p></li>
+<li><p><strong>失联户 / 难联户</strong>：连续 <span class="math notranslate nohighlight">\(N\)</span> 日外呼均无法有效触达的客户；</p></li>
+<li><p><strong>暂缓户 / 敏感客群</strong>：符合宽限暂缓条件或存在高投诉敏感标签的客户；</p></li>
+<li><p><strong>首逾户（FPD） / 疑似欺诈户 / 习惯性逾期户</strong>：需立即升级高优先级处置或转入反欺诈核查的高危客群。</p></li>
+</ul>
+<p>策略可分别作用于<strong>分案、外呼、短信、App Push、信函与批扣</strong>六大执行通道：</p>
+<figure class="align-center" id="id26">
+<a class="reference internal image-reference" href="../_images/after_credit_20240704_3.png"><img alt="不同逾期阶段催收短信触发节点与发送时间策略调整示例表" src="../_images/after_credit_20240704_3.png" style="width: 680px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">贷后短信策略示例：不同逾期阶段发送时间调优</span><a class="headerlink" href="#id26" title="链接到此图片">#</a></p>
+</figcaption>
+</figure>
+<figure class="align-center" id="id27">
+<a class="reference internal image-reference" href="../_images/after_credit_20240704_4.png"><img alt="分时段短信发送量与客服呼入进线量及掉线率监控分析表" src="../_images/after_credit_20240704_4.png" style="width: 680px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">贷后触达监控示例：分时段短信投放与进线掉线率分析</span><a class="headerlink" href="#id27" title="链接到此图片">#</a></p>
+</figcaption>
+</figure>
+<figure class="align-center" id="id28">
+<a class="reference internal image-reference" href="../_images/after_credit_20240704_5.png"><img alt="M1至M4各逾期阶段催收跟进频率、致电顺序与失联查找作业要求表" src="../_images/after_credit_20240704_5.png" style="width: 680px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">贷后外呼规范示例：M1–M4 跟进频率、致电顺序与查找要求</span><a class="headerlink" href="#id28" title="链接到此图片">#</a></p>
+</figcaption>
+</figure>
+</section>
+</section>
+<section id="id15">
+<span id="催收方式与司法处置对比"></span><h3>催收方式与司法处置对比<a class="headerlink" href="#id15" title="链接到此标题。">#</a></h3>
+<figure class="align-center" id="id29">
+<a class="reference internal image-reference" href="../_images/after_credit_20240704_6.png"><img alt="电话、短信、信函、划扣与委外法催等贷后催收方式全景图" src="../_images/after_credit_20240704_6.png" style="width: 680px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">贷后催收主要执行方式全景</span><a class="headerlink" href="#id29" title="链接到此图片">#</a></p>
+</figcaption>
+</figure>
+<p>在电话外呼模式中，须准确区分两类常用外呼机制：</p>
+<ul class="simple">
+<li><p><strong>预测式外呼（Predictive Dialer）</strong>：由外呼系统根据坐席空闲预测算法<strong>自动批量拨号</strong>，仅在电话呼通后瞬时转接给空闲坐席，极大提升有效通话占比，适用于 M1 早期大批量标准化案件；</p></li>
+<li><p><strong>预览式外呼（Preview Dialer）</strong>：系统先将客户档案、历史还款与催收备注推送至坐席屏幕，<strong>由坐席浏览研判后主动点击拨号</strong>，适用于大额小微贷款、高敏感度或案情复杂的精细化沟通。</p></li>
+</ul>
+<p>具体触达通道细分为：</p>
+<ul class="simple">
+<li><p><strong>电话外呼</strong>：手动外呼、IVR 自动语音、预测式外呼、预览式外呼、AI 智能语音机器人；</p></li>
+<li><p><strong>短信通道</strong>：策略触发短信、实时提醒短信、定时批量短信；</p></li>
+<li><p><strong>App Push</strong>：账单到期推送、还款失败实时推送、还款方案协商入口推送；</p></li>
+<li><p><strong>信函与法务文书</strong>：提醒函、催缴函、律师函、电子法函、仲裁通知书；</p></li>
+<li><p><strong>系统划扣</strong>：全额自动划扣、分批策略划扣、阶梯金额划扣。</p></li>
+</ul>
+<p>诉讼与网络仲裁的核心差异对比如下：</p>
+<figure class="align-center" id="id30">
+<a class="reference internal image-reference" href="../_images/after_credit_20240704_7.png"><img alt="贷后法务处置中司法诉讼与仲裁流程及优缺点对比表" src="../_images/after_credit_20240704_7.png" style="width: 680px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">司法诉讼与仲裁处置方式对比</span><a class="headerlink" href="#id30" title="链接到此图片">#</a></p>
+</figcaption>
+</figure>
+</section>
+</section>
+<section id="id16">
+<span id="小微企业贷后与清收专项补充"></span><h2>小微企业贷后与清收专项补充<a class="headerlink" href="#id16" title="链接到此标题。">#</a></h2>
+<p>相较于标准化零售消费贷，小微企业经营贷单笔金额大、涉及企业经营实体与连带担保，贷后管理除上述标准化逾期催收流程外，还须重点建立四道专属防线：</p>
+<ol class="arabic simple">
+<li><p><strong>资金用途与贷中经营监测</strong>：核查大额受托支付资金流向是否违规流入房地产/股市/民间借贷，定期监测企业开票连续性、对公回款骤降、工商实控人变更、新增被执行/欠税等早期预警信号；</p></li>
+<li><p><strong>展期与无还本续贷政策</strong>：对主营业务真实正常、仅因下游账期拉长导致短期流动性紧张的优质小微企业，合规运用展期、借新还旧（无还本续贷）或重组方案，避免机械抽贷压贷诱发实质违约；</p></li>
+<li><p><strong>关联担保追偿与资产保全</strong>：进入严重逾期后迅速核查企业对公结算账户、核心应收账款、实控人及配偶连带责任保证以及房产/设备等抵质押物，及时申请诉前财产保全以防资产转移；</p></li>
+<li><p><strong>不良核销与批量转让</strong>：对穷尽清收手段仍无法足额回收的不良小微资产，按监管规定执行呆账核销、批量转让或不良资产证券化（NPAS），并持续追踪核销后回收现金流以反哺 LGD 建模（参见 <a class="reference internal" href="../modeling/ecl.html"><span class="doc">预期信用损失（ECL）与三要素测算</span></a>）。</p></li>
+</ol>
+</section>
+<section id="id17">
+<span id="延伸阅读"></span><h2>延伸阅读<a class="headerlink" href="#id17" title="链接到此标题。">#</a></h2>
+<ul class="simple">
+<li><p>贷后专业术语与合规短信模板：参见 <a class="reference internal" href="../intro/glossary.html"><span class="doc">风控核心术语手册</span></a></p></li>
+<li><p>贷后入催、回款、M1 流转与 Vintage 监控报表：参见 <a class="reference internal" href="monitoring_reports.html"><span class="doc">风控监控报表体系（15 套核心报表）</span></a></p></li>
+<li><p>违约损失率（LGD）与现金流回收折现测算：参见 <a class="reference internal" href="../modeling/ecl.html"><span class="doc">预期信用损失（ECL）与三要素测算</span></a></p></li>
+</ul>
+</section>
+<hr class="docutils" />
+<section id="id18">
+<span id="参考资料"></span><h2>参考资料<a class="headerlink" href="#id18" title="链接到此标题。">#</a></h2>
+<ul class="simple">
+<li><p><a class="reference external" href="https://mp.weixin.qq.com/s/Ppu0pd5bpVUyYDRJquzS8w">催收评分卡是如何搭建的？</a></p></li>
+<li><p><a class="reference external" href="https://mp.weixin.qq.com/s/qj_cmHuZmn2fHm6vQxQISw">贷后评分模型的三种细分应用</a></p></li>
+<li><p><a class="reference external" href="https://www.bilibili.com/read/cv15481075/">风控贷后策略概述</a></p></li>
+</ul>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="index.html"
+       title="上一页">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">上一页</p>
+        <p class="prev-next-title">贷后、监控与盈利分析</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="model_monitoring.html"
+       title="下一页">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">下一页</p>
+        <p class="prev-next-title">评分卡模型监控与主标尺检验</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> 当前页面
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">催收评分卡（C 卡）建设框架</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">背景与建设目的</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#m1">M1 阶段核心子模型分类</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">建模样本与特征选择要点</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">贷后评分模型三大细分应用</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#c-m1">1. C-M1 模型（预催收模型）</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#cpd110">2. CPD1–10 模型</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">3. 失联预测模型</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">贷后指标与策略应用</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">贷后指标体系</a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">贷后资产指标</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#id9">催收运营指标</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#id10">贷后监控指标</a></li>
+</ul>
+</li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id11">贷后分析与异常归因案例</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id12">贷后策略体系与客群分层</a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#id13">贷后策略常用特征变量</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#id14">逾期客群动态标签分类</a></li>
+</ul>
+</li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id15">催收方式与司法处置对比</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id16">小微企业贷后与清收专项补充</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id17">延伸阅读</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id18">参考资料</a></li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+
+  
+  <div class="tocsection editthispage">
+    <a href="https://github.com/gchensy/kivi-book/edit/main/docs/operations/post_loan_collection.md">
+      <i class="fa-solid fa-pencil"></i>
+      
+      
+        
+          由 GitHub 编辑
+        
+      
+    </a>
+  </div>
+</div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2024-2026, Chensy.
+      <br/>
+    
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    由 <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.1创建。
+  </p>
+</div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

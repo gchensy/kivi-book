@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+
+
+<html lang="zh-CN" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>隐私计算、数据合成与小微风控新场景 &#8212; kivi-book · 中文小微风控业务知识库</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=023eeabe" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+
+    <script src="../_static/documentation_options.js?v=b5f389fc"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=fd10adb8"></script>
+    <script src="../_static/translations.js?v=540d3cec"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'operations/new_scenarios';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="canonical" href="https://gchensy.github.io/kivi-book/operations/new_scenarios.html" />
+    <link rel="icon" href="../_static/kivi-mark.svg"/>
+    <link rel="index" title="索引" href="../genindex.html" />
+    <link rel="search" title="搜索" href="../search.html" />
+    <link rel="prev" title="AI 与 RPA 在票税贷中的应用" href="ai_and_rpa.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="zh-CN"/>
+  <meta name="docsearch:version" content="0.1.0" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">跳转至主要内容</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>回到顶部</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="版本警告"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="网页导航" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class=" navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../_static/kivi-mark.svg" class="logo__image only-light" alt="kivi-book · 中文小微风控业务知识库"/>
+    <img src="../_static/kivi-mark.svg" class="logo__image only-dark pst-js-only" alt="kivi-book · 中文小微风控业务知识库"/>
+  
+  
+    <p class="title logo__title">kivi-book</p>
+  
+</a></div>
+    
+      <div class="navbar-item"><span class="kivi-version" title="kivi-book · 中文小微风控业务知识库 v0.1.0">v0.1.0</span></div>
+    
+  </div>
+  
+  <div class=" navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../intro/index.html">
+    入门与业务全景
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../data/index.html">
+    数据源与小微指标体系
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../modeling/index.html">
+    评分卡与信用评级方法论
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../strategy/index.html">
+    策略、授信额度与反欺诈
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    贷后、监控与盈利分析
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="搜索" aria-label="搜索" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">搜索</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="亮色"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="暗色"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>亮色</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>暗色</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi-book" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi" title="kivi 工具包" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-cube fa-lg" aria-hidden="true"></i><span class="visually-hidden">kivi 工具包</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="搜索" aria-label="搜索" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">搜索</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="当前页面" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../intro/index.html">
+    入门与业务全景
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../data/index.html">
+    数据源与小微指标体系
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../modeling/index.html">
+    评分卡与信用评级方法论
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../strategy/index.html">
+    策略、授信额度与反欺诈
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    贷后、监控与盈利分析
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="亮色"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="暗色"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>亮色</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>暗色</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi-book" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi" title="kivi 工具包" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-cube fa-lg" aria-hidden="true"></i><span class="visually-hidden">kivi 工具包</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="章节导航">
+  <p class="bd-links__title" role="heading" aria-level="1">章节导航</p>
+  <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="post_loan_collection.html">贷后催收策略与 C 卡</a></li>
+<li class="toctree-l1"><a class="reference internal" href="model_monitoring.html">评分卡模型监控与主标尺检验</a></li>
+<li class="toctree-l1"><a class="reference internal" href="monitoring_reports.html">风控监控报表体系（15 套核心报表）</a></li>
+<li class="toctree-l1"><a class="reference internal" href="profitability_analysis.html">信贷产品盈利分析</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ai_and_rpa.html">AI 与 RPA 在票税贷中的应用</a></li>
+<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">隐私计算、数据合成与小微风控新场景</a></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../index.html" class="nav-link" aria-label="初始页面">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="index.html" class="nav-link">贷后、监控与盈利分析</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">隐私计算、数据合成与小微风控新场景</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="id1">
+<span id="隐私计算数据合成与小微风控新场景"></span><h1>隐私计算、数据合成与小微风控新场景<a class="headerlink" href="#id1" title="链接到此标题。">#</a></h1>
+<blockquote>
+<div><p>随着数据合规与个人信息保护监管趋严，以及小微长尾客群数据碎片化问题凸显，隐私计算、联邦建模、合成数据增强以及精细化衍生特征体系正成为小微风控演进的重要方向。</p>
+</div></blockquote>
+<section id="id2">
+<span id="1-隐私计算与联邦建模"></span><h2>1. 隐私计算与联邦建模<a class="headerlink" href="#id2" title="链接到此标题。">#</a></h2>
+<section id="id3">
+<span id="11-隐私计算的三种主流技术路线"></span><h3>1.1 隐私计算的三种主流技术路线<a class="headerlink" href="#id3" title="链接到此标题。">#</a></h3>
+<ol class="arabic simple">
+<li><p><strong>多方安全计算（MPC）</strong>：以密码学为核心的隐私计算实现，核心密码学原语包括零知识证明、同态加密、差分隐私、秘密分享、混淆电路、不经意传输以及隐私集合求交（PSI）。</p></li>
+<li><p><strong>融合隐私保护技术的联邦学习（FL / TFL）</strong>：原始联邦学习存在通过中间梯度反推原始样本信息的风险，在金融风控实践中需要融合差分隐私、同态加密等密码学机制构建**可信联邦学习（TFL）**能力，在原始数据不出域的前提下实现联合建模。</p></li>
+<li><p><strong>基于可信执行环境（TEE）的机密计算</strong>：依托硬件级安全飞地（Enclave）实现内存隔离与代码可信度量，是机密计算在高性能金融特征计算中落地的关键支撑。</p></li>
+</ol>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>技术路线</p></th>
+<th class="head text-left"><p>安全信任根</p></th>
+<th class="head text-left"><p>计算与通信性能</p></th>
+<th class="head text-left"><p>典型小微风控应用场景</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><strong>MPC（多方安全计算）</strong></p></td>
+<td class="text-left"><p>密码学数学证明（零硬件信任假设）</p></td>
+<td class="text-left"><p>通信开销较大，适合中小规模密态运算</p></td>
+<td class="text-left"><p>跨机构黑名单隐匿查询（PIR）、样本隐私求交（PSI）、联合规则命中</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>可信联邦学习（FL / TFL）</strong></p></td>
+<td class="text-left"><p>原始数据不出域 + 加密梯度交换</p></td>
+<td class="text-left"><p>中等，适合离线批量联合训练与评分</p></td>
+<td class="text-left"><p>银行与政务/财税/产业数据方开展纵向联邦联合建模</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>TEE（机密计算）</strong></p></td>
+<td class="text-left"><p>硬件级安全芯片与远程证明</p></td>
+<td class="text-left"><p>接近明文原生性能，适合复杂与实时计算</p></td>
+<td class="text-left"><p>实时多源特征联合衍生、高并发在线联合评分推理</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="id4">
+<span id="12-联邦建模在风控实务中的核心挑战"></span><h3>1.2 联邦建模在风控实务中的核心挑战<a class="headerlink" href="#id4" title="链接到此标题。">#</a></h3>
+<ul class="simple">
+<li><p><strong>纵向联邦样本偏差问题</strong>：引入多方外部数据扩充特征维度后，需要评估交集样本（PSI 对齐后客群）相对于目标业务全量客群是否存在选择偏差，并设计合理的样本加权、校准或重采样方案。</p></li>
+<li><p><strong>横向联邦特征与标签对齐问题</strong>：在横向或跨机构联邦中，标签定义方即为模型使用方，如何确保特征拥有方（<span class="math notranslate nohighlight">\(X\)</span>）设计的指标体系、时间切片口径与标签拥有方（<span class="math notranslate nohighlight">\(y\)</span>）的违约定义保持严格一致，是决定联合模型效果的关键。</p></li>
+</ul>
+</section>
+<section id="id5">
+<span id="13-微观数据的定价与商业化机制"></span><h3>1.3 微观数据的定价与商业化机制<a class="headerlink" href="#id5" title="链接到此标题。">#</a></h3>
+<p>如何衡量外部风控微观数据的边际价值，行业通常在两种结算模式间权衡：</p>
+<ol class="arabic simple">
+<li><p><strong>按条/按结果计费的数据定价</strong>：依据分析结果条目收费，并可结合查询频次与客群分层实施三级价格歧视，实现稳定可预期的数据变现；</p></li>
+<li><p><strong>业务分润定价</strong>：数据方与金融机构按放款规模或风险表现分成，其收益上限取决于业务方将特征洞察转化为审批策略与放款利润的综合运营能力。</p></li>
+</ol>
+</section>
+</section>
+<section id="gans">
+<span id="2-生成式合成数据gans在信贷场景的探索"></span><h2>2. 生成式合成数据（GANs）在信贷场景的探索<a class="headerlink" href="#gans" title="链接到此标题。">#</a></h2>
+<p>在早期或稀缺客群风控建模中，生成对抗网络（GANs）及表格数据合成技术主要针对两大痛点展开探索：</p>
+<ol class="arabic simple">
+<li><p><strong>缓解坏样本极度稀缺</strong>：小微及优质对公信贷场景天然违约率低、坏样本极少，合成数据可辅助探索特征空间边界与不平衡样本增强；</p></li>
+<li><p><strong>联合建模中的隐私样本空间输出</strong>：在不便直接向外披露真实客户明细数据时，通过生成模型输出与真实分布统计等价的合成样本空间，用于外部研发协作、算法评测与沙箱验证。</p></li>
+</ol>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>合成数据仅适合作为辅助增强或沙箱测试手段；生产环境中的模型校准、主标尺映射与监管验证仍必须锚定真实历史违约样本与长期平均违约率（CT）。</p>
+</div>
+</section>
+<section id="id6">
+<span id="3-指标衍生的业务层与技术层视角"></span><h2>3. 指标衍生的业务层与技术层视角<a class="headerlink" href="#id6" title="链接到此标题。">#</a></h2>
+<p>高质量小微特征体系的演进依赖<strong>业务语义</strong>与<strong>技术加工</strong>双轮驱动：</p>
+<ul class="simple">
+<li><p><strong>业务层衍生</strong>：围绕基础交易属性、经营现金流结构与交叉核验逻辑展开（如增值税申报额与海关报关/出口退税数据的交叉印证——能获取到何种维度的原始信息，决定了风控能够察觉到哪一层次的隐蔽风险）；</p></li>
+<li><p><strong>技术层衍生</strong>：围绕时间窗口统计、同业排名、分位数、比率、同比与环比等标准化算子批量产出。</p></li>
+</ul>
+<p>在设计特征体系时，还须明确<strong>客群标定边界</strong>——区分适用于全量样本的通用要素衍生，以及仅适用于特定细分客群（如外贸型、涉税型、重资产型企业）的非全量专属衍生指标。</p>
+</section>
+<section id="id7">
+<span id="4-小微企业风控与个人零售风控的本质差异"></span><h2>4. 小微企业风控与个人零售风控的本质差异<a class="headerlink" href="#id7" title="链接到此标题。">#</a></h2>
+<p>在将个人消费贷风控经验迁移至小微企业信贷时，必须清晰把握二者的结构性差异：</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>对比维度</p></th>
+<th class="head text-left"><p>小微企业风控</p></th>
+<th class="head text-left"><p>个人零售风控</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><strong>供需经济属性</strong></p></td>
+<td class="text-left"><p>体现<strong>供给侧</strong>经营风险（受行业周期、上下游账期与原材料价格传导影响）</p></td>
+<td class="text-left"><p>体现<strong>需求侧</strong>消费风险（受就业、收入与家庭收支影响）</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>核心借款用途</strong></p></td>
+<td class="text-left"><p>流动资金周转、生产采购、贸易融资、承兑汇票等生产与货物流通环节</p></td>
+<td class="text-left"><p>消费支出（教育、购物、旅游、医疗等）</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>第一还款来源</strong></p></td>
+<td class="text-left"><p>企业经营<strong>净利润</strong>与真实经营性现金流</p></td>
+<td class="text-left"><p>借款人个人<strong>薪资与劳务收入</strong></p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>第二还款来源</strong></p></td>
+<td class="text-left"><p>关联担保、企业及实控人名下固定资产（房产、设备、车辆等）</p></td>
+<td class="text-left"><p>家庭资产及亲友代偿支持</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>贷款周期与定价</strong></p></td>
+<td class="text-left"><p>与行业经营周转周期及营运资金需求强绑定，单笔额度高、需差异化风险定价</p></td>
+<td class="text-left"><p>标准化分期周期为主，小额高频、高度依赖自动化定价矩阵</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="id8">
+<span id="延伸阅读"></span><h2>延伸阅读<a class="headerlink" href="#id8" title="链接到此标题。">#</a></h2>
+<ul class="simple">
+<li><p>风控入门、业务全景与小微行业准入：参见 <a class="reference internal" href="../intro/risk_basics.html"><span class="doc">风控入门</span></a></p></li>
+<li><p>小微指标体系 DWD → DWS → ADS 工程实践：参见 <a class="reference internal" href="../data/indicator_practice.html"><span class="doc">小微指标体系构建框架与大数据实践</span></a></p></li>
+<li><p>AI、大模型与 RPA 在票税贷中的应用：参见 <a class="reference internal" href="ai_and_rpa.html"><span class="doc">AI 与 RPA 在票税贷中的应用</span></a></p></li>
+</ul>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="ai_and_rpa.html"
+       title="上一页">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">上一页</p>
+        <p class="prev-next-title">AI 与 RPA 在票税贷中的应用</p>
+      </div>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> 当前页面
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">1. 隐私计算与联邦建模</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">1.1 隐私计算的三种主流技术路线</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">1.2 联邦建模在风控实务中的核心挑战</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">1.3 微观数据的定价与商业化机制</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#gans">2. 生成式合成数据（GANs）在信贷场景的探索</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">3. 指标衍生的业务层与技术层视角</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">4. 小微企业风控与个人零售风控的本质差异</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">延伸阅读</a></li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+
+  
+  <div class="tocsection editthispage">
+    <a href="https://github.com/gchensy/kivi-book/edit/main/docs/operations/new_scenarios.md">
+      <i class="fa-solid fa-pencil"></i>
+      
+      
+        
+          由 GitHub 编辑
+        
+      
+    </a>
+  </div>
+</div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2024-2026, Chensy.
+      <br/>
+    
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    由 <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.1创建。
+  </p>
+</div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

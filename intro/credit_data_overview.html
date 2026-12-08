@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+
+
+<html lang="zh-CN" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>信贷数据概览 &#8212; kivi-book · 中文小微风控业务知识库</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=023eeabe" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+
+    <script src="../_static/documentation_options.js?v=b5f389fc"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=fd10adb8"></script>
+    <script src="../_static/translations.js?v=540d3cec"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'intro/credit_data_overview';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="canonical" href="https://gchensy.github.io/kivi-book/intro/credit_data_overview.html" />
+    <link rel="icon" href="../_static/kivi-mark.svg"/>
+    <link rel="index" title="索引" href="../genindex.html" />
+    <link rel="search" title="搜索" href="../search.html" />
+    <link rel="next" title="普惠客户标签体系设计" href="inclusive_customer_tags.html" />
+    <link rel="prev" title="风控核心术语手册" href="glossary.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="zh-CN"/>
+  <meta name="docsearch:version" content="0.1.0" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">跳转至主要内容</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>回到顶部</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="版本警告"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="网页导航" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class=" navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../_static/kivi-mark.svg" class="logo__image only-light" alt="kivi-book · 中文小微风控业务知识库"/>
+    <img src="../_static/kivi-mark.svg" class="logo__image only-dark pst-js-only" alt="kivi-book · 中文小微风控业务知识库"/>
+  
+  
+    <p class="title logo__title">kivi-book</p>
+  
+</a></div>
+    
+      <div class="navbar-item"><span class="kivi-version" title="kivi-book · 中文小微风控业务知识库 v0.1.0">v0.1.0</span></div>
+    
+  </div>
+  
+  <div class=" navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    入门与业务全景
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../data/index.html">
+    数据源与小微指标体系
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../modeling/index.html">
+    评分卡与信用评级方法论
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../strategy/index.html">
+    策略、授信额度与反欺诈
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../operations/index.html">
+    贷后、监控与盈利分析
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="搜索" aria-label="搜索" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">搜索</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="亮色"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="暗色"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>亮色</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>暗色</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi-book" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi" title="kivi 工具包" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-cube fa-lg" aria-hidden="true"></i><span class="visually-hidden">kivi 工具包</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="搜索" aria-label="搜索" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">搜索</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="当前页面" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    入门与业务全景
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../data/index.html">
+    数据源与小微指标体系
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../modeling/index.html">
+    评分卡与信用评级方法论
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../strategy/index.html">
+    策略、授信额度与反欺诈
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../operations/index.html">
+    贷后、监控与盈利分析
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="亮色"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="暗色"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>亮色</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>暗色</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi-book" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi" title="kivi 工具包" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-cube fa-lg" aria-hidden="true"></i><span class="visually-hidden">kivi 工具包</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="章节导航">
+  <p class="bd-links__title" role="heading" aria-level="1">章节导航</p>
+  <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="risk_basics.html">风控入门</a></li>
+<li class="toctree-l1"><a class="reference internal" href="credit_process.html">信贷流程</a></li>
+<li class="toctree-l1"><a class="reference internal" href="glossary.html">风控核心术语手册</a></li>
+<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">信贷数据概览</a></li>
+<li class="toctree-l1"><a class="reference internal" href="inclusive_customer_tags.html">普惠客户标签体系设计</a></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../index.html" class="nav-link" aria-label="初始页面">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="index.html" class="nav-link">入门与业务全景</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">信贷数据概览</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="id1">
+<span id="信贷数据概览"></span><h1>信贷数据概览<a class="headerlink" href="#id1" title="链接到此标题。">#</a></h1>
+<blockquote>
+<div><p>系统梳理小微企业信贷风控全景数据源（企业征信、实控人个人征信、工商司法、财税申报、发票及行内结算流水），并重点拆解企业税务/工商登记标准字段结构与中国人民银行企业信用报告八大核心模块。</p>
+</div></blockquote>
+<section id="id2">
+<span id="1-小微信贷六大核心数据源全景"></span><h2>1. 小微信贷六大核心数据源全景<a class="headerlink" href="#id2" title="链接到此标题。">#</a></h2>
+<p>小微企业天然具有「企个混同、财务报表非标准化」的特点，单一数据源难以完整刻画其信用风险。主流银行及普惠金融机构通常整合以下六类内外部数据：</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>数据源类别</p></th>
+<th class="head text-left"><p>典型获取方式</p></th>
+<th class="head text-left"><p>核心风控价值</p></th>
+<th class="head text-left"><p>专项延伸阅读</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><strong>企业人行征信</strong></p></td>
+<td class="text-left"><p>客户授权直连央行征信系统</p></td>
+<td class="text-left"><p>识别企业表内外负债、担保或有负债、五级分类与公共欠税/司法记录</p></td>
+<td class="text-left"><p>本文第 4 节</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>实控人个人征信</strong></p></td>
+<td class="text-left"><p>法人/实控人授权直连央行征信</p></td>
+<td class="text-left"><p>评估实控人信用意愿、多头申请查询、信用卡使用率与个人隐性负债</p></td>
+<td class="text-left"><p><a class="reference internal" href="../data/personal_credit_report.html"><span class="doc">实控人个人征信报告解读与指标衍生</span></a>、<a class="reference internal" href="../data/credit_bureau_queries.html"><span class="doc">征信查询要求与客群画像</span></a></p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>工商与司法数据</strong></p></td>
+<td class="text-left"><p>政务公开库 / 合规企业征信机构</p></td>
+<td class="text-left"><p>核验主体存续、股权穿透、频繁变更、失信被执行与涉诉风险</p></td>
+<td class="text-left"><p><a class="reference internal" href="../strategy/anti_fraud.html"><span class="doc">小微反欺诈体系</span></a>、<a class="reference internal" href="../strategy/relationship_graph.html"><span class="doc">关联关系与下游客户风险</span></a></p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>税务申报数据</strong></p></td>
+<td class="text-left"><p>银税互动直连 / 授权涉税接口</p></td>
+<td class="text-left"><p>验证真实纳税规模、纳税信用等级（A/B/M/C/D）、销售额勾稽与造假识别</p></td>
+<td class="text-left"><p><a class="reference internal" href="../data/tax_data.html"><span class="doc">税务数据与应用</span></a></p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>进销项发票数据</strong></p></td>
+<td class="text-left"><p>数电票/税控服务商 API / 银税直连</p></td>
+<td class="text-left"><p>刻画月度经营连续性、红冲作废异常及上下游供应链集中度与风险传导</p></td>
+<td class="text-left"><p><a class="reference internal" href="../data/invoice_data.html"><span class="doc">发票数据与风控应用</span></a></p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>行内账户流水与台账</strong></p></td>
+<td class="text-left"><p>银行核心账务与结算系统</p></td>
+<td class="text-left"><p>提取经营性回款/支出、代发工资、缴税记录与历史履约表现</p></td>
+<td class="text-left"><p><a class="reference internal" href="../data/indicator_practice.html"><span class="doc">小微指标体系构建框架与大数据实践</span></a></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<hr class="docutils" />
+<section id="id3">
+<span id="2-小微企业税务与工商登记核心字段"></span><h2>2. 小微企业税务与工商登记核心字段<a class="headerlink" href="#id3" title="链接到此标题。">#</a></h2>
+<p>在税票贷与经营贷数据接入中，涉税与工商接口返回的企业基础信息通常包含以下核心字段群：</p>
+<section id="id4">
+<span id="21-企业主体与主管税务基础字段"></span><h3>2.1 企业主体与主管税务基础字段<a class="headerlink" href="#id4" title="链接到此标题。">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>信息分组</p></th>
+<th class="head text-left"><p>核心字段清单</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><strong>主体标识</strong></p></td>
+<td class="text-left"><p>统一社会信用代码、纳税人识别号、纳税人名称、组织机构代码、证照名称、证照号码、纳税人电子档案号</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>登记与存续</strong></p></td>
+<td class="text-left"><p>登记/注册日期、开业（设立）日期、生产经营期限起/止、纳税人状态、企业登记注册类型名称、组织机构类型、国有控股类型、批准设立机关及文件号</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>经营与行业</strong></p></td>
+<td class="text-left"><p>经营范围、国标行业（主）、主行业明细行业、行业名称（多行业逗号分隔）、注册资本、从业人数、其中外籍人数、适用会计制度（如小企业会计准则）、核算方式</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>地址与联络</strong></p></td>
+<td class="text-left"><p>注册地址、注册地邮编、注册地址电话、生产经营地址、生产经营地邮编、生产经营地联系电话、网站网址</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>税务管理属性</strong></p></td>
+<td class="text-left"><p>纳税人资格（一般纳税人/小规模纳税人）、税务登记表类型、增值税企业类型、总分机构标志、代缴代扣标志、主管税务机关名称、主管税务人员/税收管理员、纳税人资格信息记录</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="id5">
+<span id="22-结构化子表字段字典"></span><h3>2.2 结构化子表字段字典<a class="headerlink" href="#id5" title="链接到此标题。">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>子表标识</p></th>
+<th class="head text-left"><p>中文含义</p></th>
+<th class="head text-left"><p>核心明细字段</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">qualification_information</span></code></p></td>
+<td class="text-left"><p>纳税人资格信息</p></td>
+<td class="text-left"><p>纳税人资格名称、文书字轨、有效期起/止、数据终止日期、认定日期</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">person</span></code></p></td>
+<td class="text-left"><p>企业代表人/关键人员信息</p></td>
+<td class="text-left"><p>职务/项目内容、姓名、证件类型、证件号码、固定电话、移动电话、电子邮箱</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">tax_registration</span></code></p></td>
+<td class="text-left"><p>税务登记综合信息</p></td>
+<td class="text-left"><p>投资总额、投资信息、总机构情况、分支机构情况、变更税务登记信息、银行存款账户账号信息</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">investment_amount</span></code></p></td>
+<td class="text-left"><p>投资总额</p></td>
+<td class="text-left"><p>投资币种、投资金额</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">investment</span></code></p></td>
+<td class="text-left"><p>投资方明细</p></td>
+<td class="text-left"><p>投资方名称、投资方经济性质、投资比例、证件种类、证件号码、国籍、地址</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">stockholder</span></code> <em>(部分旧接口作 <code class="docutils literal notranslate"><span class="pre">stocker</span></code>)</em></p></td>
+<td class="text-left"><p>股东信息</p></td>
+<td class="text-left"><p>股东名称、类型（<code class="docutils literal notranslate"><span class="pre">E</span></code> 企业 / <code class="docutils literal notranslate"><span class="pre">P</span></code> 自然人）、占股比例（如 <code class="docutils literal notranslate"><span class="pre">100.00%</span></code>）、股东类型（如工商股东）、投资金额（万元）</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">general_branch_item</span></code></p></td>
+<td class="text-left"><p>总机构情况</p></td>
+<td class="text-left"><p>总机构名称、纳税人识别号、法定代表人、注册地址/邮编/电话、经营范围、总分机构类型、隶属关系、主管税务局/所、核准税务机关与日期</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">branch</span></code></p></td>
+<td class="text-left"><p>分支机构情况</p></td>
+<td class="text-left"><p>分支机构纳税人识别号、分支机构名称、注册地址、联系电话</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">change_of_registration</span></code></p></td>
+<td class="text-left"><p>变更税务登记信息</p></td>
+<td class="text-left"><p>变更项目名称、变更项目代码、变更前内容、变更后内容、申请日期、受理税务机关、受理日期、国地税类型</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">deposit_account</span></code></p></td>
+<td class="text-left"><p>银行存款账户账号信息</p></td>
+<td class="text-left"><p>主管税务机关、银行开户登记证号、发证日期、账户性质、开户银行、账号、账户名称、币种、是否首选缴税账户、是否退税账户、开户/变更/注销日期、纳税人经办人、录入日期</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</section>
+<hr class="docutils" />
+<section id="id6">
+<span id="3-发票与纳税申报核心字段"></span><h2>3. 发票与纳税申报核心字段<a class="headerlink" href="#id6" title="链接到此标题。">#</a></h2>
+<section id="invoice-information">
+<span id="31-销项发票信息invoice_information"></span><h3>3.1 销项发票信息（<code class="docutils literal notranslate"><span class="pre">invoice_information</span></code>）<a class="headerlink" href="#invoice-information" title="链接到此标题。">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>字段</p></th>
+<th class="head text-left"><p>说明与风控关注点</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p>发票代码、发票号码</p></td>
+<td class="text-left"><p>发票唯一标识，用于去重与验真</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>开具日期</p></td>
+<td class="text-left"><p>构造月度开票连续性、断票天数、同比/环比趋势</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>购货方识别号、购货方名称</p></td>
+<td class="text-left"><p>识别下游核心交易对手、集中度及关联方对倒</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>发票金额（不含税额）、税额、税率</p></td>
+<td class="text-left"><p>还原企业真实销售规模与税率结构</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>发票状态</p></td>
+<td class="text-left"><p>区分正常、红冲、作废、失控，监测虚开风险</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>发票种类名称、商品明细</p></td>
+<td class="text-left"><p>核对开票货物品类是否与工商经营范围一致</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="declaration">
+<span id="32-纳税申报信息declaration"></span><h3>3.2 纳税申报信息（<code class="docutils literal notranslate"><span class="pre">declaration</span></code>）<a class="headerlink" href="#declaration" title="链接到此标题。">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>字段</p></th>
+<th class="head text-left"><p>说明与风控关注点</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p>征收项目、征收品目名称</p></td>
+<td class="text-left"><p>区分增值税、企业所得税、印花税等税种</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>申报日期、税款所属期起/止</p></td>
+<td class="text-left"><p>检查是否按期申报，识别贷前集中突击补报</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>应纳税额、减免税额、本期应补退税额</p></td>
+<td class="text-left"><p>核算实际纳税贡献与税收优惠依赖度</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</section>
+<hr class="docutils" />
+<section id="id7">
+<span id="4-企业人行征信报告结构与核心模块"></span><h2>4. 企业人行征信报告结构与核心模块<a class="headerlink" href="#id7" title="链接到此标题。">#</a></h2>
+<p>在中小微企业信用风险评估体系中，<strong>企业人行征信报告</strong>是客观记录企业金融负债与社会履约状况的「经济身份证」。一份标准版企业征信报告通常由以下 <strong>8 个核心部分</strong>组成：</p>
+<ol class="arabic simple">
+<li><p><strong>报告头</strong></p></li>
+<li><p><strong>报告说明</strong></p></li>
+<li><p><strong>信息概要</strong></p></li>
+<li><p><strong>基本信息</strong></p></li>
+<li><p><strong>信贷信息</strong>（最核心）</p></li>
+<li><p><strong>非信贷信息</strong></p></li>
+<li><p><strong>公共信息</strong></p></li>
+<li><p><strong>声明及异议标注信息</strong></p></li>
+</ol>
+<p>其中，风控建模与策略审批重点关注<strong>信贷信息、非信贷信息与公共信息</strong>三大模块。</p>
+<section id="id8">
+<span id="41-报告头"></span><h3>4.1 报告头<a class="headerlink" href="#id8" title="链接到此标题。">#</a></h3>
+<p>企业征信报告的文书头信息，包括信息主体企业名称、统一社会信用代码、中征码（中国人民银行征信代码）、查询机构名称及报告生成时间；同时展示征信系统收录的企业全部身份标识以及当前处于<strong>异议处理流程</strong>中的风险提示。</p>
+</section>
+<section id="id9">
+<span id="42-报告说明"></span><h3>4.2 报告说明<a class="headerlink" href="#id9" title="链接到此标题。">#</a></h3>
+<p>对报告数据来源、专有口径及统计规则的官方解释。风控人员须重点阅读其中的不良定义条款：例如信贷交易信息中的「不良」类型，指除被追偿业务外，五级分类为<strong>次级、可疑、损失、违约</strong>，或<strong>未分类且逾期 90 天以上</strong>的信贷业务。</p>
+</section>
+<section id="id10">
+<span id="43-信息概要"></span><h3>4.3 信息概要<a class="headerlink" href="#id10" title="链接到此标题。">#</a></h3>
+<p>对企业全量信贷历史的高度浓缩，包含 4 个子模块：</p>
+<ol class="arabic simple">
+<li><p><strong>信息提示</strong>：</p>
+<ul class="simple">
+<li><p><em>信贷总体描述</em>：首次与金融机构发生信贷交易的年份、历史发生信贷交易的金融机构数、当前仍存在信贷关系的金融机构数、首次承担相关还款责任年份；</p></li>
+<li><p><em>未结清信贷概况</em>：当前未结清借贷及担保交易的被追偿余额、关注类余额与不良类余额；</p></li>
+<li><p><em>公共信息总体描述</em>：企业欠税、民事判决、强制执行、行政处罚等记录的事件类型及笔数汇总。</p></li>
+</ul>
+</li>
+<li><p><strong>未结清信贷及授信信息概要</strong>：汇总展示当前由资产管理公司处置的债务、垫款、逾期情况、按「业务类型 × 资产质量」交叉统计的账户数与余额，以及全行授信总额度与已用额度。</p></li>
+<li><p><strong>相关还款责任信息概要</strong>：反映信息主体企业作为保证人、票据承兑人、应收账款债务人等角色承担的<strong>或有负债</strong>（历史担保行为在未来可能触发的潜在代偿义务）。</p></li>
+<li><p><strong>已结清信贷信息概要</strong>：汇总展示企业历史上已还清的资产处置债务、垫款与各类信贷交易的账户数、发生额及结清时间。</p></li>
+</ol>
+</section>
+<section id="id11">
+<span id="44-基本信息"></span><h3>4.4 基本信息<a class="headerlink" href="#id11" title="链接到此标题。">#</a></h3>
+<p>包含 5 个子模块：</p>
+<ol class="arabic simple">
+<li><p><strong>基本概况信息</strong>：经济类型、组织机构类型、企业规模、所属行业、成立年份、登记证书有效截止日、登记地址、办公/经营地址、存续状态；</p></li>
+<li><p><strong>注册资本及主要出资人信息</strong>：出资方类型与名称、身份标识、出资比例、信息来源机构与更新日期；</p></li>
+<li><p><strong>主要组成人员信息</strong>：高管职务、姓名、证件类型及号码、来源机构与更新日期；</p></li>
+<li><p><strong>上级机构信息</strong>：上级主管或母公司类型、名称、身份标识及更新日期；</p></li>
+<li><p><strong>实际控制人信息</strong>：实控人（自然人或法人机构）名称、身份标识及更新日期。</p></li>
+</ol>
+</section>
+<section id="id12">
+<span id="45-信贷信息明细"></span><h3>4.5 信贷信息明细<a class="headerlink" href="#id12" title="链接到此标题。">#</a></h3>
+<p>金融机构审批与授信测算的核心依据，按关注优先级依次展示<strong>当前负债、已结清债务与相关还款责任</strong>：</p>
+<ol class="arabic simple">
+<li><p><strong>当前负债</strong>：包括<strong>被追偿业务</strong>与<strong>未结清信贷</strong>。明细遵循「先表内、后表外」顺序，依次列示：欠息、中长期借款、短期借款、循环透支、贴现、银行承兑汇票和信用证、银行保函及其他担保交易。其中，<em>以斜体显示的记录代表该笔业务正处于异议核查状态</em>。实务中「欠息、中长期借款、短期借款」三项最直接体现企业当前刚性债务压力。</p></li>
+<li><p><strong>已结清债务</strong>：结构与未结清信贷一致，反映企业历史融资渠道与履约轨迹。</p></li>
+<li><p><strong>相关还款责任明细</strong>：拆分为「为其他借款人承担的还款责任」与「为担保交易承担的还款责任」，列示被担保主账户的未结清明细，用于识别隐性互保/连保圈风险。</p></li>
+</ol>
+<p><strong>信贷明细展示排序逻辑</strong>：</p>
+<ul class="simple">
+<li><p>同类信贷业务下，同一顶级授信机构名下的多笔订单归集展示；</p></li>
+<li><p>当前负债中，不同顶级机构按其项下未结清余额汇总值<strong>降序</strong>排列；</p></li>
+<li><p>已结清债务中，不同顶级机构按历史发生金额汇总值<strong>降序</strong>排列；</p></li>
+<li><p>银行承兑汇票、信用证、保函及其他担保交易等表外业务，未结清明细按「授信机构 × 业务种类 × 五级分类」汇总展示账户数与余额，已结清明细汇总展示账户数及垫款标志。</p></li>
+</ul>
+</section>
+<section id="id13">
+<span id="46-非信贷信息"></span><h3>4.6 非信贷信息<a class="headerlink" href="#id13" title="链接到此标题。">#</a></h3>
+<p>记录企业在公共事业领域的履约表现，常见维度包括电信、用水、用电、燃气缴费状态、欠费金额、事件日期及历史缴费记录，可作为判断实体经营稳定性与现金流紧张程度的辅助信号。</p>
+</section>
+<section id="id14">
+<span id="47-公共信息"></span><h3>4.7 公共信息<a class="headerlink" href="#id14" title="链接到此标题。">#</a></h3>
+<p>综合反映企业社会遵纪守法与资质荣誉情况，严格区分为<strong>负面信息</strong>与<strong>正面信息</strong>两类：</p>
+<ul class="simple">
+<li><p><strong>公共负面信息</strong>：主要包括纳税欠税记录、民事判决记录、强制执行记录、行政处罚记录等，是贷前硬规则拦截与贷中风险预警的重点触发源；</p></li>
+<li><p><strong>公共正面信息</strong>：主要包括住房公积金正常缴存记录、行政许可、体系认证、行业资质、政府奖励、出入境检验检疫绿色通道、进出口免检分类监管及拥有专利情况等，可作为优质客群加分与白名单识别依据。</p></li>
+</ul>
+</section>
+<section id="id15">
+<span id="48-声明及异议标注信息"></span><h3>4.8 声明及异议标注信息<a class="headerlink" href="#id15" title="链接到此标题。">#</a></h3>
+<p>位于报告末尾，依次展示四类补充说明：</p>
+<ul class="simple">
+<li><p><strong>数据提供机构说明</strong>：报数金融机构对特定信贷记录作出的业务补充解释；</p></li>
+<li><p><strong>征信中心标注</strong>：央行征信中心对企业重要事项的官方标注；</p></li>
+<li><p><strong>信息主体声明</strong>：企业自身对异议处理情况或特定背景的申述说明；</p></li>
+<li><p><strong>异议标注</strong>：对信用报告中存在争议并已发起核查的记录进行醒目标注。</p></li>
+</ul>
+</section>
+<section id="id16">
+<span id="49-企业征信报告的合规获取与业务用途"></span><h3>4.9 企业征信报告的合规获取与业务用途<a class="headerlink" href="#id16" title="链接到此标题。">#</a></h3>
+<ul class="simple">
+<li><p><strong>获取途径</strong>：企业可通过人民银行网点、自助查询机、商业银行网银或手机银行查询自身信用报告；商业银行与持牌金融机构须在<strong>获得企业明确书面/电子授权</strong>后方可查询。如企业对报告记录有异议，可向所在地人民银行或业务发生银行提出异议申诉。</p></li>
+<li><p><strong>典型用途</strong>：一是供企业自查贷款余额核对与信用状况维护；二是作为金融机构开展小微信贷审批、额度核定与贷后监控的法定客观依据，或用于招投标与政府资质评审。</p></li>
+</ul>
+</section>
+</section>
+<hr class="docutils" />
+<section id="id17">
+<span id="延伸阅读"></span><h2>延伸阅读<a class="headerlink" href="#id17" title="链接到此标题。">#</a></h2>
+<ul class="simple">
+<li><p>实控人个人征信查询门槛与画像：参见 <a class="reference internal" href="../data/credit_bureau_queries.html"><span class="doc">征信查询要求与客群画像</span></a></p></li>
+<li><p>税务申报八大销售额口径与造假案例：参见 <a class="reference internal" href="../data/tax_data.html"><span class="doc">税务数据与应用</span></a></p></li>
+<li><p>进销项发票衍生指标与反欺诈策略：参见 <a class="reference internal" href="../data/invoice_data.html"><span class="doc">发票数据与风控应用</span></a></p></li>
+<li><p>企业底层表（DWD）到建模宽表（ADS）工程实践：参见 <a class="reference internal" href="../data/indicator_practice.html"><span class="doc">小微指标体系构建框架与大数据实践</span></a></p></li>
+</ul>
+</section>
+<hr class="docutils" />
+<section id="id18">
+<span id="参考资料"></span><h2>参考资料<a class="headerlink" href="#id18" title="链接到此标题。">#</a></h2>
+<ol class="arabic simple">
+<li><p><a class="reference external" href="https://zhuanlan.zhihu.com/p/579196014">企业人行征信报告的全面梳理与数据介绍</a></p></li>
+<li><p><a class="reference external" href="https://zhuanlan.zhihu.com/p/458868381">企业征信数据字段</a></p></li>
+</ol>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="glossary.html"
+       title="上一页">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">上一页</p>
+        <p class="prev-next-title">风控核心术语手册</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="inclusive_customer_tags.html"
+       title="下一页">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">下一页</p>
+        <p class="prev-next-title">普惠客户标签体系设计</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> 当前页面
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">1. 小微信贷六大核心数据源全景</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">2. 小微企业税务与工商登记核心字段</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">2.1 企业主体与主管税务基础字段</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">2.2 结构化子表字段字典</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">3. 发票与纳税申报核心字段</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#invoice-information">3.1 销项发票信息（<code class="docutils literal notranslate"><span class="pre">invoice_information</span></code>）</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#declaration">3.2 纳税申报信息（<code class="docutils literal notranslate"><span class="pre">declaration</span></code>）</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">4. 企业人行征信报告结构与核心模块</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">4.1 报告头</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id9">4.2 报告说明</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id10">4.3 信息概要</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id11">4.4 基本信息</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id12">4.5 信贷信息明细</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id13">4.6 非信贷信息</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id14">4.7 公共信息</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id15">4.8 声明及异议标注信息</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id16">4.9 企业征信报告的合规获取与业务用途</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id17">延伸阅读</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id18">参考资料</a></li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+
+  
+  <div class="tocsection editthispage">
+    <a href="https://github.com/gchensy/kivi-book/edit/main/docs/intro/credit_data_overview.md">
+      <i class="fa-solid fa-pencil"></i>
+      
+      
+        
+          由 GitHub 编辑
+        
+      
+    </a>
+  </div>
+</div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2024-2026, Chensy.
+      <br/>
+    
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    由 <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.1创建。
+  </p>
+</div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

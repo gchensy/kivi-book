@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+
+
+<html lang="zh-CN" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>信贷流程 &#8212; kivi-book · 中文小微风控业务知识库</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=023eeabe" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+
+    <script src="../_static/documentation_options.js?v=b5f389fc"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=fd10adb8"></script>
+    <script src="../_static/translations.js?v=540d3cec"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'intro/credit_process';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="canonical" href="https://gchensy.github.io/kivi-book/intro/credit_process.html" />
+    <link rel="icon" href="../_static/kivi-mark.svg"/>
+    <link rel="index" title="索引" href="../genindex.html" />
+    <link rel="search" title="搜索" href="../search.html" />
+    <link rel="next" title="风控核心术语手册" href="glossary.html" />
+    <link rel="prev" title="风控入门" href="risk_basics.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="zh-CN"/>
+  <meta name="docsearch:version" content="0.1.0" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">跳转至主要内容</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>回到顶部</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="版本警告"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="网页导航" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class=" navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../_static/kivi-mark.svg" class="logo__image only-light" alt="kivi-book · 中文小微风控业务知识库"/>
+    <img src="../_static/kivi-mark.svg" class="logo__image only-dark pst-js-only" alt="kivi-book · 中文小微风控业务知识库"/>
+  
+  
+    <p class="title logo__title">kivi-book</p>
+  
+</a></div>
+    
+      <div class="navbar-item"><span class="kivi-version" title="kivi-book · 中文小微风控业务知识库 v0.1.0">v0.1.0</span></div>
+    
+  </div>
+  
+  <div class=" navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    入门与业务全景
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../data/index.html">
+    数据源与小微指标体系
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../modeling/index.html">
+    评分卡与信用评级方法论
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../strategy/index.html">
+    策略、授信额度与反欺诈
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../operations/index.html">
+    贷后、监控与盈利分析
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="搜索" aria-label="搜索" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">搜索</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="亮色"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="暗色"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>亮色</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>暗色</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi-book" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi" title="kivi 工具包" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-cube fa-lg" aria-hidden="true"></i><span class="visually-hidden">kivi 工具包</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="搜索" aria-label="搜索" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">搜索</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="当前页面" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    入门与业务全景
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../data/index.html">
+    数据源与小微指标体系
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../modeling/index.html">
+    评分卡与信用评级方法论
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../strategy/index.html">
+    策略、授信额度与反欺诈
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../operations/index.html">
+    贷后、监控与盈利分析
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="亮色"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="暗色"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>亮色</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>暗色</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi-book" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi" title="kivi 工具包" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-cube fa-lg" aria-hidden="true"></i><span class="visually-hidden">kivi 工具包</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="章节导航">
+  <p class="bd-links__title" role="heading" aria-level="1">章节导航</p>
+  <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="risk_basics.html">风控入门</a></li>
+<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">信贷流程</a></li>
+<li class="toctree-l1"><a class="reference internal" href="glossary.html">风控核心术语手册</a></li>
+<li class="toctree-l1"><a class="reference internal" href="credit_data_overview.html">信贷数据概览</a></li>
+<li class="toctree-l1"><a class="reference internal" href="inclusive_customer_tags.html">普惠客户标签体系设计</a></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../index.html" class="nav-link" aria-label="初始页面">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="index.html" class="nav-link">入门与业务全景</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">信贷流程</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="id1">
+<span id="信贷流程"></span><h1>信贷流程<a class="headerlink" href="#id1" title="链接到此标题。">#</a></h1>
+<blockquote>
+<div><p>梳理信贷产品基础分类及贷前获客、进件申请、审核授信、放款与贷中管理、贷后回收全生命周期的核心风控职能。</p>
+</div></blockquote>
+<section id="id2">
+<span id="产品类型"></span><h2>产品类型<a class="headerlink" href="#id2" title="链接到此标题。">#</a></h2>
+<p><strong>信贷产品按是否提供担保物，通常可分为信用贷款（无抵质押）与抵质押/担保贷款。</strong></p>
+<p>以下是常见信贷产品类型概览：</p>
+<figure class="align-center" id="id31">
+<a class="reference internal image-reference" href="../_images/credit_process_20240621_0.png"><img alt="常见信贷产品类型分类概览" src="../_images/credit_process_20240621_0.png" style="width: 480px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">常见信贷产品类型概览</span><a class="headerlink" href="#id31" title="链接到此图片">#</a></p>
+</figcaption>
+</figure>
+<section id="id3">
+<span id="信用贷款无抵质押贷款"></span><h3>信用贷款（无抵质押贷款）<a class="headerlink" href="#id3" title="链接到此标题。">#</a></h3>
+<p>又称无担保贷款，不需要提供抵质押物，金融机构主要依据借款人（及小微企业实控人）的身份、经营与信用记录、税务/发票/流水数据进行综合授信。信用贷款利率通常高于抵质押贷款，审批效率高、额度相对受限。</p>
+</section>
+<section id="id4">
+<span id="抵押与质押贷款"></span><h3>抵押与质押贷款<a class="headerlink" href="#id4" title="链接到此标题。">#</a></h3>
+<p>要求借款方或第三方担保人提供特定财产作为债权的担保，以缓释违约损失（降低 LGD）：</p>
+<ul class="simple">
+<li><p><strong>抵押贷款</strong>：不转移担保物占有，常见抵押物包括房产、土地使用权、生产设备等不动产或大型动产；</p></li>
+<li><p><strong>质押贷款</strong>：需转移担保物占有或办理出质登记，常见质押物包括存单、有价证券、票据、股权、应收账款等权利凭证或动产。</p></li>
+</ul>
+<p>当借款人到期未履行还款义务时，银行有权依法对抵质押物进行折价、拍卖或变卖并优先受偿；变现所得不足清偿的部分，仍由借款人继续承担清偿责任。</p>
+</section>
+<section id="id5">
+<span id="信贷全生命周期流程图"></span><h3>信贷全生命周期流程图<a class="headerlink" href="#id5" title="链接到此标题。">#</a></h3>
+<figure class="align-center" id="id32">
+<a class="reference internal image-reference" href="../_images/credit_process_20240621_1.png"><img alt="信贷业务贷前、贷中、贷后全流程概览" src="../_images/credit_process_20240621_1.png" style="width: 480px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">信贷业务全流程概览</span><a class="headerlink" href="#id32" title="链接到此图片">#</a></p>
+</figcaption>
+</figure>
+</section>
+</section>
+<section id="id6">
+<span id="一获取客户"></span><h2>一、获取客户<a class="headerlink" href="#id6" title="链接到此标题。">#</a></h2>
+<section id="apph5pc">
+<span id="线上获客apph5小程序pc"></span><h3>线上获客（APP、H5、小程序、PC）<a class="headerlink" href="#apph5pc" title="链接到此标题。">#</a></h3>
+<p>客户通过线上入口完成实名认证、资料授权与申请提交，金融机构依托征信、财税发票与行内大数据自动完成初审与授信。</p>
+</section>
+<section id="id7">
+<span id="线下获客网点客户经理合作渠道"></span><h3>线下获客（网点、客户经理、合作渠道）<a class="headerlink" href="#id7" title="链接到此标题。">#</a></h3>
+<p>银行通过客户经理直拓、网点受理或合规助贷/场景渠道收集企业资料并开展面签或下户尽调，适用于大额经营贷、抵质押贷及非标小微客群。</p>
+</section>
+<section id="id8">
+<span id="渠道差异与客群分层"></span><h3>渠道差异与客群分层<a class="headerlink" href="#id8" title="链接到此标题。">#</a></h3>
+<p>不同获客渠道对应的申请流程、客群资质、风险水平与资金成本差异显著，需结合客群特征设计差异化准入门槛与风险定价（详见 <a class="reference internal" href="../strategy/channel_risk.html"><span class="doc">渠道风控管理</span></a>）。</p>
+</section>
+<section id="id9">
+<span id="客户画像"></span><h3>客户画像<a class="headerlink" href="#id9" title="链接到此标题。">#</a></h3>
+<p>基于客户基本信息、经营属性、金融行为、交易关系与风险特征，构建结构化的标签与画像体系（详见 <a class="reference internal" href="inclusive_customer_tags.html"><span class="doc">普惠客户标签体系设计</span></a>），支撑精准获客与风险分层。</p>
+</section>
+</section>
+<section id="id10">
+<span id="二申请贷款"></span><h2>二、申请贷款<a class="headerlink" href="#id10" title="链接到此标题。">#</a></h2>
+<section id="id11">
+<span id="进件要素确定"></span><h3>进件要素确定<a class="headerlink" href="#id11" title="链接到此标题。">#</a></h3>
+<p>明确申请阶段需采集的基础证件与授权资料（如身份信息、营业执照、个人及企业征信授权、涉税/发票授权、银行流水、居住与经营地址等），确保要素完整且真实有效。</p>
+</section>
+<section id="id12">
+<span id="风险数据获取"></span><h3>风险数据获取<a class="headerlink" href="#id12" title="链接到此标题。">#</a></h3>
+<p>在合法合规及客户充分授权的前提下，汇聚行内历史交易数据与外部征信、工商、司法、财税等数据，为后续规则引擎与信用风险模型提供输入特征（详见 <a class="reference internal" href="credit_data_overview.html"><span class="doc">信贷数据概览</span></a>）。</p>
+</section>
+<section id="id13">
+<span id="申请流程风控嵌入"></span><h3>申请流程风控嵌入<a class="headerlink" href="#id13" title="链接到此标题。">#</a></h3>
+<p>将身份核验（OCR、活体人脸识别）、设备指纹与前端操作埋点嵌入注册、实名、授权与提单各节点，从源头防范身份伪冒、中介代办与批量黑产攻击。</p>
+</section>
+</section>
+<section id="id14">
+<span id="三审核贷款"></span><h2>三、审核贷款<a class="headerlink" href="#id14" title="链接到此标题。">#</a></h2>
+<section id="id15">
+<span id="贷前策略制定"></span><h3>贷前策略制定<a class="headerlink" href="#id15" title="链接到此标题。">#</a></h3>
+<p>通过准入规则、反欺诈规则与风险分层策略，一方面拦截高危及欺诈客群以控制资损，另一方面高效通过优质客群并匹配合理额度。</p>
+</section>
+<section id="a">
+<span id="申请评分卡a-卡"></span><h3>申请评分卡（A 卡）<a class="headerlink" href="#a" title="链接到此标题。">#</a></h3>
+<p>面向贷前授信阶段，综合评估申请人的多维特征并输出信用评分，通常用于预测未来 <strong>12 个月</strong>内的违约概率（详见 <a class="reference internal" href="../modeling/scorecard.html"><span class="doc">评分卡建设全流程</span></a>）。通过划定分数切点（Cut-off），可灵活平衡审批通过率与不良率。</p>
+</section>
+<section id="id16">
+<span id="审批流程设计"></span><h3>审批流程设计<a class="headerlink" href="#id16" title="链接到此标题。">#</a></h3>
+<p>由自动化决策引擎（规则 + 模型）与必要的人工信审/电核/下户尽调协同构成：对低风险标准化客户实现全自动秒批，对灰区或大额授信触发人工复审，核查资料真实性、经营合理性与还款能力。</p>
+</section>
+<section id="id17">
+<span id="授信与风险定价"></span><h3>授信与风险定价<a class="headerlink" href="#id17" title="链接到此标题。">#</a></h3>
+<p>在测算资金成本、运营成本、预期信用损失（ECL）与目标资本回报的基础上，综合客户风险等级与额度需求确定最终授信额度、期限、还款方式及执行利率（详见 <a class="reference internal" href="../strategy/credit_limit_strategy.html"><span class="doc">额度策略与生命周期管理</span></a> 与 <a class="reference internal" href="../operations/profitability_analysis.html"><span class="doc">信贷产品盈利分析</span></a>）。</p>
+</section>
+<section id="id18">
+<span id="外部数据接入"></span><h3>外部数据接入<a class="headerlink" href="#id18" title="链接到此标题。">#</a></h3>
+<p>对接人行征信、工商司法、税局「银税互动」/合规企业征信、反欺诈黑名单等外部数据源，按「低成本前置、高成本后置」原则编排分层调用瀑布流，在控制查询成本的同时最大化风险识别增量。</p>
+</section>
+</section>
+<section id="id19">
+<span id="四放款与贷中管理"></span><h2>四、放款与贷中管理<a class="headerlink" href="#id19" title="链接到此标题。">#</a></h2>
+<section id="id20">
+<span id="签约增信落实与放款"></span><h3>签约、增信落实与放款<a class="headerlink" href="#id20" title="链接到此标题。">#</a></h3>
+<p>审批通过后完成借款合同签署、抵质押登记或担保手续落实及放款审核；对符合监管要求的大额经营性贷款执行受托支付，防范贷款资金挪用。</p>
+</section>
+<section id="id21">
+<span id="贷中调额"></span><h3>贷中调额<a class="headerlink" href="#id21" title="链接到此标题。">#</a></h3>
+<p>结合客户放款后的用信轨迹、还款表现及外部征信/经营指标变化，对循环授信客户动态执行提额、降额或冻结管理。</p>
+</section>
+<section id="id22">
+<span id="贷中监控与预警"></span><h3>贷中监控与预警<a class="headerlink" href="#id22" title="链接到此标题。">#</a></h3>
+<p>持续监测在贷资产质量及企业经营/司法/工商/税务异动，通过指标集市与预警规则及时发现风险苗头并触发贷中干预（详见 <a class="reference internal" href="../operations/monitoring_reports.html"><span class="doc">风控监控报表体系（15 套核心报表）</span></a>）。</p>
+</section>
+<section id="id23">
+<span id="存量客户运营"></span><h3>存量客户运营<a class="headerlink" href="#id23" title="链接到此标题。">#</a></h3>
+<p>针对优质低风险存量客户开展复贷激活与额度经营以防流失；对沉默或临界潜力客户定向触达以提升动支率与生息余额。</p>
+</section>
+<section id="b">
+<span id="行为评分卡b-卡"></span><h3>行为评分卡（B 卡）<a class="headerlink" href="#b" title="链接到此标题。">#</a></h3>
+<p>面向已放款存量客群，通常在客户沉淀 <strong>3～6 个月以上</strong>还款与用信行为数据后构建，用于预测未来 <strong>6～12 个月</strong>的违约概率，服务于贷中调额、复贷审批与早期预警。</p>
+</section>
+</section>
+<section id="id24">
+<span id="五贷后回收"></span><h2>五、贷后回收<a class="headerlink" href="#id24" title="链接到此标题。">#</a></h2>
+<section id="id25">
+<span id="催收策略"></span><h3>催收策略<a class="headerlink" href="#id25" title="链接到此标题。">#</a></h3>
+<p>根据客户逾期天数、违约金额与风险分层，制定差异化触达节奏与清收手段（短信、智能语音、人工电催、法务与委外等，详见 <a class="reference internal" href="../operations/post_loan_collection.html"><span class="doc">贷后催收策略与 C 卡</span></a>）。</p>
+</section>
+<section id="id26">
+<span id="委外与法务管理"></span><h3>委外与法务管理<a class="headerlink" href="#id26" title="链接到此标题。">#</a></h3>
+<p>建立合规的委外机构准入、分案、质检与考核机制；对大额或顽固逾期小微案件，及时启动担保追偿、抵质押处置、仲裁或司法诉讼。</p>
+</section>
+<section id="c">
+<span id="催收评分卡c-卡"></span><h3>催收评分卡（C 卡）<a class="headerlink" href="#c" title="链接到此标题。">#</a></h3>
+<p>面向已逾期客群，利用逾期行为与催收交互数据预测未来出催/回款概率及失联风险，指导催收资源向高敏感、高回收潜力客群精准倾斜。</p>
+</section>
+<section id="id27">
+<span id="资产质量分析"></span><h3>资产质量分析<a class="headerlink" href="#id27" title="链接到此标题。">#</a></h3>
+<p>围绕在贷组合开展 Vintage（账龄）、Roll-Rate（滚动率/迁徙率）、逾期分布、回收率与拨备覆盖等定量分析，评估资产包健康度并反哺贷前策略迭代。</p>
+</section>
+<section id="id28">
+<span id="业务指标体系"></span><h3>业务指标体系<a class="headerlink" href="#id28" title="链接到此标题。">#</a></h3>
+<figure class="align-center" id="id33">
+<a class="reference internal image-reference" href="../_images/credit_process_20240621_2.png"><img alt="信贷业务全链路核心指标体系概览" src="../_images/credit_process_20240621_2.png" style="width: 480px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">信贷业务指标体系概览</span><a class="headerlink" href="#id33" title="链接到此图片">#</a></p>
+</figcaption>
+</figure>
+<p>业务指标体系将获客、审批、放款、贷中用信与贷后资产表现拆解为可量化、可归因的监控口径，帮助风控与业务团队开展精细化数据管理。</p>
+</section>
+</section>
+<section id="id29">
+<span id="延伸阅读"></span><h2>延伸阅读<a class="headerlink" href="#id29" title="链接到此标题。">#</a></h2>
+<ul class="simple">
+<li><p>核心风控术语与指标口径速查：参见 <a class="reference internal" href="glossary.html"><span class="doc">风控核心术语手册</span></a></p></li>
+<li><p>15 套实战监控报表模板：参见 <a class="reference internal" href="../operations/monitoring_reports.html"><span class="doc">风控监控报表体系（15 套核心报表）</span></a></p></li>
+<li><p>贷后催收策略与 C 卡应用：参见 <a class="reference internal" href="../operations/post_loan_collection.html"><span class="doc">贷后催收策略与 C 卡</span></a></p></li>
+</ul>
+</section>
+<hr class="docutils" />
+<section id="id30">
+<span id="参考资料"></span><h2>参考资料<a class="headerlink" href="#id30" title="链接到此标题。">#</a></h2>
+<ul class="simple">
+<li><p><a class="reference external" href="https://mp.weixin.qq.com/s?__biz=MzUzNDYyNjk3MA==&amp;mid=2247555063&amp;idx=2&amp;sn=a62e84627b6f027008ae107b20a1f699&amp;chksm=fb1639cbba1c658ea58d8cfcfdd9f50f0867384691180889be8623568b197e2cd5eeec0769f7&amp;scene=132&amp;exptype=timeline_recommend_article_extendread_samebiz&amp;show_related_article=1&amp;subscene=0&amp;scene=132#wechat_redirect">信贷产品类型与风控贷前+贷中+贷后全流程</a></p></li>
+</ul>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="risk_basics.html"
+       title="上一页">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">上一页</p>
+        <p class="prev-next-title">风控入门</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="glossary.html"
+       title="下一页">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">下一页</p>
+        <p class="prev-next-title">风控核心术语手册</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> 当前页面
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">产品类型</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">信用贷款（无抵质押贷款）</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">抵押与质押贷款</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">信贷全生命周期流程图</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">一、获取客户</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#apph5pc">线上获客（APP、H5、小程序、PC）</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">线下获客（网点、客户经理、合作渠道）</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">渠道差异与客群分层</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id9">客户画像</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id10">二、申请贷款</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id11">进件要素确定</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id12">风险数据获取</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id13">申请流程风控嵌入</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id14">三、审核贷款</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id15">贷前策略制定</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#a">申请评分卡（A 卡）</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id16">审批流程设计</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id17">授信与风险定价</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id18">外部数据接入</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id19">四、放款与贷中管理</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id20">签约、增信落实与放款</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id21">贷中调额</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id22">贷中监控与预警</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id23">存量客户运营</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#b">行为评分卡（B 卡）</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id24">五、贷后回收</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id25">催收策略</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id26">委外与法务管理</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#c">催收评分卡（C 卡）</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id27">资产质量分析</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id28">业务指标体系</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id29">延伸阅读</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id30">参考资料</a></li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+
+  
+  <div class="tocsection editthispage">
+    <a href="https://github.com/gchensy/kivi-book/edit/main/docs/intro/credit_process.md">
+      <i class="fa-solid fa-pencil"></i>
+      
+      
+        
+          由 GitHub 编辑
+        
+      
+    </a>
+  </div>
+</div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2024-2026, Chensy.
+      <br/>
+    
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    由 <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.1创建。
+  </p>
+</div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+
+
+<html lang="zh-CN" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>预期信用损失（ECL）与三要素测算 &#8212; kivi-book · 中文小微风控业务知识库</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=023eeabe" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+
+    <script src="../_static/documentation_options.js?v=b5f389fc"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=fd10adb8"></script>
+    <script src="../_static/translations.js?v=540d3cec"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'modeling/ecl';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="canonical" href="https://gchensy.github.io/kivi-book/modeling/ecl.html" />
+    <link rel="icon" href="../_static/kivi-mark.svg"/>
+    <link rel="index" title="索引" href="../genindex.html" />
+    <link rel="search" title="搜索" href="../search.html" />
+    <link rel="next" title="策略、授信额度与反欺诈" href="../strategy/index.html" />
+    <link rel="prev" title="概率校准、分数调整与主标尺设计" href="calibration_and_master_scale.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="zh-CN"/>
+  <meta name="docsearch:version" content="0.1.0" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">跳转至主要内容</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>回到顶部</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="版本警告"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="网页导航" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class=" navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../_static/kivi-mark.svg" class="logo__image only-light" alt="kivi-book · 中文小微风控业务知识库"/>
+    <img src="../_static/kivi-mark.svg" class="logo__image only-dark pst-js-only" alt="kivi-book · 中文小微风控业务知识库"/>
+  
+  
+    <p class="title logo__title">kivi-book</p>
+  
+</a></div>
+    
+      <div class="navbar-item"><span class="kivi-version" title="kivi-book · 中文小微风控业务知识库 v0.1.0">v0.1.0</span></div>
+    
+  </div>
+  
+  <div class=" navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../intro/index.html">
+    入门与业务全景
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../data/index.html">
+    数据源与小微指标体系
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    评分卡与信用评级方法论
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../strategy/index.html">
+    策略、授信额度与反欺诈
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../operations/index.html">
+    贷后、监控与盈利分析
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="搜索" aria-label="搜索" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">搜索</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="亮色"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="暗色"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>亮色</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>暗色</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi-book" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi" title="kivi 工具包" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-cube fa-lg" aria-hidden="true"></i><span class="visually-hidden">kivi 工具包</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="搜索" aria-label="搜索" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">搜索</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="当前页面" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../intro/index.html">
+    入门与业务全景
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../data/index.html">
+    数据源与小微指标体系
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    评分卡与信用评级方法论
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../strategy/index.html">
+    策略、授信额度与反欺诈
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../operations/index.html">
+    贷后、监控与盈利分析
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="亮色"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="暗色"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>亮色</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>暗色</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi-book" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi" title="kivi 工具包" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-cube fa-lg" aria-hidden="true"></i><span class="visually-hidden">kivi 工具包</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="章节导航">
+  <p class="bd-links__title" role="heading" aria-level="1">章节导航</p>
+  <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="sample_design.html">标签定义与样本构造</a></li>
+<li class="toctree-l1"><a class="reference internal" href="scorecard.html">评分卡建设全流程</a></li>
+<li class="toctree-l1"><a class="reference internal" href="gbdt_and_shap.html">树模型（XGBoost / LightGBM）与 SHAP 可解释性</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reject_inference.html">拒绝推断</a></li>
+<li class="toctree-l1"><a class="reference internal" href="calibration_and_master_scale.html">概率校准、分数调整与主标尺设计</a></li>
+<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">预期信用损失（ECL）与三要素测算</a></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../index.html" class="nav-link" aria-label="初始页面">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="index.html" class="nav-link">评分卡与信用评级方法论</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">预期信用损失（ECL）与三要素测算</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="ecl">
+<span id="预期信用损失ecl与三要素测算"></span><h1>预期信用损失（ECL）与三要素测算<a class="headerlink" href="#ecl" title="链接到此标题。">#</a></h1>
+<blockquote>
+<div><p>在金融信贷领域，预期损失测算是风险定价、拨备计提与资本管理的核心罗盘。本篇系统介绍预期损失（EL）与 IFRS 9 准则下的预期信用损失（ECL）框架，以及 PD、EAD、LGD 三大核心风险参数的定义与测算方法。</p>
+</div></blockquote>
+<section id="id1">
+<span id="1-预期损失核心公式"></span><h2>1. 预期损失核心公式<a class="headerlink" href="#id1" title="链接到此标题。">#</a></h2>
+<p>**预期损失（Expected Loss，EL / ECL）**指银行或金融机构在一定时期内因借款人违约而预期可能遭受的信用损失：</p>
+<figure class="align-center" id="id4">
+<a class="reference internal image-reference" href="../_images/expected_loss.png"><img alt="预期信用损失EL等于PD乘以EAD乘以LGD测算框架图" src="../_images/expected_loss.png" style="width: 780px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">预期损失（EL = PD × EAD × LGD）测算框架</span><a class="headerlink" href="#id4" title="链接到此图片">#</a></p>
+</figcaption>
+</figure>
+<p>单期基础计算公式为：</p>
+<div class="math notranslate nohighlight">
+\[EL = PD \times EAD \times LGD\]</div>
+<p>其中：</p>
+<ul class="simple">
+<li><p><strong>PD（Probability of Default）</strong>：违约概率；</p></li>
+<li><p><strong>EAD（Exposure at Default）</strong>：违约风险敞口（违约风险暴露）；</p></li>
+<li><p><strong>LGD（Loss Given Default）</strong>：违约损失率。</p></li>
+</ul>
+</section>
+<section id="pd">
+<span id="2-违约概率pd违约的先兆"></span><h2>2. 违约概率（PD）：违约的先兆<a class="headerlink" href="#pd" title="链接到此标题。">#</a></h2>
+<p>**违约概率（PD）**衡量客户在未来一定时期内发生违约的可能性，在信贷实务中常界定为客户最终转化为不良资产（如逾期状态达到 <code class="docutils literal notranslate"><span class="pre">M3+</span></code>）的概率。</p>
+<ul class="simple">
+<li><p><strong>影响维度</strong>：信用评分、收入与现金流状况、资产负债比例、历史履约与多头征信记录等；</p></li>
+<li><p><strong>估计方法</strong>：采用逻辑回归评分卡、统计生存模型或基于历史经验迁移矩阵估算；</p></li>
+<li><p><strong>关键口径</strong>：测算 PD 时须明确违约定义、时间窗长度（如 12 个月 PD 与存续期 Lifetime PD）以及时点特征（PIT 时点违约率 vs TTC 跨周期违约率）。</p></li>
+</ul>
+</section>
+<section id="ead">
+<span id="3-违约风险敞口ead潜在的最大损失"></span><h2>3. 违约风险敞口（EAD）：潜在的最大损失<a class="headerlink" href="#ead" title="链接到此标题。">#</a></h2>
+<p>**违约风险暴露（EAD）**是指债务人发生违约时，预期表内项目与表外项目的风险暴露总额，包括已使用的授信余额、应收未收利息、未使用授信额度的预期提取部分以及可能产生的相关费用。</p>
+<p>实务中 EAD 区分两类授信结构：</p>
+<ol class="arabic simple">
+<li><p><strong>非循环授信（分期/一次性提款贷款）</strong>：根据巴塞尔协议规定，违约风险暴露不得小于当前已用敞口，故 EAD 通常取当前未偿还本金与应付利息之和；</p></li>
+<li><p><strong>循环授信（信用卡、循环额度经营贷）</strong>：除表内已用敞口外，还须考虑表外未使用额度的潜在提款，通过**信用转换系数（CCF，<span class="math notranslate nohighlight">\(\text{CCF} \ge 0\)</span>）**折算为表内等值敞口：</p></li>
+</ol>
+<div class="math notranslate nohighlight">
+\[EAD = \text{已用授信余额} + \text{CCF} \times \text{未使用授信额度}\]</div>
+</section>
+<section id="lgd">
+<span id="4-违约损失率lgd损失的深度"></span><h2>4. 违约损失率（LGD）：损失的深度<a class="headerlink" href="#lgd" title="链接到此标题。">#</a></h2>
+<p>**违约损失率（LGD）**衡量债务人一旦违约，银行最终无法收回的损失金额占违约时风险敞口总额的比例：</p>
+<div class="math notranslate nohighlight">
+\[LGD = \frac{\text{潜在或实际损失金额}}{\text{违约时风险敞口总额}} = \frac{\text{违约时风险敞口总额} - \text{可回收资金现值总额}}{\text{违约时风险敞口总额}}\]</div>
+<p>从现金流折现（Workout LGD）视角，基本计算公式为 <span class="math notranslate nohighlight">\(LGD = 1 - \text{回收率}\)</span>，需综合考量回收金额、清收成本与资金时间价值：</p>
+<div class="math notranslate nohighlight">
+\[LGD = 1 - \frac{\displaystyle \sum_{t} \frac{\text{回收金额}_t - \text{回收成本}_t}{(1 + r)^t}}{EAD}\]</div>
+<p>三大关键评估要素：</p>
+<ul class="simple">
+<li><p><strong>回收现金流</strong>：通过构建历史累积回收率表现窗口，动态追踪违约债项的回收轨迹；当累积回收率趋于收敛稳定时，确定回收观察截止点；</p></li>
+<li><p><strong>回收成本</strong>：既涵盖直接成本（清收外包费、诉讼与执行费、抵押物处置费用），也包含间接成本（管理或催收违约债项分摊的通用运营成本）；</p></li>
+<li><p><strong>折现率（<span class="math notranslate nohighlight">\(r\)</span>）</strong>：反映资金的时间价值，在 IFRS 9 下采用贷款初始确认时的**实际利率（EIR）<strong>折现；在巴塞尔内部评级法（IRB）资本计量中，还需额外测算经济下行周期的</strong>衰退期 LGD（Downturn LGD）**以体现监管审慎性。</p></li>
+</ul>
+</section>
+<section id="ifrs-9-ecl">
+<span id="5-ifrs-9-预期信用损失ecl计算"></span><h2>5. IFRS 9 预期信用损失（ECL）计算<a class="headerlink" href="#ifrs-9-ecl" title="链接到此标题。">#</a></h2>
+<p>在新金融工具会计准则（IFRS 9 / CAS 22）框架下，金融机构须依据金融资产自初始确认后信用风险的变化将其划分为三个阶段，并结合乐观/基准/悲观等多宏观情景概率加权计量预期信用损失：</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>信用风险阶段</p></th>
+<th class="head text-left"><p>典型判定标准</p></th>
+<th class="head text-left"><p>减值计量期限</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><strong>Stage 1（正常阶段）</strong></p></td>
+<td class="text-left"><p>初始确认后信用风险未显著增加（如当前正常或逾期 &lt; 30 天）</p></td>
+<td class="text-left"><p>未来 <strong>12 个月</strong>预期信用损失</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>Stage 2（风险显著增加 · SICR）</strong></p></td>
+<td class="text-left"><p>信用风险显著增加但尚未发生减值（如逾期 ≥ 30 天兜底红线，或评级显著下迁/PD 相对增幅突破阈值）</p></td>
+<td class="text-left"><p>**整个存续期（Lifetime）**预期信用损失</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>Stage 3（已发生信用减值）</strong></p></td>
+<td class="text-left"><p>已实质违约或发生信用减值（如逾期 ≥ 90 天或五级分类进入不良）</p></td>
+<td class="text-left"><p><strong>整个存续期</strong>预期信用损失（<span class="math notranslate nohighlight">\(PD = 100\%\)</span>）</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>多期存续期预期信用损失计算公式如下：</p>
+<div class="math notranslate nohighlight">
+\[ECL = \sum_{t=1}^{T} EAD_t \cdot PD_t \cdot LGD_t \cdot DF_t\]</div>
+<p>其中 <span class="math notranslate nohighlight">\(PD_t = S(t-1) - S(t)\)</span> 为第 <span class="math notranslate nohighlight">\(t\)</span> 期的<strong>条件/边际违约概率</strong>（由多期存活曲线 <span class="math notranslate nohighlight">\(S(t)\)</span> 差分得到），<span class="math notranslate nohighlight">\(DF_t = (1 + \text{EIR})^{-t}\)</span> 为按实际利率计算的折现因子。</p>
+<div class="admonition tip">
+<p class="admonition-title">小技巧</p>
+<p>关于多期存活曲线、Stage 划分及 IFRS 9 存续期 ECL 的 Python 工程计算方法，可参考 <a class="reference external" href="https://gchensy.github.io/kivi/zh/user_guide/lifetime.html">kivi 存续期 PD 与预期信用损失指南</a> 与 <a class="reference external" href="https://gchensy.github.io/kivi/zh/user_guide/lgd.html">kivi LGD 建模指南</a>。</p>
+</div>
+</section>
+<section id="kivi-ecl">
+<span id="6-配套-kivi-阶段划分与多期-ecl-测算示例"></span><h2>6. 配套 <code class="docutils literal notranslate"><span class="pre">kivi</span></code> 阶段划分与多期 ECL 测算示例<a class="headerlink" href="#kivi-ecl" title="链接到此标题。">#</a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">kivi.lifetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">significant_increase</span><span class="p">,</span> <span class="n">assign_stages</span><span class="p">,</span> <span class="n">expected_credit_loss</span>
+
+<span class="c1"># 1. 判定信用风险是否显著增加（SICR：相对增幅 &gt;= 2 倍且绝对增幅 &gt;= 2%）并分配 IFRS 9 Stage</span>
+<span class="n">sicr</span> <span class="o">=</span> <span class="n">significant_increase</span><span class="p">(</span>
+    <span class="n">probability</span><span class="o">=</span><span class="p">[</span><span class="mf">0.01</span><span class="p">,</span> <span class="mf">0.04</span><span class="p">,</span> <span class="mf">0.08</span><span class="p">],</span>
+    <span class="n">origination_probability</span><span class="o">=</span><span class="p">[</span><span class="mf">0.01</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">,</span> <span class="mf">0.02</span><span class="p">],</span>
+    <span class="n">relative</span><span class="o">=</span><span class="mf">2.0</span><span class="p">,</span>
+    <span class="n">absolute</span><span class="o">=</span><span class="mf">0.02</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">stages</span> <span class="o">=</span> <span class="n">assign_stages</span><span class="p">(</span><span class="n">sicr</span><span class="p">,</span> <span class="n">days_past_due</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">15</span><span class="p">,</span> <span class="mi">95</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"三笔贷款 IFRS 9 阶段划分:"</span><span class="p">,</span> <span class="nb">list</span><span class="p">(</span><span class="n">stages</span><span class="p">))</span>
+
+<span class="c1"># 2. 计算 3 期存续期折现预期信用损失（二维输入：账户数 × 期数）</span>
+<span class="n">ecl</span> <span class="o">=</span> <span class="n">expected_credit_loss</span><span class="p">(</span>
+    <span class="n">probability</span><span class="o">=</span><span class="p">[[</span><span class="mf">0.01</span><span class="p">,</span> <span class="mf">0.015</span><span class="p">,</span> <span class="mf">0.02</span><span class="p">]],</span>
+    <span class="n">lgd</span><span class="o">=</span><span class="p">[[</span><span class="mf">0.45</span><span class="p">,</span> <span class="mf">0.45</span><span class="p">,</span> <span class="mf">0.45</span><span class="p">]],</span>
+    <span class="n">ead</span><span class="o">=</span><span class="p">[[</span><span class="mf">100_000.0</span><span class="p">,</span> <span class="mf">70_000.0</span><span class="p">,</span> <span class="mf">35_000.0</span><span class="p">]],</span>
+    <span class="n">rate</span><span class="o">=</span><span class="mf">0.06</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"3 期存续期折现 ECL = </span><span class="si">{</span><span class="nb">float</span><span class="p">(</span><span class="n">ecl</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span><span class="si">:</span><span class="s2">,.2f</span><span class="si">}</span><span class="s2"> 元"</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="id2">
+<span id="延伸阅读"></span><h2>延伸阅读<a class="headerlink" href="#id2" title="链接到此标题。">#</a></h2>
+<ul class="simple">
+<li><p>违约概率校准、长期中心趋势 CT 与主标尺映射：参见 <a class="reference internal" href="calibration_and_master_scale.html"><span class="doc">概率校准、分数调整与主标尺设计</span></a></p></li>
+<li><p>基于预期信用损失的产品盈利性与风险定价测算：参见 <a class="reference internal" href="../operations/profitability_analysis.html"><span class="doc">信贷产品盈利分析</span></a></p></li>
+</ul>
+</section>
+<hr class="docutils" />
+<section id="id3">
+<span id="参考资料"></span><h2>参考资料<a class="headerlink" href="#id3" title="链接到此标题。">#</a></h2>
+<ul class="simple">
+<li><p><a class="reference external" href="https://mp.weixin.qq.com/s/QuohS7v1Tfku92xbhyPbyQ">预期损失测算</a></p></li>
+</ul>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="calibration_and_master_scale.html"
+       title="上一页">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">上一页</p>
+        <p class="prev-next-title">概率校准、分数调整与主标尺设计</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="../strategy/index.html"
+       title="下一页">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">下一页</p>
+        <p class="prev-next-title">策略、授信额度与反欺诈</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> 当前页面
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">1. 预期损失核心公式</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pd">2. 违约概率（PD）：违约的先兆</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ead">3. 违约风险敞口（EAD）：潜在的最大损失</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#lgd">4. 违约损失率（LGD）：损失的深度</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ifrs-9-ecl">5. IFRS 9 预期信用损失（ECL）计算</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#kivi-ecl">6. 配套 <code class="docutils literal notranslate"><span class="pre">kivi</span></code> 阶段划分与多期 ECL 测算示例</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">延伸阅读</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">参考资料</a></li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+
+  
+  <div class="tocsection editthispage">
+    <a href="https://github.com/gchensy/kivi-book/edit/main/docs/modeling/ecl.md">
+      <i class="fa-solid fa-pencil"></i>
+      
+      
+        
+          由 GitHub 编辑
+        
+      
+    </a>
+  </div>
+</div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2024-2026, Chensy.
+      <br/>
+    
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    由 <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.1创建。
+  </p>
+</div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+
+
+<html lang="zh-CN" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>信贷产品盈利分析 &#8212; kivi-book · 中文小微风控业务知识库</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=023eeabe" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+
+    <script src="../_static/documentation_options.js?v=b5f389fc"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=fd10adb8"></script>
+    <script src="../_static/translations.js?v=540d3cec"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'operations/profitability_analysis';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="canonical" href="https://gchensy.github.io/kivi-book/operations/profitability_analysis.html" />
+    <link rel="icon" href="../_static/kivi-mark.svg"/>
+    <link rel="index" title="索引" href="../genindex.html" />
+    <link rel="search" title="搜索" href="../search.html" />
+    <link rel="next" title="AI 与 RPA 在票税贷中的应用" href="ai_and_rpa.html" />
+    <link rel="prev" title="风控监控报表体系（15 套核心报表）" href="monitoring_reports.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="zh-CN"/>
+  <meta name="docsearch:version" content="0.1.0" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">跳转至主要内容</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>回到顶部</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="版本警告"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="网页导航" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class=" navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../_static/kivi-mark.svg" class="logo__image only-light" alt="kivi-book · 中文小微风控业务知识库"/>
+    <img src="../_static/kivi-mark.svg" class="logo__image only-dark pst-js-only" alt="kivi-book · 中文小微风控业务知识库"/>
+  
+  
+    <p class="title logo__title">kivi-book</p>
+  
+</a></div>
+    
+      <div class="navbar-item"><span class="kivi-version" title="kivi-book · 中文小微风控业务知识库 v0.1.0">v0.1.0</span></div>
+    
+  </div>
+  
+  <div class=" navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../intro/index.html">
+    入门与业务全景
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../data/index.html">
+    数据源与小微指标体系
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../modeling/index.html">
+    评分卡与信用评级方法论
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../strategy/index.html">
+    策略、授信额度与反欺诈
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    贷后、监控与盈利分析
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="搜索" aria-label="搜索" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">搜索</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="亮色"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="暗色"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>亮色</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>暗色</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi-book" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi" title="kivi 工具包" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-cube fa-lg" aria-hidden="true"></i><span class="visually-hidden">kivi 工具包</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="搜索" aria-label="搜索" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">搜索</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="当前页面" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../intro/index.html">
+    入门与业务全景
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../data/index.html">
+    数据源与小微指标体系
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../modeling/index.html">
+    评分卡与信用评级方法论
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../strategy/index.html">
+    策略、授信额度与反欺诈
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    贷后、监控与盈利分析
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="亮色"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="暗色"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>亮色</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>暗色</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi-book" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi" title="kivi 工具包" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-cube fa-lg" aria-hidden="true"></i><span class="visually-hidden">kivi 工具包</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="章节导航">
+  <p class="bd-links__title" role="heading" aria-level="1">章节导航</p>
+  <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="post_loan_collection.html">贷后催收策略与 C 卡</a></li>
+<li class="toctree-l1"><a class="reference internal" href="model_monitoring.html">评分卡模型监控与主标尺检验</a></li>
+<li class="toctree-l1"><a class="reference internal" href="monitoring_reports.html">风控监控报表体系（15 套核心报表）</a></li>
+<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">信贷产品盈利分析</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ai_and_rpa.html">AI 与 RPA 在票税贷中的应用</a></li>
+<li class="toctree-l1"><a class="reference internal" href="new_scenarios.html">隐私计算、数据合成与小微风控新场景</a></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../index.html" class="nav-link" aria-label="初始页面">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="index.html" class="nav-link">贷后、监控与盈利分析</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">信贷产品盈利分析</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="id1">
+<span id="信贷产品盈利分析"></span><h1>信贷产品盈利分析<a class="headerlink" href="#id1" title="链接到此标题。">#</a></h1>
+<blockquote>
+<div><p>从收入与风险/资金/营销成本双视角拆解信贷产品完整周期盈利测算方法，严格厘清<strong>放款口径（平息率）</strong>、<strong>日均余额口径（生息资产年化收益率）</strong>、<strong>APR</strong> 与 <strong>IRR</strong> 四大财务口径，并衔接银行风险定价（RAROC）框架。</p>
+</div></blockquote>
+<section id="id2">
+<span id="1-信贷产品盈利性评价框架"></span><h2>1. 信贷产品盈利性评价框架<a class="headerlink" href="#id2" title="链接到此标题。">#</a></h2>
+<p>信贷产品运行完整表现期后，须对历史投放批次的真实财务表现进行复盘，以核验其是否达成上线前盈利目标，并定位收入端或成本端的优化空间：</p>
+<div class="math notranslate nohighlight">
+\[\text{产品税前边际利润} = \text{产品收入} - \text{产品直接成本}\]</div>
+<ul class="simple">
+<li><p><strong>产品收入</strong>：主要由贷款利息收入、逾期罚息收入及合规相关费用构成（银行实务中还须关注 6% 贷款服务增值税对净利息收入的扣减）；</p></li>
+<li><p><strong>产品成本</strong>：</p>
+<ul>
+<li><p><strong>风险成本</strong>：实际不良核销净损失或拨备计提（对应预期信用损失 <span class="math notranslate nohighlight">\(ECL\)</span>，须考虑催收回收率而非简单假设 <span class="math notranslate nohighlight">\(LGD = 100\%\)</span>）；</p></li>
+<li><p><strong>资金成本</strong>：匹配贷款存续期及资金占用规模的内部资金转移定价（FTP）成本；</p></li>
+<li><p><strong>营销成本</strong>：获客投放费用、渠道合规分润与激励支出；</p></li>
+<li><p><strong>运营成本</strong>：包括数据查询、系统运维、人力及税费分摊（在评估单月单产品直接边际贡献时常先暂不计入间接分摊，全行核算时须补齐）。</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="id3">
+<span id="2-案例业务数据情况"></span><h2>2. 案例业务数据情况<a class="headerlink" href="#id3" title="链接到此标题。">#</a></h2>
+<p>某线上个人经营性贷款产品主要面向个体工商户，平均执行年化利率 18%，期限 12 期，件均额度 20～25 万元，还款方式为<strong>等额本息</strong>。某月该产品单月投放本金 <strong>18,800 万元</strong>，经完整 12 期表现后实际财务数据如下：</p>
+<ul class="simple">
+<li><p>实现利息及罚息收入：<strong>1,600 万元</strong>；</p></li>
+<li><p>产生不良贷款净损失（风险成本）：<strong>520 万元</strong>；</p></li>
+<li><p>投入营销及渠道成本：<strong>410 万元</strong>；</p></li>
+<li><p>按公司整体 FTP 测算的资金成本：<strong>470 万元</strong>；</p></li>
+<li><p>结合每月月末剩余本金测算的 12 期<strong>日均资金占用余额</strong>：<strong>8,900 万元</strong>。</p></li>
+</ul>
+<p><em>(注：因监管对单笔超过 50 万元的经营性贷款有受托支付要求，且严控综合年化融资成本上限，此类纯线上小额经营贷通常额度上限 ≤ 50 万元、期限 ≤ 12 期，以等额本息/等额本金为主。)</em></p>
+</section>
+<section id="id4">
+<span id="3-多口径盈利性测算"></span><h2>3. 多口径盈利性测算<a class="headerlink" href="#id4" title="链接到此标题。">#</a></h2>
+<section id="id5">
+<span id="31-利润额绝对值测算"></span><h3>3.1 利润额绝对值测算<a class="headerlink" href="#id5" title="链接到此标题。">#</a></h3>
+<div class="math notranslate nohighlight">
+\[\text{产品直接贡献利润} = \text{产品收入} - (\text{风险成本} + \text{资金成本} + \text{营销成本})\]</div>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>项目</p></th>
+<th class="head text-right"><p>金额（万元）</p></th>
+<th class="head text-left"><p>说明</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><strong>收入合计（利息及罚息）</strong></p></td>
+<td class="text-right"><p>1,600</p></td>
+<td class="text-left"><p>12 期累计实收</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>直接成本合计</strong></p></td>
+<td class="text-right"><p>1,400</p></td>
+<td class="text-left"><p>风险 + 营销 + 资金成本</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>└ 风险成本</p></td>
+<td class="text-right"><p>520</p></td>
+<td class="text-left"><p>占直接成本 37.1%</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>└ 资金成本</p></td>
+<td class="text-right"><p>470</p></td>
+<td class="text-left"><p>占直接成本 33.6%</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>└ 营销成本</p></td>
+<td class="text-right"><p>410</p></td>
+<td class="text-left"><p>占直接成本 29.3%</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>边际贡献利润（未扣运营分摊）</strong></p></td>
+<td class="text-right"><p><strong>200</strong></p></td>
+<td class="text-left"><p>收入 − 直接成本</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="vs">
+<span id="32-放款口径平息口径vs-日均余额口径年化生息资产口径"></span><h3>3.2 放款口径（平息口径）vs 日均余额口径（年化生息资产口径）<a class="headerlink" href="#vs" title="链接到此标题。">#</a></h3>
+<p>由于等额本息贷款每月都在归还本金，12 期全周期内资金的平均占用余额约为初始放款本金的一半（本例中 <span class="math notranslate nohighlight">\(8{,}900 / 18{,}800 \approx 47.3\%\)</span>）。因此拆解单批次盈利能力时，行业常用两种互补视角：</p>
+<ul class="simple">
+<li><p><strong>放款口径（Yield on Disbursement / 平息口径）</strong>：以**当月初始放款本金（18,800 万元）**为分母，衡量每投放 100 元本金最终赚取的绝对回报率（适合同一产品跨月横向对比）；</p></li>
+<li><p><strong>日均余额口径（ROA / Yield on Average Balance）</strong>：以**12 期日均实际占用本金（8,900 万元）**为分母，衡量每占用 100 元资金一年的真实年化收益与年化成本（适合跨期限、跨还款方式的不同产品统一对标，其数值近似对应年化名义利率）。</p></li>
+</ul>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>项目</p></th>
+<th class="head text-right"><p>金额（万元）</p></th>
+<th class="head text-right"><p>放款口径（÷ 18,800 万）</p></th>
+<th class="head text-right"><p>日均余额口径（÷ 8,900 万）</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><strong>收入合计（利息收入）</strong></p></td>
+<td class="text-right"><p>1,600</p></td>
+<td class="text-right"><p>8.51%</p></td>
+<td class="text-right"><p>17.98%</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>直接成本合计</strong></p></td>
+<td class="text-right"><p>1,400</p></td>
+<td class="text-right"><p>7.45%</p></td>
+<td class="text-right"><p>15.73%</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>└ 风险成本</p></td>
+<td class="text-right"><p>520</p></td>
+<td class="text-right"><p>2.77%</p></td>
+<td class="text-right"><p>5.84%</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>└ 资金成本</p></td>
+<td class="text-right"><p>470</p></td>
+<td class="text-right"><p>2.50%</p></td>
+<td class="text-right"><p>5.28%</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>└ 营销成本</p></td>
+<td class="text-right"><p>410</p></td>
+<td class="text-right"><p>2.18%</p></td>
+<td class="text-right"><p>4.61%</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>边际贡献利润</strong></p></td>
+<td class="text-right"><p><strong>200</strong></p></td>
+<td class="text-right"><p><strong>1.06%</strong></p></td>
+<td class="text-right"><p><strong>2.25%</strong></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="apr-irr">
+<span id="33-严格区分放款口径余额口径apr-与-irr"></span><h3>3.3 严格区分：放款口径、余额口径、APR 与 IRR<a class="headerlink" href="#apr-irr" title="链接到此标题。">#</a></h3>
+<div class="admonition important">
+<p class="admonition-title">重要</p>
+<p><strong>常见概念纠偏</strong>：国内部分业务口语习惯把「放款口径」笼统称作 APR、把「日均余额口径」笼统称作 IRR，但在金融财务与监管合规语境下，四者有严格区分：</p>
+<ol class="arabic simple">
+<li><p><strong>放款口径（平息率）</strong>：<span class="math notranslate nohighlight">\(\text{总息费} / \text{初始放款额}\)</span>。对于等额本息分期产品，其数值仅约等于真实年化利率的 <span class="math notranslate nohighlight">\(50\%\sim 55\%\)</span>，<strong>绝不可等同于 APR</strong>；</p></li>
+<li><p><strong>日均余额口径（资产收益率 ROA）</strong>：<span class="math notranslate nohighlight">\(\text{年化损益} / \text{日均生息本金余额}\)</span>。其结果接近真实年化利率，便于财务报表拆解各成本项占比，但本质是静态平均余额近似值，而非现金流贴现解；</p></li>
+<li><p><strong>APR（Annual Percentage Rate，单利年化名义利率）</strong>：按单利方式将期利率年化（如月利率 <span class="math notranslate nohighlight">\(\times 12\)</span>），<strong>不包含复利效应</strong>（包含复利效应的是 <strong>APY / EAR，有效年利率</strong>）；</p></li>
+<li><p><strong>IRR（Internal Rate of Return，内部收益率）</strong>：使全部未来现金流净现值等于初始放款净额的折现率（即令 <span class="math notranslate nohighlight">\(\text{NPV} = \sum_{t=0}^{T} \frac{CF_t}{(1 + r)^t} = 0\)</span>）。根据<strong>中国人民银行 2021 年第 3 号公告</strong>，金融机构对外明示贷款年化利率时，IRR 口径<strong>必须将利息、手续费、担保费、服务费等借款人承担的全部融资费用一并计入现金流</strong>。</p></li>
+</ol>
+</div>
+</section>
+</section>
+<section id="raroc">
+<span id="4-评价结论与风险定价raroc延伸"></span><h2>4. 评价结论与风险定价（RAROC）延伸<a class="headerlink" href="#raroc" title="链接到此标题。">#</a></h2>
+<p>结合上例拆解，可提炼出清晰的经营改进方向：</p>
+<ol class="arabic simple">
+<li><p><strong>风险成本是头号压降抓手</strong>：风险成本占直接成本的 <code class="docutils literal notranslate"><span class="pre">37.1%</span></code>（日均余额口径年化 <code class="docutils literal notranslate"><span class="pre">5.84%</span></code>），在定价封顶且资金成本相对刚性的约束下，通过优化准入与评分卡区分度、提升贷后催收回收率降低风险成本，对净利润的弹性最大；</p></li>
+<li><p><strong>营销与渠道成本优化空间可观</strong>：营销成本占比接近 30%（余额口径 <code class="docutils literal notranslate"><span class="pre">4.61%</span></code>），可通过存量优质客户复贷经营、线上直客获客与按评级差异化返佣压缩获客边际成本；</p></li>
+<li><p><strong>衔接银行风险定价与 RAROC</strong>：商业银行完整定价还须覆盖运营分摊成本与经济资本占用，标准风险底线定价公式为：</p></li>
+</ol>
+<div class="math notranslate nohighlight">
+\[r_{\text{定价}} \ge r_{\text{资金(FTP)}} + r_{\text{运营}} + \underbrace{PD \times LGD}_{\text{预期损失率 } EL\%} + \underbrace{\text{EC}\% \times \text{目标 ROE}}_{\text{资本回报要求}}\]</div>
+<p>其中 <span class="math notranslate nohighlight">\(\text{EC}\%\)</span> 为该笔贷款对应的经济资本（非预期损失 UL）占比，从而将 <a class="reference internal" href="../modeling/ecl.html"><span class="doc">预期信用损失（ECL）与三要素测算</span></a> 中的预期信用损失测算与产品盈利闭环紧密打通。</p>
+</section>
+<section id="id6">
+<span id="延伸阅读"></span><h2>延伸阅读<a class="headerlink" href="#id6" title="链接到此标题。">#</a></h2>
+<ul class="simple">
+<li><p>预期信用损失（ECL = PD × EAD × LGD）测算框架：参见 <a class="reference internal" href="../modeling/ecl.html"><span class="doc">预期信用损失（ECL）与三要素测算</span></a></p></li>
+<li><p>渠道差异化返佣与获客成本管控：参见 <a class="reference internal" href="../strategy/channel_risk.html"><span class="doc">渠道风控管理</span></a></p></li>
+<li><p>资产经营与 Vintage 表现监控报表：参见 <a class="reference internal" href="monitoring_reports.html"><span class="doc">风控监控报表体系（15 套核心报表）</span></a></p></li>
+</ul>
+</section>
+<hr class="docutils" />
+<section id="id7">
+<span id="参考资料"></span><h2>参考资料<a class="headerlink" href="#id7" title="链接到此标题。">#</a></h2>
+<ul class="simple">
+<li><p><a class="reference external" href="https://mp.weixin.qq.com/s/wZIP5xs-x1PibqGfQonV7A">信贷产品盈利性评价方法</a></p></li>
+</ul>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="monitoring_reports.html"
+       title="上一页">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">上一页</p>
+        <p class="prev-next-title">风控监控报表体系（15 套核心报表）</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="ai_and_rpa.html"
+       title="下一页">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">下一页</p>
+        <p class="prev-next-title">AI 与 RPA 在票税贷中的应用</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> 当前页面
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">1. 信贷产品盈利性评价框架</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">2. 案例业务数据情况</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">3. 多口径盈利性测算</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">3.1 利润额绝对值测算</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#vs">3.2 放款口径（平息口径）vs 日均余额口径（年化生息资产口径）</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#apr-irr">3.3 严格区分：放款口径、余额口径、APR 与 IRR</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#raroc">4. 评价结论与风险定价（RAROC）延伸</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">延伸阅读</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">参考资料</a></li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+
+  
+  <div class="tocsection editthispage">
+    <a href="https://github.com/gchensy/kivi-book/edit/main/docs/operations/profitability_analysis.md">
+      <i class="fa-solid fa-pencil"></i>
+      
+      
+        
+          由 GitHub 编辑
+        
+      
+    </a>
+  </div>
+</div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2024-2026, Chensy.
+      <br/>
+    
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    由 <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.1创建。
+  </p>
+</div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

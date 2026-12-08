@@ -1,0 +1,1444 @@
+<!DOCTYPE html>
+
+
+<html lang="zh-CN" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>小微指标体系构建框架与大数据实践 &#8212; kivi-book · 中文小微风控业务知识库</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=023eeabe" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+
+    <script src="../_static/documentation_options.js?v=b5f389fc"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=fd10adb8"></script>
+    <script src="../_static/translations.js?v=540d3cec"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script type="module">import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.12.1/dist/mermaid.esm.min.mjs";
+
+
+
+
+
+const initStyles = () => {
+    const defaultStyle = document.createElement('style');
+    defaultStyle.textContent = "pre.mermaid {\n    /* Same as .mermaid-container > pre */\n    display: block;\n    width: 100%;\n}\n\npre.mermaid > svg {\n    /* Same as .mermaid-container > pre > svg */\n    height: 500px;\n    width: 100%;\n    max-width: 100% !important;\n}";
+    document.head.appendChild(defaultStyle);
+
+    const fullscreenStyle = document.createElement('style');
+    fullscreenStyle.textContent = ".mermaid-container {\n    position: relative;\n    display: flex;\n    flex-direction: row;\n    width: 100%;\n}\n\n.mermaid-container > pre {\n    display: block;\n    width: 100%;\n}\n\n.mermaid-container > pre > svg {\n    height: 500px;\n    width: 100%;\n    max-width: 100% !important;\n}\n\n.mermaid-fullscreen-btn {\n    position: absolute;\n    width: 28px;\n    height: 28px;\n    background: rgba(255, 255, 255, 0.95);\n    border: 1px solid rgba(0, 0, 0, 0.3);\n    border-radius: 4px;\n    cursor: pointer;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    transition: all 0.2s;\n    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);\n    font-size: 14px;\n    line-height: 1;\n    padding: 0;\n    color: #333;\n}\n\n.mermaid-fullscreen-btn:hover {\n    opacity: 100% !important;\n    background: rgba(255, 255, 255, 1);\n    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);\n    transform: scale(1.1);\n}\n\n.mermaid-fullscreen-btn.dark-theme {\n    background: rgba(50, 50, 50, 0.95);\n    border: 1px solid rgba(255, 255, 255, 0.3);\n    color: #e0e0e0;\n}\n\n.mermaid-fullscreen-btn.dark-theme:hover {\n    background: rgba(60, 60, 60, 1);\n    box-shadow: 0 3px 10px rgba(255, 255, 255, 0.2);\n}\n\n.mermaid-fullscreen-modal {\n    display: none;\n    position: fixed !important;\n    top: 0 !important;\n    left: 0 !important;\n    width: 95vw;\n    height: 100vh;\n    background: rgba(255, 255, 255, 0.98);\n    z-index: 9999;\n    padding: 20px;\n    overflow: auto;\n}\n\n.mermaid-fullscreen-modal.dark-theme {\n    background: rgba(0, 0, 0, 0.98);\n}\n\n.mermaid-fullscreen-modal.active {\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen {\n    position: relative;\n    width: 95vw;\n    height: 90vh;\n    max-width: 95vw;\n    max-height: 90vh;\n    background: white;\n    border-radius: 8px;\n    padding: 20px;\n    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);\n    overflow: auto;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen.dark-theme {\n    background: #1a1a1a;\n    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);\n}\n\n.mermaid-container-fullscreen pre.mermaid {\n    width: 100%;\n    height: 100%;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen .mermaid svg {\n    height: 100% !important;\n    width: 100% !important;\n    cursor: grab;\n}\n\n.mermaid-fullscreen-close {\n    position: fixed !important;\n    top: 20px !important;\n    right: 20px !important;\n    width: 40px;\n    height: 40px;\n    background: rgba(255, 255, 255, 0.95);\n    border: 1px solid rgba(0, 0, 0, 0.2);\n    border-radius: 50%;\n    cursor: pointer;\n    z-index: 10000;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);\n    transition: all 0.2s;\n    font-size: 24px;\n    line-height: 1;\n    color: #333;\n}\n\n.mermaid-fullscreen-close:hover {\n    background: white;\n    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);\n    transform: scale(1.1);\n}\n\n.mermaid-fullscreen-close.dark-theme {\n    background: rgba(50, 50, 50, 0.95);\n    border: 1px solid rgba(255, 255, 255, 0.2);\n    color: #e0e0e0;\n}\n\n.mermaid-fullscreen-close.dark-theme:hover {\n    background: rgba(60, 60, 60, 1);\n    box-shadow: 0 6px 16px rgba(255, 255, 255, 0.2);\n}\n\n.mermaid-fullscreen-modal .mermaid-fullscreen-btn {\n    display: none !important;\n}";
+    document.head.appendChild(fullscreenStyle);
+}
+
+// Detect if page has dark background
+const isDarkTheme = () => {
+    // We use a set of heuristics:
+    // 1. Check for common dark mode classes or attributes
+    // 2. Check computed background color brightness
+    if (document.documentElement.classList.contains('dark') ||
+        document.documentElement.getAttribute('data-theme') === 'dark' ||
+        document.body.classList.contains('dark') ||
+        document.body.getAttribute('data-theme') === 'dark') {
+        // console.log("Dark theme detected via class/attribute");
+        return true;
+    }
+    if (document.documentElement.classList.contains('light') ||
+        document.documentElement.getAttribute('data-theme') === 'light' ||
+        document.body.classList.contains('light') ||
+        document.body.getAttribute('data-theme') === 'light') {
+        // console.log("Light theme detected via class/attribute");
+        return false;
+    }
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        // console.log("Dark theme detected via prefers-color-scheme");
+        return true;
+    }
+    const bgColor = window.getComputedStyle(document.body).backgroundColor;
+    const match = bgColor.match(/rgb\((\d+),\s*(\d+),\s*(\d+)/);
+    if (match) {
+        const r = parseInt(match[1]);
+        const g = parseInt(match[2]);
+        const b = parseInt(match[3]);
+        const brightness = (r * 299 + g * 587 + b * 114) / 1000;
+        // console.log("Background color brightness:", brightness);
+        return brightness < 128;
+    }
+    // console.log("No dark or light theme detected, defaulting to light theme");
+    return false;
+};
+
+let darkTheme = isDarkTheme();
+let modal = null;
+let modalContent = null;
+let previousScrollOffset = [window.scrollX, window.scrollY];
+let _lazyObserver = null;
+let _renderQueue = Promise.resolve();
+let closeModal = () => {};
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal?.classList.contains('active')) {
+        closeModal();
+    }
+});
+
+// Apply d3 zoom to each SVG. Idempotent: an SVG already wrapped is skipped,
+// so this is safe to call both for the initial batch and for diagrams that
+// render lazily once they become visible.
+const addZoomToSvgs = (svgs) => {
+    svgs.each(function() {
+        if (this.getAttribute('data-zoom-applied') === 'true') return;
+        var svg = d3.select(this);
+        svg.html("<g class='wrapper'>" + svg.html() + "</g>");
+        var inner = svg.select("g");
+        var zoom = d3.zoom().on("zoom", function(event) {
+            inner.attr("transform", event.transform);
+        });
+        svg.call(zoom);
+        this.setAttribute('data-zoom-applied', 'true');
+    });
+};
+
+const runMermaid = async (rerun) => {
+    console.log("Running mermaid diagrams, rerun =", rerun);
+    // clear all existing mermaid charts
+    let all_mermaids = document.querySelectorAll(".mermaid");
+
+    if (rerun) {
+        // Disconnect any previous lazy rendering observer
+        if (_lazyObserver) {
+            _lazyObserver.disconnect();
+            _lazyObserver = null;
+        }
+
+        all_mermaids.forEach((el) => {
+            el.removeAttribute('data-mermaid-deferred');
+            el.removeAttribute('data-mermaid-render-failed');
+            if(!el.hasAttribute("data-original-code")) {
+                // store original code
+                // console.log(`Storing original code for first run: `, el.innerHTML);
+                el.setAttribute('data-original-code', el.innerHTML);
+            }
+            if(el.getAttribute("data-processed") === "true") {
+                // remove and restore original
+                el.removeAttribute("data-processed");
+                // console.log(`Restoring original code for re-run: `, el.getAttribute('data-original-code'));
+                el.innerHTML = el.getAttribute('data-original-code');
+            } else {
+                // store original code
+                // console.log(`Storing original code for re-run: `, el.innerHTML);
+                el.setAttribute('data-original-code', el.innerHTML);
+            }
+        });
+
+        // Separate visible and hidden elements. Mermaid's layout engine measures
+        // text dimensions via the DOM, which fails for elements hidden by a parent
+        // (e.g., Reveal.js non-active slides, sphinx-design unopened tabs),
+        // producing broken SVGs. Render visible elements now, defer hidden ones.
+        const visible = [];
+        const hidden = [];
+        all_mermaids.forEach((el) => {
+            // offsetParent is null for display:none ancestors.
+            // getClientRects().length > 0 catches position:fixed elements
+            // (which also have null offsetParent but are still visible).
+            if (el.offsetParent !== null || el.getClientRects().length > 0) {
+                visible.push(el);
+            } else {
+                hidden.push(el);
+                el.setAttribute('data-mermaid-deferred', 'true');
+            }
+        });
+
+        if (visible.length > 0) {
+            try {
+                await mermaid.run({ nodes: visible });
+            } catch (e) {
+                console.error("Mermaid rendering failed:", e);
+            }
+        }
+
+        // Lazily render hidden elements when they become visible.
+        // Uses a promise chain (_renderQueue) to serialize rendering,
+        // since IntersectionObserver may report multiple entries at once
+        // and mermaid.run() is not safe to call concurrently.
+        if (hidden.length > 0) {
+            if (typeof IntersectionObserver === 'undefined') {
+                console.warn("IntersectionObserver not available; hidden mermaid diagrams will not render.");
+            } else {
+                _renderQueue = Promise.resolve();
+                _lazyObserver = new IntersectionObserver((entries) => {
+                    for (const entry of entries) {
+                        if (entry.isIntersecting && entry.target.getAttribute("data-processed") !== "true") {
+                            _lazyObserver.unobserve(entry.target);
+                            const el = entry.target;
+                            _renderQueue = _renderQueue.then(async () => {
+                                try {
+                                    await mermaid.run({ nodes: [el] });
+                                    el.removeAttribute('data-mermaid-deferred');
+                                    // Apply zoom to the now-rendered diagram, matching
+                                    // the decoration visible diagrams receive.
+                                    if (false) {
+                                        addZoomToSvgs(d3.selectAll("").select(function() {
+                                            return this.querySelector("svg");
+                                        }));
+                                    }
+                                } catch (e) {
+                                    console.error("Mermaid deferred rendering failed:", e);
+                                    el.removeAttribute('data-mermaid-deferred');
+                                    el.setAttribute('data-mermaid-render-failed', 'true');
+                                }
+                            });
+                        }
+                    }
+                });
+                hidden.forEach((el) => _lazyObserver.observe(el));
+            }
+        }
+    }
+
+    all_mermaids = document.querySelectorAll(".mermaid");
+    // Exclude deferred (hidden) and render-failed elements from completion checks
+    const mermaids_active = document.querySelectorAll(".mermaid:not([data-mermaid-deferred]):not([data-mermaid-render-failed])");
+    const mermaids_processed = document.querySelectorAll(".mermaid:not([data-mermaid-deferred]):not([data-mermaid-render-failed])[data-processed='true']");
+
+    if (false) {
+        const mermaids_to_add_zoom = 0 === -1 ? mermaids_active.length : 0;
+        if(mermaids_to_add_zoom > 0) {
+            var svgs = d3.selectAll("").select(function() {
+                return this.querySelector("svg");
+            });
+            // Wait until every active (visible) diagram has rendered. Deferred
+            // diagrams are excluded, so a fixed d3_node_count that counts a
+            // hidden diagram no longer loops forever waiting for its SVG.
+            if(mermaids_active.length !== mermaids_processed.length) {
+                setTimeout(() => runMermaid(false), 200);
+                return;
+            }
+            addZoomToSvgs(svgs);
+        }
+    } else if(mermaids_active.length !== mermaids_processed.length) {
+        // Wait for mermaid to process all diagrams
+        setTimeout(() => runMermaid(false), 200);
+        return;
+    }
+
+    // Stop here if not adding fullscreen capability
+    if (!true) return;
+
+    if (modal !== null ) {
+        // Destroy existing modal
+        modal.remove();
+        modal = null;
+        modalContent = null;
+    }
+
+    modal = document.createElement('div');
+    modal.className = 'mermaid-fullscreen-modal' + (darkTheme ? ' dark-theme' : '');
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-label', 'Fullscreen diagram viewer');
+    modal.innerHTML = `
+        <button class="mermaid-fullscreen-close${darkTheme ? ' dark-theme' : ''}" aria-label="Close fullscreen">✕</button>
+        <div class="mermaid-container-fullscreen${darkTheme ? ' dark-theme' : ''}"></div>
+    `;
+    document.body.appendChild(modal);
+
+    modalContent = modal.querySelector('.mermaid-container-fullscreen');
+    const closeBtn = modal.querySelector('.mermaid-fullscreen-close');
+
+    closeModal = () => {
+        modal.classList.remove('active');
+        modalContent.innerHTML = '';
+        document.body.style.overflow = ''
+        window.scrollTo({left: previousScrollOffset[0], top: previousScrollOffset[1], behavior: 'instant'});
+    };
+
+    closeBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+    });
+    document.querySelectorAll('.mermaid').forEach((mermaidDiv) => {
+        if (mermaidDiv.parentNode.classList.contains('mermaid-container') ||
+            mermaidDiv.closest('.mermaid-fullscreen-modal')) {
+            // Already processed, adjust button class if needed
+            const existingBtn = mermaidDiv.parentNode.querySelector('.mermaid-fullscreen-btn');
+            if (existingBtn) {
+                existingBtn.className = 'mermaid-fullscreen-btn' + (darkTheme ? ' dark-theme' : '');
+            }
+            return;
+        }
+
+        const container = document.createElement('div');
+        container.className = 'mermaid-container';
+        mermaidDiv.parentNode.insertBefore(container, mermaidDiv);
+        container.appendChild(mermaidDiv);
+
+        const fullscreenBtn = document.createElement('button');
+        fullscreenBtn.className = 'mermaid-fullscreen-btn' + (darkTheme ? ' dark-theme' : '');
+        fullscreenBtn.setAttribute('aria-label', 'View diagram in fullscreen');
+        fullscreenBtn.textContent = "\u26f6";
+        fullscreenBtn.style.opacity = "50%";
+
+        // Calculate dynamic position based on diagram's margin and padding
+        const diagramStyle = window.getComputedStyle(mermaidDiv);
+        const marginTop = parseFloat(diagramStyle.marginTop) || 0;
+        const marginRight = parseFloat(diagramStyle.marginRight) || 0;
+        const paddingTop = parseFloat(diagramStyle.paddingTop) || 0;
+        const paddingRight = parseFloat(diagramStyle.paddingRight) || 0;
+        fullscreenBtn.style.top = `${marginTop + paddingTop + 4}px`;
+        fullscreenBtn.style.right = `${marginRight + paddingRight + 4}px`;
+
+        fullscreenBtn.addEventListener('click', () => {
+            previousScrollOffset = [window.scrollX, window.scrollY];
+            const clone = mermaidDiv.cloneNode(true);
+            modalContent.innerHTML = '';
+            modalContent.appendChild(clone);
+
+            const svg = clone.querySelector('svg');
+            if (svg) {
+                svg.removeAttribute('width');
+                svg.removeAttribute('height');
+                svg.style.width = '100%';
+                svg.style.height = 'auto';
+                svg.style.maxWidth = '100%';
+                svg.style.display = 'block';
+
+                if (false) {
+                    setTimeout(() => {
+                        const g = svg.querySelector('g');
+                        if (g) {
+                            var svgD3 = d3.select(svg);
+                            svgD3.html("<g class='wrapper'>" + svgD3.html() + "</g>");
+                            var inner = svgD3.select("g");
+                            var zoom = d3.zoom().on("zoom", function(event) {
+                                inner.attr("transform", event.transform);
+                            });
+                            svgD3.call(zoom);
+                        }
+                    }, 100);
+                }
+            }
+
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        });
+        container.appendChild(fullscreenBtn);
+    });
+};
+
+
+
+const load = async () => {
+    initStyles();
+
+
+    await runMermaid(true);
+
+    const reRunIfThemeChanges = async () => {
+        const newDarkTheme = isDarkTheme();
+        if (newDarkTheme !== darkTheme) {
+            darkTheme = newDarkTheme;
+            console.log("Theme change detected, re-running mermaid with", darkTheme ? "dark" : "default", "theme");
+            await mermaid.initialize(
+                {...{"startOnLoad": false},
+                ...{ darkMode: darkTheme, theme: darkTheme ? "dark" : "default" },
+                }
+            );
+            await runMermaid(true);
+        }
+    };
+
+    // Update theme classes when theme changes
+    const themeObserver = new MutationObserver(reRunIfThemeChanges);
+    themeObserver.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['class', 'style', 'data-theme']
+    });
+    themeObserver.observe(document.body, {
+        attributes: true,
+        attributeFilter: ['class', 'style', 'data-theme']
+    });
+};
+
+
+
+
+
+console.log("Initializing mermaid with", darkTheme ? "dark" : "default", "theme");
+mermaid.initialize(
+    {...{"startOnLoad": false},
+    ...{ darkMode: darkTheme, theme: darkTheme ? "dark" : "default" },
+    }
+);
+
+window.addEventListener("load", load);
+window.runMermaid = runMermaid;</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'data/indicator_practice';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="canonical" href="https://gchensy.github.io/kivi-book/data/indicator_practice.html" />
+    <link rel="icon" href="../_static/kivi-mark.svg"/>
+    <link rel="index" title="索引" href="../genindex.html" />
+    <link rel="search" title="搜索" href="../search.html" />
+    <link rel="next" title="评分卡与信用评级方法论" href="../modeling/index.html" />
+    <link rel="prev" title="数据埋点与行为分析" href="data_tracking.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="zh-CN"/>
+  <meta name="docsearch:version" content="0.1.0" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">跳转至主要内容</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>回到顶部</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="版本警告"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="网页导航" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class=" navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../_static/kivi-mark.svg" class="logo__image only-light" alt="kivi-book · 中文小微风控业务知识库"/>
+    <img src="../_static/kivi-mark.svg" class="logo__image only-dark pst-js-only" alt="kivi-book · 中文小微风控业务知识库"/>
+  
+  
+    <p class="title logo__title">kivi-book</p>
+  
+</a></div>
+    
+      <div class="navbar-item"><span class="kivi-version" title="kivi-book · 中文小微风控业务知识库 v0.1.0">v0.1.0</span></div>
+    
+  </div>
+  
+  <div class=" navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../intro/index.html">
+    入门与业务全景
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    数据源与小微指标体系
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../modeling/index.html">
+    评分卡与信用评级方法论
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../strategy/index.html">
+    策略、授信额度与反欺诈
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../operations/index.html">
+    贷后、监控与盈利分析
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="搜索" aria-label="搜索" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">搜索</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="亮色"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="暗色"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>亮色</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>暗色</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi-book" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi" title="kivi 工具包" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-cube fa-lg" aria-hidden="true"></i><span class="visually-hidden">kivi 工具包</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="搜索" aria-label="搜索" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">搜索</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="当前页面" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../intro/index.html">
+    入门与业务全景
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    数据源与小微指标体系
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../modeling/index.html">
+    评分卡与信用评级方法论
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../strategy/index.html">
+    策略、授信额度与反欺诈
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../operations/index.html">
+    贷后、监控与盈利分析
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="亮色"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="暗色"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>亮色</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>暗色</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi-book" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi" title="kivi 工具包" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-cube fa-lg" aria-hidden="true"></i><span class="visually-hidden">kivi 工具包</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="章节导航">
+  <p class="bd-links__title" role="heading" aria-level="1">章节导航</p>
+  <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="personal_credit_report.html">实控人个人征信报告解读与指标衍生</a></li>
+<li class="toctree-l1"><a class="reference internal" href="credit_bureau_queries.html">征信查询要求与客群画像</a></li>
+<li class="toctree-l1"><a class="reference internal" href="tax_data.html">税务数据与应用</a></li>
+<li class="toctree-l1"><a class="reference internal" href="invoice_data.html">发票数据与风控应用</a></li>
+<li class="toctree-l1"><a class="reference internal" href="data_tracking.html">数据埋点与行为分析</a></li>
+<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">小微指标体系构建框架与大数据实践</a></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../index.html" class="nav-link" aria-label="初始页面">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="index.html" class="nav-link">数据源与小微指标体系</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">小微指标体系构建框架与大数据实践</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="id1">
+<span id="小微指标体系构建框架与大数据实践"></span><h1>小微指标体系构建框架与大数据实践<a class="headerlink" href="#id1" title="链接到此标题。">#</a></h1>
+<blockquote>
+<div><p>基于银行对公/小微企业真实数据分层实践，系统演示从底层明细数据（DWD）到账户流水打标、时间窗口衍生（DWS）、交叉衍生与行业排名、样本宽表组装（ADS），再到单调性分箱与初步逻辑回归验证的完整指标体系建设链路。</p>
+</div></blockquote>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>本实践章节聚焦小微企业信贷风控的核心数据分层规范、业务逻辑、字段设计与可复用 Pandas 示例代码。若需在生产环境中直接调用成熟的分箱、WOE、评分卡及时间窗口特征 API，请参阅配套开源风控分析库 <a class="reference external" href="https://gchensy.github.io/kivi/">kivi 官方文档</a>。</p>
+</div>
+<section id="id2">
+<span id="1-整体架构与数仓分层"></span><h2>1. 整体架构与数仓分层<a class="headerlink" href="#id2" title="链接到此标题。">#</a></h2>
+<p>在小微企业信贷建模中，底层明细表（交易流水、信贷台账、企业工商与财务基本信息）体量庞大且粒度各异。直接面向明细表开发模型容易导致口径不一致、特征难以复用及未来信息泄露。标准实践遵循 <strong>DWD → DWS → ADS</strong> 三层分层架构：</p>
+<pre  class="mermaid">
+        flowchart LR
+    subgraph DWD[&quot;明细数据层 (DWD)&quot;]
+        B[&quot;dwd.t_ent_basic&lt;br/&gt;企业基本信息&quot;]
+        A[&quot;dwd.t_ent_account&lt;br/&gt;对公账户流水明细&quot;]
+        L[&quot;dwd.t_ent_loan&lt;br/&gt;贷款余额台账&quot;]
+        T[&quot;dwd.t_ent_loan_target&lt;br/&gt;违约标签表&quot;]
+    end
+
+    subgraph TAG[&quot;业务语义加工&quot;]
+        R[&quot;流水打标&lt;br/&gt;借贷标志 + 对方户名 + 摘要&quot;]
+        AGG[&quot;按客户×月份×标签聚合&lt;br/&gt;金额 sum / 频次 count&quot;]
+    end
+
+    subgraph DWS[&quot;汇总指标层 (DWS · 长表存储)&quot;]
+        IA[&quot;dws.t_ent_index_account&lt;br/&gt;近3/6/9/12个月流水衍生指标&quot;]
+        IL[&quot;dws.t_ent_index_loan&lt;br/&gt;近3/6/9/12个月贷款余额衍生&quot;]
+    end
+
+    subgraph ADS[&quot;应用样本层 (ADS · 建模宽表)&quot;]
+        CROSS[&quot;技术衍生&lt;br/&gt;杠杆率交叉 / 行业内排名&quot;]
+        SAMPLE[&quot;ads.t_sample_credit_pre_a&lt;br/&gt;贷前 A 卡建模样本宽表&quot;]
+    end
+
+    A --&gt; R --&gt; AGG --&gt; IA
+    L --&gt; IL
+    B --&gt; CROSS
+    IA --&gt; CROSS
+    IL --&gt; CROSS
+    CROSS --&gt; SAMPLE
+    T --&gt; SAMPLE
+    </pre><p>各核心表设计规范如下：</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>数仓层级</p></th>
+<th class="head text-left"><p>表名</p></th>
+<th class="head text-left"><p>粒度</p></th>
+<th class="head text-left"><p>核心字段</p></th>
+<th class="head text-left"><p>业务用途</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p>DWD</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">dwd.t_ent_basic</span></code></p></td>
+<td class="text-left"><p>企业 × 日期</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">uuid</span></code>, <code class="docutils literal notranslate"><span class="pre">load_date</span></code>, <code class="docutils literal notranslate"><span class="pre">scope</span></code>, <code class="docutils literal notranslate"><span class="pre">year</span></code>, <code class="docutils literal notranslate"><span class="pre">ygrs</span></code>, <code class="docutils literal notranslate"><span class="pre">zzc</span></code>, <code class="docutils literal notranslate"><span class="pre">nsr</span></code>, <code class="docutils literal notranslate"><span class="pre">industry</span></code></p></td>
+<td class="text-left"><p>企业静态属性与规模画像</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>DWD</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">dwd.t_ent_account</span></code></p></td>
+<td class="text-left"><p>流水明细行</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">uuid</span></code>, <code class="docutils literal notranslate"><span class="pre">load_date</span></code>, <code class="docutils literal notranslate"><span class="pre">jyjdbz</span></code>, <code class="docutils literal notranslate"><span class="pre">dfhm</span></code>, <code class="docutils literal notranslate"><span class="pre">zy</span></code>, <code class="docutils literal notranslate"><span class="pre">je</span></code></p></td>
+<td class="text-left"><p>对公账户借贷方向、对手方、摘要与金额</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>DWD</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">dwd.t_ent_loan</span></code></p></td>
+<td class="text-left"><p>企业 × 日期</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">uuid</span></code>, <code class="docutils literal notranslate"><span class="pre">load_date</span></code>, <code class="docutils literal notranslate"><span class="pre">loan</span></code>, <code class="docutils literal notranslate"><span class="pre">dkzt</span></code></p></td>
+<td class="text-left"><p>贷款余额与结清状态</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>DWD</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">dwd.t_ent_loan_target</span></code></p></td>
+<td class="text-left"><p>企业 × 观察日</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">uuid</span></code>, <code class="docutils literal notranslate"><span class="pre">load_date</span></code>, <code class="docutils literal notranslate"><span class="pre">target</span></code></p></td>
+<td class="text-left"><p>表现期违约标签（<code class="docutils literal notranslate"><span class="pre">0</span></code> 好 / <code class="docutils literal notranslate"><span class="pre">1</span></code> 坏）</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>DWS</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">dws.t_ent_index_account</span></code></p></td>
+<td class="text-left"><p>企业 × 日期 × 指标</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">uuid</span></code>, <code class="docutils literal notranslate"><span class="pre">load_date</span></code>, <code class="docutils literal notranslate"><span class="pre">var_name</span></code>, <code class="docutils literal notranslate"><span class="pre">values</span></code></p></td>
+<td class="text-left"><p>长表存储，便于动态增删流水衍生指标</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>DWS</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">dws.t_ent_index_loan</span></code></p></td>
+<td class="text-left"><p>企业 × 日期 × 指标</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">uuid</span></code>, <code class="docutils literal notranslate"><span class="pre">load_date</span></code>, <code class="docutils literal notranslate"><span class="pre">var_name</span></code>, <code class="docutils literal notranslate"><span class="pre">values</span></code></p></td>
+<td class="text-left"><p>长表存储，便于动态增删负债衍生指标</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>ADS</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">ads.t_sample_credit_pre_a</span></code></p></td>
+<td class="text-left"><p>企业 × 观察日</p></td>
+<td class="text-left"><p>基本属性 + 时间窗口指标 + 衍生比率 + 行业排名 + <code class="docutils literal notranslate"><span class="pre">target</span></code></p></td>
+<td class="text-left"><p>贷前申请评分卡（A 卡）建模宽表</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="dwd">
+<span id="2-模拟数据构建dwd-层"></span><h2>2. 模拟数据构建（DWD 层）<a class="headerlink" href="#dwd" title="链接到此标题。">#</a></h2>
+<p>为了在脱敏环境下完整演示全链路，构造包含 <span class="math notranslate nohighlight">\(5{,}000\)</span> 家模拟小微企业、违约率约为 <span class="math notranslate nohighlight">\(2\%\)</span>、覆盖 <code class="docutils literal notranslate"><span class="pre">20190131</span></code> 至 <code class="docutils literal notranslate"><span class="pre">20191231</span></code> 共 12 个月末快照的面板数据集（共计 <span class="math notranslate nohighlight">\(60{,}000\)</span> 条「企业 × 月末」观察记录）。</p>
+<section id="id3">
+<span id="21-企业基础字段与业务映射"></span><h3>2.1 企业基础字段与业务映射<a class="headerlink" href="#id3" title="链接到此标题。">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>字段名</p></th>
+<th class="head text-left"><p>业务含义</p></th>
+<th class="head text-left"><p>数值范围 / 枚举示例（金额单位：元）</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">scope</span></code></p></td>
+<td class="text-left"><p>企业规模</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">1</span></code> 大、<code class="docutils literal notranslate"><span class="pre">2</span></code> 中、<code class="docutils literal notranslate"><span class="pre">3</span></code> 小、<code class="docutils literal notranslate"><span class="pre">4</span></code> 微</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">industry</span></code></p></td>
+<td class="text-left"><p>国民经济行业分类</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">C</span></code>（制造业）、<code class="docutils literal notranslate"><span class="pre">F51</span></code>（批发业）、<code class="docutils literal notranslate"><span class="pre">F52</span></code>（零售业）</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">nsr</span></code> / <code class="docutils literal notranslate"><span class="pre">zzc</span></code></p></td>
+<td class="text-left"><p>年收入 / 总资产</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">[1e5,</span> <span class="pre">1e7]</span></code> / <code class="docutils literal notranslate"><span class="pre">[5e5,</span> <span class="pre">5e7]</span></code></p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">ygrs</span></code> / <code class="docutils literal notranslate"><span class="pre">year</span></code></p></td>
+<td class="text-left"><p>员工人数 / 经营年限</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">[1,</span> <span class="pre">500]</span></code> / <code class="docutils literal notranslate"><span class="pre">[0,</span> <span class="pre">15]</span></code></p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">income</span></code> / <code class="docutils literal notranslate"><span class="pre">outcome</span></code></p></td>
+<td class="text-left"><p>月度经营性回款 / 经营性支出</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">[1e4,</span> <span class="pre">1e6]</span></code></p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">tax</span></code> / <code class="docutils literal notranslate"><span class="pre">wages</span></code></p></td>
+<td class="text-left"><p>月度缴税金额 / 代发工资金额</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">[0,</span> <span class="pre">5e4]</span></code></p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">loan</span></code></p></td>
+<td class="text-left"><p>月末贷款余额（存量指标）</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">[0,</span> <span class="pre">2e6]</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="id4">
+<span id="22-生成多月面板明细表与流水映射示例"></span><h3>2.2 生成多月面板明细表与流水映射示例<a class="headerlink" href="#id4" title="链接到此标题。">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">hashlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">md5</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">List</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.datasets</span><span class="w"> </span><span class="kn">import</span> <span class="n">make_classification</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">make_uuid</span><span class="p">(</span><span class="n">x</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""生成企业脱敏唯一标识。"""</span>
+    <span class="k">return</span> <span class="n">md5</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s2">"utf-8"</span><span class="p">))</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">month_end_dates</span><span class="p">(</span><span class="n">start_date</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">end_date</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""生成月末日期序列，如 ['20190131', ..., '20191231']。"""</span>
+    <span class="k">return</span> <span class="p">(</span>
+        <span class="n">pd</span><span class="o">.</span><span class="n">date_range</span><span class="p">(</span><span class="n">start</span><span class="o">=</span><span class="n">start_date</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="n">end_date</span><span class="p">,</span> <span class="n">freq</span><span class="o">=</span><span class="s2">"ME"</span><span class="p">)</span>
+        <span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s2">"%Y%m</span><span class="si">%d</span><span class="s2">"</span><span class="p">)</span>
+        <span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+    <span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">rescale</span><span class="p">(</span><span class="n">series</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">,</span> <span class="n">low</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">high</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">direction</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""线性映射至指定业务值域，direction=-1 时反转单调方向。"""</span>
+    <span class="n">s</span> <span class="o">=</span> <span class="n">series</span> <span class="o">*</span> <span class="n">direction</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">low</span> <span class="o">+</span> <span class="p">(</span><span class="n">s</span> <span class="o">-</span> <span class="n">s</span><span class="o">.</span><span class="n">min</span><span class="p">())</span> <span class="o">/</span> <span class="p">(</span><span class="n">s</span><span class="o">.</span><span class="n">max</span><span class="p">()</span> <span class="o">-</span> <span class="n">s</span><span class="o">.</span><span class="n">min</span><span class="p">())</span> <span class="o">*</span> <span class="p">(</span><span class="n">high</span> <span class="o">-</span> <span class="n">low</span><span class="p">))</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+
+
+<span class="c1"># 1. 生成 5,000 家模拟小微企业基准画像（约 2% 坏样本）</span>
+<span class="n">n_entities</span> <span class="o">=</span> <span class="mi">5_000</span>
+<span class="n">X</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="n">make_classification</span><span class="p">(</span>
+    <span class="n">n_samples</span><span class="o">=</span><span class="n">n_entities</span><span class="p">,</span>
+    <span class="n">n_features</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span>
+    <span class="n">n_informative</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span>
+    <span class="n">n_redundant</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
+    <span class="n">n_clusters_per_class</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+    <span class="n">weights</span><span class="o">=</span><span class="p">[</span><span class="mf">0.98</span><span class="p">,</span> <span class="mf">0.02</span><span class="p">],</span>
+    <span class="n">random_state</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">cols</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"scope"</span><span class="p">,</span> <span class="s2">"income"</span><span class="p">,</span> <span class="s2">"loan"</span><span class="p">,</span> <span class="s2">"wages"</span><span class="p">,</span> <span class="s2">"year"</span><span class="p">,</span> <span class="s2">"ygrs"</span><span class="p">,</span> <span class="s2">"zzc"</span><span class="p">,</span> <span class="s2">"tax"</span><span class="p">,</span> <span class="s2">"outcome"</span><span class="p">,</span> <span class="s2">"nsr"</span><span class="p">]</span>
+<span class="n">df_ent</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="n">cols</span><span class="p">)</span>
+<span class="n">df_ent</span><span class="p">[</span><span class="s2">"target"</span><span class="p">]</span> <span class="o">=</span> <span class="n">y</span>
+
+<span class="c1"># 2. 映射至统一量纲（金额统一为元）</span>
+<span class="n">df_ent</span><span class="p">[</span><span class="s2">"scope"</span><span class="p">]</span> <span class="o">=</span> <span class="n">rescale</span><span class="p">(</span><span class="n">df_ent</span><span class="p">[</span><span class="s2">"scope"</span><span class="p">],</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="n">direction</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
+<span class="n">df_ent</span><span class="p">[</span><span class="s2">"nsr"</span><span class="p">]</span> <span class="o">=</span> <span class="n">rescale</span><span class="p">(</span><span class="n">df_ent</span><span class="p">[</span><span class="s2">"nsr"</span><span class="p">],</span> <span class="mf">1e5</span><span class="p">,</span> <span class="mf">1e7</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<span class="n">df_ent</span><span class="p">[</span><span class="s2">"zzc"</span><span class="p">]</span> <span class="o">=</span> <span class="n">rescale</span><span class="p">(</span><span class="n">df_ent</span><span class="p">[</span><span class="s2">"zzc"</span><span class="p">],</span> <span class="mf">5e5</span><span class="p">,</span> <span class="mf">5e7</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<span class="n">df_ent</span><span class="p">[</span><span class="s2">"ygrs"</span><span class="p">]</span> <span class="o">=</span> <span class="n">rescale</span><span class="p">(</span><span class="n">df_ent</span><span class="p">[</span><span class="s2">"ygrs"</span><span class="p">],</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">500</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
+<span class="n">df_ent</span><span class="p">[</span><span class="s2">"year"</span><span class="p">]</span> <span class="o">=</span> <span class="n">rescale</span><span class="p">(</span><span class="n">df_ent</span><span class="p">[</span><span class="s2">"year"</span><span class="p">],</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">15</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<span class="n">df_ent</span><span class="p">[</span><span class="s2">"wages"</span><span class="p">]</span> <span class="o">=</span> <span class="n">rescale</span><span class="p">(</span><span class="n">df_ent</span><span class="p">[</span><span class="s2">"wages"</span><span class="p">],</span> <span class="mi">0</span><span class="p">,</span> <span class="mf">5e4</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<span class="n">df_ent</span><span class="p">[</span><span class="s2">"loan"</span><span class="p">]</span> <span class="o">=</span> <span class="n">rescale</span><span class="p">(</span><span class="n">df_ent</span><span class="p">[</span><span class="s2">"loan"</span><span class="p">],</span> <span class="mi">0</span><span class="p">,</span> <span class="mf">2e6</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<span class="n">df_ent</span><span class="p">[</span><span class="s2">"income"</span><span class="p">]</span> <span class="o">=</span> <span class="n">rescale</span><span class="p">(</span><span class="n">df_ent</span><span class="p">[</span><span class="s2">"income"</span><span class="p">],</span> <span class="mf">1e4</span><span class="p">,</span> <span class="mf">1e6</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">df_ent</span><span class="p">[</span><span class="s2">"outcome"</span><span class="p">]</span> <span class="o">=</span> <span class="n">rescale</span><span class="p">(</span><span class="n">df_ent</span><span class="p">[</span><span class="s2">"outcome"</span><span class="p">],</span> <span class="mf">1e4</span><span class="p">,</span> <span class="mf">1e6</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<span class="n">df_ent</span><span class="p">[</span><span class="s2">"tax"</span><span class="p">]</span> <span class="o">=</span> <span class="n">rescale</span><span class="p">(</span><span class="n">df_ent</span><span class="p">[</span><span class="s2">"tax"</span><span class="p">],</span> <span class="mi">0</span><span class="p">,</span> <span class="mf">5e4</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+
+<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">42</span><span class="p">)</span>
+<span class="n">dates</span> <span class="o">=</span> <span class="n">month_end_dates</span><span class="p">(</span><span class="s2">"20190131"</span><span class="p">,</span> <span class="s2">"20191231"</span><span class="p">)</span>
+<span class="n">df_ent</span><span class="p">[</span><span class="s2">"uuid"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="n">make_uuid</span><span class="p">(</span><span class="n">i</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_entities</span><span class="p">)]</span>
+<span class="n">df_ent</span><span class="p">[</span><span class="s2">"industry"</span><span class="p">]</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">choice</span><span class="p">([</span><span class="s2">"C"</span><span class="p">,</span> <span class="s2">"F51"</span><span class="p">,</span> <span class="s2">"F52"</span><span class="p">],</span> <span class="n">size</span><span class="o">=</span><span class="n">n_entities</span><span class="p">)</span>
+
+<span class="c1"># 3. 展开为 12 个月末快照面板，并为月度流水与余额叠加合理月际波动</span>
+<span class="n">panel_frames</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">dt</span> <span class="ow">in</span> <span class="n">dates</span><span class="p">:</span>
+    <span class="n">m</span> <span class="o">=</span> <span class="n">df_ent</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+    <span class="n">m</span><span class="p">[</span><span class="s2">"load_date"</span><span class="p">]</span> <span class="o">=</span> <span class="n">dt</span>
+    <span class="k">for</span> <span class="n">flow_col</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"income"</span><span class="p">,</span> <span class="s2">"outcome"</span><span class="p">,</span> <span class="s2">"tax"</span><span class="p">,</span> <span class="s2">"wages"</span><span class="p">,</span> <span class="s2">"loan"</span><span class="p">):</span>
+        <span class="n">m</span><span class="p">[</span><span class="n">flow_col</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">m</span><span class="p">[</span><span class="n">flow_col</span><span class="p">]</span> <span class="o">*</span> <span class="n">rng</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="mf">0.85</span><span class="p">,</span> <span class="mf">1.15</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="n">n_entities</span><span class="p">))</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+    <span class="n">panel_frames</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">m</span><span class="p">)</span>
+<span class="n">df_data</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">(</span><span class="n">panel_frames</span><span class="p">,</span> <span class="n">ignore_index</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+<span class="c1"># 4. 拆分 DWD 明细表：基本信息、贷款台账、对公流水长表、观察日违约标签</span>
+<span class="n">df_basic</span> <span class="o">=</span> <span class="n">df_data</span><span class="p">[[</span><span class="s2">"uuid"</span><span class="p">,</span> <span class="s2">"load_date"</span><span class="p">,</span> <span class="s2">"scope"</span><span class="p">,</span> <span class="s2">"year"</span><span class="p">,</span> <span class="s2">"ygrs"</span><span class="p">,</span> <span class="s2">"zzc"</span><span class="p">,</span> <span class="s2">"nsr"</span><span class="p">,</span> <span class="s2">"industry"</span><span class="p">]]</span>
+<span class="n">df_loan</span> <span class="o">=</span> <span class="n">df_data</span><span class="p">[[</span><span class="s2">"uuid"</span><span class="p">,</span> <span class="s2">"load_date"</span><span class="p">,</span> <span class="s2">"loan"</span><span class="p">]]</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">dkzt</span><span class="o">=</span><span class="s2">"未结清"</span><span class="p">)</span>
+<span class="n">df_target</span> <span class="o">=</span> <span class="n">df_ent</span><span class="p">[[</span><span class="s2">"uuid"</span><span class="p">,</span> <span class="s2">"target"</span><span class="p">]]</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">load_date</span><span class="o">=</span><span class="s2">"20191231"</span><span class="p">)</span>
+
+<span class="n">df_account_long</span> <span class="o">=</span> <span class="n">df_data</span><span class="o">.</span><span class="n">melt</span><span class="p">(</span>
+    <span class="n">id_vars</span><span class="o">=</span><span class="p">[</span><span class="s2">"uuid"</span><span class="p">,</span> <span class="s2">"load_date"</span><span class="p">],</span>
+    <span class="n">value_vars</span><span class="o">=</span><span class="p">[</span><span class="s2">"income"</span><span class="p">,</span> <span class="s2">"wages"</span><span class="p">,</span> <span class="s2">"outcome"</span><span class="p">,</span> <span class="s2">"tax"</span><span class="p">],</span>
+    <span class="n">var_name</span><span class="o">=</span><span class="s2">"var_name"</span><span class="p">,</span>
+    <span class="n">value_name</span><span class="o">=</span><span class="s2">"je"</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">df_account_long</span><span class="p">[</span><span class="s2">"jyjdbz"</span><span class="p">]</span> <span class="o">=</span> <span class="n">df_account_long</span><span class="p">[</span><span class="s2">"var_name"</span><span class="p">]</span><span class="o">.</span><span class="n">map</span><span class="p">(</span>
+    <span class="p">{</span><span class="s2">"income"</span><span class="p">:</span> <span class="s2">"贷"</span><span class="p">,</span> <span class="s2">"tax"</span><span class="p">:</span> <span class="s2">"借"</span><span class="p">,</span> <span class="s2">"outcome"</span><span class="p">:</span> <span class="s2">"借"</span><span class="p">,</span> <span class="s2">"wages"</span><span class="p">:</span> <span class="s2">"借"</span><span class="p">}</span>
+<span class="p">)</span>
+<span class="n">df_account_long</span><span class="p">[</span><span class="s2">"dfhm"</span><span class="p">]</span> <span class="o">=</span> <span class="n">df_account_long</span><span class="p">[</span><span class="s2">"var_name"</span><span class="p">]</span><span class="o">.</span><span class="n">map</span><span class="p">(</span>
+    <span class="p">{</span>
+        <span class="s2">"income"</span><span class="p">:</span> <span class="s2">"某下游客户公司"</span><span class="p">,</span>
+        <span class="s2">"tax"</span><span class="p">:</span> <span class="s2">"某省国库"</span><span class="p">,</span>
+        <span class="s2">"outcome"</span><span class="p">:</span> <span class="s2">"经营性支出对手方"</span><span class="p">,</span>
+        <span class="s2">"wages"</span><span class="p">:</span> <span class="s2">"某银行代发工资户"</span><span class="p">,</span>
+    <span class="p">}</span>
+<span class="p">)</span>
+<span class="n">df_account_long</span><span class="p">[</span><span class="s2">"zy"</span><span class="p">]</span> <span class="o">=</span> <span class="n">df_account_long</span><span class="p">[</span><span class="s2">"var_name"</span><span class="p">]</span><span class="o">.</span><span class="n">map</span><span class="p">(</span>
+    <span class="p">{</span><span class="s2">"income"</span><span class="p">:</span> <span class="s2">"销售回款"</span><span class="p">,</span> <span class="s2">"tax"</span><span class="p">:</span> <span class="s2">"TIPS系统报税"</span><span class="p">,</span> <span class="s2">"outcome"</span><span class="p">:</span> <span class="s2">"原料采购支出"</span><span class="p">,</span> <span class="s2">"wages"</span><span class="p">:</span> <span class="s2">"工资发放"</span><span class="p">}</span>
+<span class="p">)</span>
+<span class="n">df_account_long</span> <span class="o">=</span> <span class="n">df_account_long</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="s2">"var_name"</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="id5">
+<span id="3-账户流水打标与标签聚合"></span><h2>3. 账户流水打标与标签聚合<a class="headerlink" href="#id5" title="链接到此标题。">#</a></h2>
+<p>真实银行对公流水并不自带「经营收入」「纳税」「工资」等语义标签，需要依据<strong>借贷标志（<code class="docutils literal notranslate"><span class="pre">jyjdbz</span></code>）</strong>、**对方户名（<code class="docutils literal notranslate"><span class="pre">dfhm</span></code>）<strong>与</strong>交易摘要（<code class="docutils literal notranslate"><span class="pre">zy</span></code>）**的业务规则词典进行流水清洗与打标（在生产环境中还需剔除同名互转、关联账户回流、保证金划转等非经营性资金流动）。</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># 1. 基于业务规则对流水打标</span>
+<span class="n">cond_tax</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="p">(</span><span class="n">df_account_long</span><span class="p">[</span><span class="s2">"jyjdbz"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"借"</span><span class="p">)</span>
+    <span class="o">&amp;</span> <span class="p">(</span><span class="n">df_account_long</span><span class="p">[</span><span class="s2">"dfhm"</span><span class="p">]</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">contains</span><span class="p">(</span><span class="s2">"国库"</span><span class="p">))</span>
+    <span class="o">&amp;</span> <span class="p">(</span><span class="n">df_account_long</span><span class="p">[</span><span class="s2">"zy"</span><span class="p">]</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">contains</span><span class="p">(</span><span class="s2">"报税"</span><span class="p">))</span>
+<span class="p">)</span>
+<span class="n">cond_income</span> <span class="o">=</span> <span class="p">(</span><span class="n">df_account_long</span><span class="p">[</span><span class="s2">"jyjdbz"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"贷"</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">df_account_long</span><span class="p">[</span><span class="s2">"zy"</span><span class="p">]</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">contains</span><span class="p">(</span><span class="s2">"回款"</span><span class="p">))</span>
+<span class="n">cond_outcome</span> <span class="o">=</span> <span class="p">(</span><span class="n">df_account_long</span><span class="p">[</span><span class="s2">"jyjdbz"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"借"</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">df_account_long</span><span class="p">[</span><span class="s2">"zy"</span><span class="p">]</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">contains</span><span class="p">(</span><span class="s2">"支出"</span><span class="p">))</span>
+<span class="n">cond_wages</span> <span class="o">=</span> <span class="p">(</span><span class="n">df_account_long</span><span class="p">[</span><span class="s2">"jyjdbz"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"借"</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">df_account_long</span><span class="p">[</span><span class="s2">"zy"</span><span class="p">]</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">contains</span><span class="p">(</span><span class="s2">"工资"</span><span class="p">))</span>
+
+<span class="n">df_account_long</span><span class="p">[</span><span class="s2">"tag"</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">select</span><span class="p">(</span>
+    <span class="p">[</span><span class="n">cond_tax</span><span class="p">,</span> <span class="n">cond_income</span><span class="p">,</span> <span class="n">cond_outcome</span><span class="p">,</span> <span class="n">cond_wages</span><span class="p">],</span>
+    <span class="p">[</span><span class="s2">"tax"</span><span class="p">,</span> <span class="s2">"income"</span><span class="p">,</span> <span class="s2">"outcome"</span><span class="p">,</span> <span class="s2">"wages"</span><span class="p">],</span>
+    <span class="n">default</span><span class="o">=</span><span class="s2">"other"</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="c1"># 2. 按客户 × 月份 × 标签聚合金额与交易频次</span>
+<span class="n">df_account_agg</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">df_account_long</span><span class="o">.</span><span class="n">groupby</span><span class="p">([</span><span class="s2">"uuid"</span><span class="p">,</span> <span class="s2">"load_date"</span><span class="p">,</span> <span class="s2">"tag"</span><span class="p">],</span> <span class="n">as_index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="o">.</span><span class="n">agg</span><span class="p">(</span><span class="n">je</span><span class="o">=</span><span class="p">(</span><span class="s2">"je"</span><span class="p">,</span> <span class="s2">"sum"</span><span class="p">),</span> <span class="n">cnt</span><span class="o">=</span><span class="p">(</span><span class="s2">"je"</span><span class="p">,</span> <span class="s2">"count"</span><span class="p">))</span>
+<span class="p">)</span>
+
+<span class="c1"># 3. 透视为月度金额/频次宽表</span>
+<span class="n">wide_je</span> <span class="o">=</span> <span class="n">df_account_agg</span><span class="o">.</span><span class="n">pivot_table</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="p">[</span><span class="s2">"uuid"</span><span class="p">,</span> <span class="s2">"load_date"</span><span class="p">],</span> <span class="n">columns</span><span class="o">=</span><span class="s2">"tag"</span><span class="p">,</span> <span class="n">values</span><span class="o">=</span><span class="s2">"je"</span><span class="p">)</span>
+<span class="n">wide_cnt</span> <span class="o">=</span> <span class="n">df_account_agg</span><span class="o">.</span><span class="n">pivot_table</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="p">[</span><span class="s2">"uuid"</span><span class="p">,</span> <span class="s2">"load_date"</span><span class="p">],</span> <span class="n">columns</span><span class="o">=</span><span class="s2">"tag"</span><span class="p">,</span> <span class="n">values</span><span class="o">=</span><span class="s2">"cnt"</span><span class="p">)</span>
+<span class="n">df_account_wide</span> <span class="o">=</span> <span class="n">wide_je</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">wide_cnt</span><span class="p">,</span> <span class="n">rsuffix</span><span class="o">=</span><span class="s2">"_cnt"</span><span class="p">)</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
+</pre></div>
+</div>
+</section>
+<section id="dws">
+<span id="4-时间窗口衍生与长表沉淀dws-层"></span><h2>4. 时间窗口衍生与长表沉淀（DWS 层）<a class="headerlink" href="#dws" title="链接到此标题。">#</a></h2>
+<p>以观察时点 <code class="docutils literal notranslate"><span class="pre">20191231</span></code> 回溯为例，对流水指标与贷款余额分别构造<strong>近 3 个月、近 6 个月、近 9 个月、近 12 个月</strong>四个滚动窗口。</p>
+<div class="admonition important">
+<p class="admonition-title">重要</p>
+<ol class="arabic simple">
+<li><p><strong>Point-in-Time（时点一致性）</strong>：所有时间窗口聚合必须严格使用观察日当日及之前的历史快照，严禁跨观察日引入未来流水或贷后信息；</p></li>
+<li><p><strong>区分流量与存量聚合口径</strong>：账户回款、支出、纳税、工资等<strong>流量（Flow）指标</strong>适合按窗口求和（<code class="docutils literal notranslate"><span class="pre">sum</span></code>）；贷款余额等<strong>时点存量（Stock）指标</strong>严禁跨月直接求和，应按窗口取均值（<code class="docutils literal notranslate"><span class="pre">mean</span></code>）、峰值（<code class="docutils literal notranslate"><span class="pre">max</span></code>）或月末时点值（<code class="docutils literal notranslate"><span class="pre">last</span></code>）。</p></li>
+</ol>
+</div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">time_windows</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="p">(</span><span class="s2">"last_3m"</span><span class="p">,</span> <span class="n">dates</span><span class="p">[</span><span class="o">-</span><span class="mi">3</span><span class="p">:]),</span>
+    <span class="p">(</span><span class="s2">"last_6m"</span><span class="p">,</span> <span class="n">dates</span><span class="p">[</span><span class="o">-</span><span class="mi">6</span><span class="p">:]),</span>
+    <span class="p">(</span><span class="s2">"last_9m"</span><span class="p">,</span> <span class="n">dates</span><span class="p">[</span><span class="o">-</span><span class="mi">9</span><span class="p">:]),</span>
+    <span class="p">(</span><span class="s2">"last_12m"</span><span class="p">,</span> <span class="n">dates</span><span class="p">[</span><span class="o">-</span><span class="mi">12</span><span class="p">:]),</span>
+<span class="p">]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">aggregate_windows</span><span class="p">(</span>
+    <span class="n">df</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span>
+    <span class="n">feature_cols</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
+    <span class="n">windows</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]]],</span>
+    <span class="n">snapshot_date</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">agg_func</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"sum"</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""按多时间窗口汇总指标并转换为 DWS 长表格式。"""</span>
+    <span class="n">frames</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">wind_name</span><span class="p">,</span> <span class="n">wind_dates</span> <span class="ow">in</span> <span class="n">windows</span><span class="p">:</span>
+        <span class="n">sub</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">df</span><span class="p">[</span><span class="s2">"load_date"</span><span class="p">]</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">wind_dates</span><span class="p">),</span> <span class="p">[</span><span class="s2">"uuid"</span><span class="p">,</span> <span class="o">*</span><span class="n">feature_cols</span><span class="p">]]</span>
+        <span class="n">agg</span> <span class="o">=</span> <span class="n">sub</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"uuid"</span><span class="p">)[</span><span class="n">feature_cols</span><span class="p">]</span><span class="o">.</span><span class="n">agg</span><span class="p">(</span><span class="n">agg_func</span><span class="p">)</span>
+        <span class="n">agg</span><span class="o">.</span><span class="n">columns</span> <span class="o">=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">c</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">agg_func</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">wind_name</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">feature_cols</span><span class="p">]</span>
+        <span class="n">frames</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">agg</span><span class="p">)</span>
+
+    <span class="n">wide</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">(</span><span class="n">frames</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
+    <span class="n">long_df</span> <span class="o">=</span> <span class="n">wide</span><span class="o">.</span><span class="n">melt</span><span class="p">(</span><span class="n">id_vars</span><span class="o">=</span><span class="s2">"uuid"</span><span class="p">,</span> <span class="n">var_name</span><span class="o">=</span><span class="s2">"var_name"</span><span class="p">,</span> <span class="n">value_name</span><span class="o">=</span><span class="s2">"values"</span><span class="p">)</span>
+    <span class="n">long_df</span><span class="p">[</span><span class="s2">"load_date"</span><span class="p">]</span> <span class="o">=</span> <span class="n">snapshot_date</span>
+    <span class="k">return</span> <span class="n">long_df</span>
+
+
+<span class="n">account_cols</span> <span class="o">=</span> <span class="p">[</span><span class="n">c</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">df_account_wide</span><span class="o">.</span><span class="n">columns</span> <span class="k">if</span> <span class="n">c</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"uuid"</span><span class="p">,</span> <span class="s2">"load_date"</span><span class="p">)]</span>
+<span class="c1"># 流量指标（流水金额与频次）按窗口求和</span>
+<span class="n">dws_account_long</span> <span class="o">=</span> <span class="n">aggregate_windows</span><span class="p">(</span>
+    <span class="n">df_account_wide</span><span class="p">,</span> <span class="n">account_cols</span><span class="p">,</span> <span class="n">time_windows</span><span class="p">,</span> <span class="s2">"20191231"</span><span class="p">,</span> <span class="n">agg_func</span><span class="o">=</span><span class="s2">"sum"</span>
+<span class="p">)</span>
+<span class="c1"># 存量指标（贷款余额）按窗口取均值与峰值，避免跨月重复累加</span>
+<span class="n">dws_loan_mean</span> <span class="o">=</span> <span class="n">aggregate_windows</span><span class="p">(</span>
+    <span class="n">df_loan</span><span class="p">,</span> <span class="p">[</span><span class="s2">"loan"</span><span class="p">],</span> <span class="n">time_windows</span><span class="p">,</span> <span class="s2">"20191231"</span><span class="p">,</span> <span class="n">agg_func</span><span class="o">=</span><span class="s2">"mean"</span>
+<span class="p">)</span>
+<span class="n">dws_loan_max</span> <span class="o">=</span> <span class="n">aggregate_windows</span><span class="p">(</span>
+    <span class="n">df_loan</span><span class="p">,</span> <span class="p">[</span><span class="s2">"loan"</span><span class="p">],</span> <span class="n">time_windows</span><span class="p">,</span> <span class="s2">"20191231"</span><span class="p">,</span> <span class="n">agg_func</span><span class="o">=</span><span class="s2">"max"</span>
+<span class="p">)</span>
+<span class="n">dws_loan_long</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">([</span><span class="n">dws_loan_mean</span><span class="p">,</span> <span class="n">dws_loan_max</span><span class="p">],</span> <span class="n">ignore_index</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>使用**长表（<code class="docutils literal notranslate"><span class="pre">uuid</span></code>, <code class="docutils literal notranslate"><span class="pre">load_date</span></code>, <code class="docutils literal notranslate"><span class="pre">var_name</span></code>, <code class="docutils literal notranslate"><span class="pre">values</span></code>）**存储 DWS 指标有两大工程优势：</p>
+<ol class="arabic simple">
+<li><p><strong>表结构稳定</strong>：新增或下线某个衍生指标无需 <code class="docutils literal notranslate"><span class="pre">ALTER</span> <span class="pre">TABLE</span></code> 修改宽表 Schema；</p></li>
+<li><p><strong>多源统一拼接</strong>：流水、贷款、税务、发票等不同主题域的 DWS 长表只需 <code class="docutils literal notranslate"><span class="pre">UNION</span> <span class="pre">ALL</span></code> / <code class="docutils literal notranslate"><span class="pre">pd.concat</span></code>，再按需透视成建模宽表。</p></li>
+</ol>
+</section>
+<section id="ads">
+<span id="5-技术衍生与样本宽表组装ads-层"></span><h2>5. 技术衍生与样本宽表组装（ADS 层）<a class="headerlink" href="#ads" title="链接到此标题。">#</a></h2>
+<p>在基础业务衍生之上，进一步通过<strong>交叉比率衍生</strong>与<strong>同业横向排名</strong>提取相对风险信号：</p>
+<section id="id6">
+<span id="51-合并主题宽表"></span><h3>5.1 合并主题宽表<a class="headerlink" href="#id6" title="链接到此标题。">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">df_index_long</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">([</span><span class="n">dws_account_long</span><span class="p">,</span> <span class="n">dws_loan_long</span><span class="p">],</span> <span class="n">ignore_index</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">df_index_wide</span> <span class="o">=</span> <span class="n">df_index_long</span><span class="o">.</span><span class="n">pivot_table</span><span class="p">(</span>
+    <span class="n">index</span><span class="o">=</span><span class="p">[</span><span class="s2">"uuid"</span><span class="p">,</span> <span class="s2">"load_date"</span><span class="p">],</span> <span class="n">columns</span><span class="o">=</span><span class="s2">"var_name"</span><span class="p">,</span> <span class="n">values</span><span class="o">=</span><span class="s2">"values"</span>
+<span class="p">)</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
+
+<span class="c1"># 按 ["uuid", "load_date"] 联合主键关联，严格保证多期面板的时点一致性</span>
+<span class="n">df_index</span> <span class="o">=</span> <span class="n">df_basic</span><span class="o">.</span><span class="n">merge</span><span class="p">(</span><span class="n">df_index_wide</span><span class="p">,</span> <span class="n">on</span><span class="o">=</span><span class="p">[</span><span class="s2">"uuid"</span><span class="p">,</span> <span class="s2">"load_date"</span><span class="p">],</span> <span class="n">how</span><span class="o">=</span><span class="s2">"inner"</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="id7">
+<span id="52-交叉衍生杠杆率与缺失值特殊编码"></span><h3>5.2 交叉衍生（杠杆率）与缺失值特殊编码<a class="headerlink" href="#id7" title="链接到此标题。">#</a></h3>
+<p>小微风控中，比率类指标（如「月均贷款余额 / 累计经营回款」即收入杠杆率）常遇到分子或分母为空的情况。直接填 <code class="docutils literal notranslate"><span class="pre">0</span></code> 或直接置 <code class="docutils literal notranslate"><span class="pre">NaN</span></code> 会混淆不同缺失语义，<strong>更切忌用极小正小数（如 <code class="docutils literal notranslate"><span class="pre">1e-8</span></code>）编码</strong>——否则连续分箱会将「有贷无回款」的高危客户与真实低杠杆优质客户混入同一区间。标准做法是使用<strong>互不重叠的负数哨兵码（<code class="docutils literal notranslate"><span class="pre">special_codes</span></code>）</strong>，并在分箱阶段将其独立成箱：</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>分子（负债 <code class="docutils literal notranslate"><span class="pre">a</span></code>）</p></th>
+<th class="head text-left"><p>分母（收入 <code class="docutils literal notranslate"><span class="pre">b</span></code>）</p></th>
+<th class="head text-left"><p>哨兵编码约定</p></th>
+<th class="head text-left"><p>业务语义</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p>缺失</p></td>
+<td class="text-left"><p>缺失</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">-999.0</span></code></p></td>
+<td class="text-left"><p>无负债且无回款记录（信息极少）</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>缺失</p></td>
+<td class="text-left"><p>正常</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">-997.0</span></code></p></td>
+<td class="text-left"><p>有经营回款但无贷款余额（通常资质较好）</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>正常</p></td>
+<td class="text-left"><p>缺失或为 0</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">-998.0</span></code></p></td>
+<td class="text-left"><p>有贷款余额但无经营回款（通常风险偏高）</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>正常</p></td>
+<td class="text-left"><p>正常（非零）</p></td>
+<td class="text-left"><p><span class="math notranslate nohighlight">\(a / b\)</span></p></td>
+<td class="text-left"><p>实际收入负债杠杆率（非负连续值）</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">safe_ratio</span><span class="p">(</span><span class="n">a</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">,</span> <span class="n">b</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""使用独立负数哨兵码区分分子/分母缺失语义的比率衍生。"""</span>
+    <span class="n">both_na</span> <span class="o">=</span> <span class="n">a</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span> <span class="o">&amp;</span> <span class="n">b</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span>
+    <span class="n">a_na</span> <span class="o">=</span> <span class="n">a</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span> <span class="o">&amp;</span> <span class="n">b</span><span class="o">.</span><span class="n">notna</span><span class="p">()</span>
+    <span class="n">b_na</span> <span class="o">=</span> <span class="n">a</span><span class="o">.</span><span class="n">notna</span><span class="p">()</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">b</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span> <span class="o">|</span> <span class="p">(</span><span class="n">b</span> <span class="o">==</span> <span class="mi">0</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span>
+        <span class="n">np</span><span class="o">.</span><span class="n">select</span><span class="p">([</span><span class="n">both_na</span><span class="p">,</span> <span class="n">a_na</span><span class="p">,</span> <span class="n">b_na</span><span class="p">],</span> <span class="p">[</span><span class="o">-</span><span class="mf">999.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">997.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">998.0</span><span class="p">],</span> <span class="n">default</span><span class="o">=</span><span class="n">a</span> <span class="o">/</span> <span class="n">b</span><span class="p">),</span>
+        <span class="n">index</span><span class="o">=</span><span class="n">a</span><span class="o">.</span><span class="n">index</span><span class="p">,</span>
+    <span class="p">)</span>
+
+
+<span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"last_3m"</span><span class="p">,</span> <span class="s2">"last_6m"</span><span class="p">,</span> <span class="s2">"last_9m"</span><span class="p">,</span> <span class="s2">"last_12m"</span><span class="p">):</span>
+    <span class="n">df_index</span><span class="p">[</span><span class="sa">f</span><span class="s2">"income_level_</span><span class="si">{</span><span class="n">w</span><span class="si">}</span><span class="s2">"</span><span class="p">]</span> <span class="o">=</span> <span class="n">safe_ratio</span><span class="p">(</span>
+        <span class="n">df_index</span><span class="p">[</span><span class="sa">f</span><span class="s2">"loan_mean_</span><span class="si">{</span><span class="n">w</span><span class="si">}</span><span class="s2">"</span><span class="p">],</span> <span class="n">df_index</span><span class="p">[</span><span class="sa">f</span><span class="s2">"income_sum_</span><span class="si">{</span><span class="n">w</span><span class="si">}</span><span class="s2">"</span><span class="p">]</span>
+    <span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="id8">
+<span id="53-同行业相对分位数衍生"></span><h3>5.3 同行业相对分位数衍生<a class="headerlink" href="#id8" title="链接到此标题。">#</a></h3>
+<p>不同行业的流水量级与税负率天然存在显著差异（例如批发业流水大、毛利低，制造业固定资产重）。构造**行业内百分位排名（<code class="docutils literal notranslate"><span class="pre">pct=True</span></code>，值域 <span class="math notranslate nohighlight">\((0, 1]\)</span>）**而非绝对整数名次，既可剥离行业量纲干扰，又能避免训练集、OOT 与线上样本量变化引起的排名分布漂移（生产部署时可进一步锚定训练集的行业分位数切点）：</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">rank_cols</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="s2">"loan_mean_last_12m"</span><span class="p">,</span>
+    <span class="s2">"income_sum_last_12m"</span><span class="p">,</span>
+    <span class="s2">"outcome_sum_last_12m"</span><span class="p">,</span>
+    <span class="s2">"tax_sum_last_12m"</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="k">for</span> <span class="n">col</span> <span class="ow">in</span> <span class="n">rank_cols</span><span class="p">:</span>
+    <span class="n">df_index</span><span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">col</span><span class="si">}</span><span class="s2">_industry_pct"</span><span class="p">]</span> <span class="o">=</span> <span class="n">df_index</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"industry"</span><span class="p">)[</span><span class="n">col</span><span class="p">]</span><span class="o">.</span><span class="n">rank</span><span class="p">(</span>
+        <span class="n">ascending</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">pct</span><span class="o">=</span><span class="kc">True</span>
+    <span class="p">)</span>
+
+<span class="c1"># 按 ["uuid", "load_date"] 关联违约标签形成 ADS 建模宽表</span>
+<span class="n">df_sample</span> <span class="o">=</span> <span class="n">df_index</span><span class="o">.</span><span class="n">merge</span><span class="p">(</span><span class="n">df_target</span><span class="p">[[</span><span class="s2">"uuid"</span><span class="p">,</span> <span class="s2">"load_date"</span><span class="p">,</span> <span class="s2">"target"</span><span class="p">]],</span> <span class="n">on</span><span class="o">=</span><span class="p">[</span><span class="s2">"uuid"</span><span class="p">,</span> <span class="s2">"load_date"</span><span class="p">])</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="id9">
+<span id="6-分箱验证与初步模型拟合"></span><h2>6. 分箱验证与初步模型拟合<a class="headerlink" href="#id9" title="链接到此标题。">#</a></h2>
+<p>完成 <code class="docutils literal notranslate"><span class="pre">ads.t_sample_credit_pre_a</span></code> 建模样本组装后，进入指标有效性检验闭环：</p>
+<ol class="arabic simple">
+<li><p><strong>批量自动分箱与单调性筛选</strong>：对宽表内候选指标执行决策树或单调分箱，保留满足「单调上升」或「单调下降」且具备业务解释性的变量；</p></li>
+<li><p><strong>WOE / 指标分值映射</strong>：将原始特征值转换为 WOE（同时将 <code class="docutils literal notranslate"><span class="pre">-999/-998/-997</span></code> 等负数哨兵码独立成箱）；</p></li>
+<li><p><strong>逻辑回归初步拟合与评估</strong>：检查回归系数符号一致性、p 值显著性，并计算 AUC 与 KS 检验区分度。</p></li>
+</ol>
+<p>以下承接第 5 节组装好的 <code class="docutils literal notranslate"><span class="pre">df_sample</span></code> 宽表，使用 <code class="docutils literal notranslate"><span class="pre">kivi</span></code> 完成端到端单调分箱、WOE 转换与初步逻辑回归验证：</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">kivi.binning</span><span class="w"> </span><span class="kn">import</span> <span class="n">monotonic_edges</span><span class="p">,</span> <span class="n">cut</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">kivi.woe</span><span class="w"> </span><span class="kn">import</span> <span class="n">woe_table</span><span class="p">,</span> <span class="n">woe_transform</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">kivi.selection</span><span class="w"> </span><span class="kn">import</span> <span class="n">logistic_regression</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">kivi.metrics</span><span class="w"> </span><span class="kn">import</span> <span class="n">roc_auc</span><span class="p">,</span> <span class="n">ks</span>
+
+<span class="n">candidate_cols</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="s2">"year"</span><span class="p">,</span>
+    <span class="s2">"income_sum_last_12m"</span><span class="p">,</span>
+    <span class="s2">"tax_sum_last_12m"</span><span class="p">,</span>
+    <span class="s2">"loan_mean_last_12m"</span><span class="p">,</span>
+    <span class="s2">"income_level_last_12m"</span><span class="p">,</span>
+<span class="p">]</span>
+<span class="n">special_codes</span> <span class="o">=</span> <span class="p">[</span><span class="o">-</span><span class="mf">999.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">998.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">997.0</span><span class="p">]</span>
+
+<span class="n">woe_X</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="n">df_sample</span><span class="o">.</span><span class="n">index</span><span class="p">)</span>
+<span class="n">y_sample</span> <span class="o">=</span> <span class="n">df_sample</span><span class="p">[</span><span class="s2">"target"</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
+
+<span class="k">for</span> <span class="n">col</span> <span class="ow">in</span> <span class="n">candidate_cols</span><span class="p">:</span>
+    <span class="n">edges</span> <span class="o">=</span> <span class="n">monotonic_edges</span><span class="p">(</span><span class="n">df_sample</span><span class="p">[</span><span class="n">col</span><span class="p">],</span> <span class="n">y_sample</span><span class="p">,</span> <span class="n">max_bins</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">special</span><span class="o">=</span><span class="n">special_codes</span><span class="p">)</span>
+    <span class="n">binned</span> <span class="o">=</span> <span class="n">cut</span><span class="p">(</span><span class="n">df_sample</span><span class="p">[</span><span class="n">col</span><span class="p">],</span> <span class="n">edges</span><span class="p">,</span> <span class="n">special</span><span class="o">=</span><span class="n">special_codes</span><span class="p">)</span>
+    <span class="n">tbl</span> <span class="o">=</span> <span class="n">woe_table</span><span class="p">(</span><span class="n">binned</span><span class="p">,</span> <span class="n">y_sample</span><span class="p">)</span>
+    <span class="n">woe_X</span><span class="p">[</span><span class="n">col</span><span class="p">]</span> <span class="o">=</span> <span class="n">woe_transform</span><span class="p">(</span><span class="n">binned</span><span class="p">,</span> <span class="n">tbl</span><span class="p">)</span>
+
+<span class="n">lr_summary</span> <span class="o">=</span> <span class="n">logistic_regression</span><span class="p">(</span><span class="n">woe_X</span><span class="p">,</span> <span class="n">y_sample</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">lr_summary</span><span class="p">[[</span><span class="s2">"coef"</span><span class="p">,</span> <span class="s2">"p_value"</span><span class="p">]]</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">))</span>
+
+<span class="n">logit_pred</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">lr_summary</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="s2">"intercept"</span><span class="p">,</span> <span class="s2">"coef"</span><span class="p">])</span> <span class="o">+</span> <span class="n">woe_X</span> <span class="o">@</span> <span class="n">lr_summary</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">candidate_cols</span><span class="p">,</span> <span class="s2">"coef"</span><span class="p">]</span>
+<span class="n">prob_pred</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">logit_pred</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"ROC AUC = </span><span class="si">{</span><span class="n">roc_auc</span><span class="p">(</span><span class="n">prob_pred</span><span class="p">,</span><span class="w"> </span><span class="n">y_sample</span><span class="p">)</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">, KS = </span><span class="si">{</span><span class="n">ks</span><span class="p">(</span><span class="n">prob_pred</span><span class="p">,</span><span class="w"> </span><span class="n">y_sample</span><span class="p">)</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</pre></div>
+</div>
+<figure class="align-center" id="id11">
+<a class="reference internal image-reference" href="../_images/sme_indicator_roc_ks.png"><img alt="小微指标体系初步逻辑回归拟合效果ROC曲线与KS区分度" src="../_images/sme_indicator_roc_ks.png" style="width: 680px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">小微指标体系初步逻辑回归拟合效果示例（ROC 曲线与 KS 区分度）</span><a class="headerlink" href="#id11" title="链接到此图片">#</a></p>
+</figcaption>
+</figure>
+</section>
+<section id="id10">
+<span id="7-实践总结与延伸方向"></span><h2>7. 实践总结与延伸方向<a class="headerlink" href="#id10" title="链接到此标题。">#</a></h2>
+<p>本实践串联了小微企业风控指标建设的八大核心环节：</p>
+<ol class="arabic simple">
+<li><p><strong>流水打标</strong>（基于借贷方向、对手方与摘要识别经营现金流）</p></li>
+<li><p><strong>标签聚合</strong>（客户 × 月份 × 标签的金额与频次汇总）</p></li>
+<li><p><strong>时间窗口衍生</strong>（近 3/6/9/12 个月回溯并沉淀为 DWS 长表）</p></li>
+<li><p><strong>交叉衍生</strong>（构建杠杆率等比率特征并区分缺失语义）</p></li>
+<li><p><strong>同业排名衍生</strong>（在行业维度内消除量级偏差）</p></li>
+<li><p><strong>样本宽表组装</strong>（关联表现期违约标签形成 ADS 宽表）</p></li>
+<li><p><strong>分箱与 WOE 筛选</strong>（检验单调性与 IV/KS 区分能力）</p></li>
+<li><p><strong>模型初步拟合</strong>（验证指标体系整体预测能力）</p></li>
+</ol>
+<p>后续生产化落地还需结合以下专题深入推进：</p>
+<ul class="simple">
+<li><p>样本空间设计与表现期充足性验证：参见 <a class="reference internal" href="../modeling/sample_design.html"><span class="std std-doc">标签定义与样本构造</span></a></p></li>
+<li><p>评分卡分箱、共线性检验与分数映射：参见 <a class="reference internal" href="../modeling/scorecard.html"><span class="std std-doc">评分卡建设全流程</span></a></p></li>
+<li><p>线上模型稳定性监控与报表体系：参见 <a class="reference internal" href="../operations/model_monitoring.html"><span class="std std-doc">评分卡模型监控</span></a> 与 <a class="reference internal" href="../operations/monitoring_reports.html"><span class="std std-doc">风控监控报表体系</span></a></p></li>
+<li><p>配套 Python 时间窗口与分箱 API：参阅 <a class="reference external" href="https://gchensy.github.io/kivi/zh/user_guide/features.html">kivi 时点特征指南</a> 与 <a class="reference external" href="https://gchensy.github.io/kivi/zh/user_guide/binning.html">kivi 分箱指南</a></p></li>
+</ul>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="data_tracking.html"
+       title="上一页">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">上一页</p>
+        <p class="prev-next-title">数据埋点与行为分析</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="../modeling/index.html"
+       title="下一页">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">下一页</p>
+        <p class="prev-next-title">评分卡与信用评级方法论</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> 当前页面
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">1. 整体架构与数仓分层</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#dwd">2. 模拟数据构建（DWD 层）</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">2.1 企业基础字段与业务映射</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">2.2 生成多月面板明细表与流水映射示例</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">3. 账户流水打标与标签聚合</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#dws">4. 时间窗口衍生与长表沉淀（DWS 层）</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ads">5. 技术衍生与样本宽表组装（ADS 层）</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">5.1 合并主题宽表</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">5.2 交叉衍生（杠杆率）与缺失值特殊编码</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">5.3 同行业相对分位数衍生</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id9">6. 分箱验证与初步模型拟合</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id10">7. 实践总结与延伸方向</a></li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+
+  
+  <div class="tocsection editthispage">
+    <a href="https://github.com/gchensy/kivi-book/edit/main/docs/data/indicator_practice.md">
+      <i class="fa-solid fa-pencil"></i>
+      
+      
+        
+          由 GitHub 编辑
+        
+      
+    </a>
+  </div>
+</div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2024-2026, Chensy.
+      <br/>
+    
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    由 <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.1创建。
+  </p>
+</div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

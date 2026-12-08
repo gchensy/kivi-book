@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+
+
+<html lang="zh-CN" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>风控监控报表体系（15 套核心报表） &#8212; kivi-book · 中文小微风控业务知识库</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=023eeabe" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+
+    <script src="../_static/documentation_options.js?v=b5f389fc"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=fd10adb8"></script>
+    <script src="../_static/translations.js?v=540d3cec"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'operations/monitoring_reports';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="canonical" href="https://gchensy.github.io/kivi-book/operations/monitoring_reports.html" />
+    <link rel="icon" href="../_static/kivi-mark.svg"/>
+    <link rel="index" title="索引" href="../genindex.html" />
+    <link rel="search" title="搜索" href="../search.html" />
+    <link rel="next" title="信贷产品盈利分析" href="profitability_analysis.html" />
+    <link rel="prev" title="评分卡模型监控与主标尺检验" href="model_monitoring.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="zh-CN"/>
+  <meta name="docsearch:version" content="0.1.0" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">跳转至主要内容</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>回到顶部</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="版本警告"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="网页导航" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class=" navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../_static/kivi-mark.svg" class="logo__image only-light" alt="kivi-book · 中文小微风控业务知识库"/>
+    <img src="../_static/kivi-mark.svg" class="logo__image only-dark pst-js-only" alt="kivi-book · 中文小微风控业务知识库"/>
+  
+  
+    <p class="title logo__title">kivi-book</p>
+  
+</a></div>
+    
+      <div class="navbar-item"><span class="kivi-version" title="kivi-book · 中文小微风控业务知识库 v0.1.0">v0.1.0</span></div>
+    
+  </div>
+  
+  <div class=" navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../intro/index.html">
+    入门与业务全景
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../data/index.html">
+    数据源与小微指标体系
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../modeling/index.html">
+    评分卡与信用评级方法论
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../strategy/index.html">
+    策略、授信额度与反欺诈
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    贷后、监控与盈利分析
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="搜索" aria-label="搜索" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">搜索</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="亮色"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="暗色"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>亮色</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>暗色</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi-book" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi" title="kivi 工具包" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-cube fa-lg" aria-hidden="true"></i><span class="visually-hidden">kivi 工具包</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="搜索" aria-label="搜索" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">搜索</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="当前页面" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../intro/index.html">
+    入门与业务全景
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../data/index.html">
+    数据源与小微指标体系
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../modeling/index.html">
+    评分卡与信用评级方法论
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../strategy/index.html">
+    策略、授信额度与反欺诈
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    贷后、监控与盈利分析
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="亮色"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="暗色"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>亮色</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>暗色</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi-book" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi" title="kivi 工具包" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-cube fa-lg" aria-hidden="true"></i><span class="visually-hidden">kivi 工具包</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="章节导航">
+  <p class="bd-links__title" role="heading" aria-level="1">章节导航</p>
+  <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="post_loan_collection.html">贷后催收策略与 C 卡</a></li>
+<li class="toctree-l1"><a class="reference internal" href="model_monitoring.html">评分卡模型监控与主标尺检验</a></li>
+<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">风控监控报表体系（15 套核心报表）</a></li>
+<li class="toctree-l1"><a class="reference internal" href="profitability_analysis.html">信贷产品盈利分析</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ai_and_rpa.html">AI 与 RPA 在票税贷中的应用</a></li>
+<li class="toctree-l1"><a class="reference internal" href="new_scenarios.html">隐私计算、数据合成与小微风控新场景</a></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../index.html" class="nav-link" aria-label="初始页面">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="index.html" class="nav-link">贷后、监控与盈利分析</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">风控监控报表体系（15 套核心报表）</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="id1">
+<span id="风控监控报表体系15-套核心报表"></span><h1>风控监控报表体系（15 套核心报表）<a class="headerlink" href="#id1" title="链接到此标题。">#</a></h1>
+<blockquote>
+<div><p>系统梳理信贷风控日常运营与资产质量管理中最核心的 15 套监控报表模板与指标计算口径，覆盖资产经营总览、贷前批核与拒绝分析、首逾率、贷中逾期、贷后入催与回款、Vintage、风险迁徙率、规则/模型监控及渠道质量监测。</p>
+</div></blockquote>
+<section id="id2">
+<span id="报表监控体系框架"></span><h2>报表监控体系框架<a class="headerlink" href="#id2" title="链接到此标题。">#</a></h2>
+<p>风控报表体系按核心监控对象划分为两大支柱：</p>
+<ol class="arabic simple">
+<li><p><strong>资产类报表（按周/月追踪，覆盖早/中/长期）</strong>：聚焦 <code class="docutils literal notranslate"><span class="pre">FPD</span> <span class="pre">/</span> <span class="pre">FSTQPD</span> <span class="pre">/</span> <span class="pre">Vintage</span> <span class="pre">/</span> <span class="pre">C、M1、M2…</span> <span class="pre">/</span> <span class="pre">迁徙率</span> <span class="pre">/</span> <span class="pre">滚动率</span> <span class="pre">/</span> <span class="pre">回收率</span> <span class="pre">/</span> <span class="pre">逾期分布</span> <span class="pre">/</span> <span class="pre">在贷余额</span></code> 等风险量化指标，力求提前识别风险拐点并采取干预措施：</p>
+<ul class="simple">
+<li><p>通过连续截面数据观察逾期率波动究竟源于真实资产恶化，还是受放款萎缩/放量造成的分母（在贷余额）稀释影响；</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">FSTQPD</span></code>（前四期逾期）：首逾偏高重点排查恶意欺诈与渠道包装；后几期明显抬升则重点排查多头共债与贷中现金流恶化；</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">C</span> <span class="pre">→</span> <span class="pre">M2</span></code> 迁徙率衡量正常资产在经历约 30 天催收后仍无法回流而进入实质恶化的比例，是评价整体风控能力的核心抓手。</p></li>
+</ul>
+</li>
+<li><p><strong>运营类报表（按日乃至实时监控）</strong>：聚焦 <code class="docutils literal notranslate"><span class="pre">进件量</span> <span class="pre">/</span> <span class="pre">审批量</span> <span class="pre">/</span> <span class="pre">通过率</span> <span class="pre">/</span> <span class="pre">审批时效</span> <span class="pre">/</span> <span class="pre">批核件均</span> <span class="pre">/</span> <span class="pre">批核金额</span> <span class="pre">/</span> <span class="pre">放款件均</span> <span class="pre">/</span> <span class="pre">放款金额</span></code> 等漏斗指标，快速发现前端异常：</p>
+<ul class="simple">
+<li><p>进件量大幅波动时及时联动前端渠道与业务部门核查流量变化；</p></li>
+<li><p>审批通过率异动时复核策略规则发布记录并抽查进件明细；</p></li>
+<li><p>批核金额与放款金额差距拉大时排查提款体验断点、定价竞争力或系统放款异常。</p></li>
+</ul>
+</li>
+</ol>
+</section>
+<section id="id3">
+<span id="1-整体资产经营报表"></span><h2>1. 整体资产经营报表<a class="headerlink" href="#id3" title="链接到此标题。">#</a></h2>
+<p>整体资产经营报表用于检视各产品线当月获客、批核放款、在贷余额、户数与逾期损失情况，统筹评估贷后资产质量及未来授信投放策略。</p>
+<figure class="align-center" id="id20">
+<a class="reference internal image-reference" href="../_images/monitoring_report_20240625_1.png"><img alt="整体资产经营报表模板示例" src="../_images/monitoring_report_20240625_1.png" style="width: 980px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">整体资产经营报表模板示例</span><a class="headerlink" href="#id20" title="链接到此图片">#</a></p>
+</figcaption>
+</figure>
+<p>说明：</p>
+<ol class="arabic simple">
+<li><p>可按产品线、合同期限及线上/线下维度拆解制作；</p></li>
+<li><p><span class="math notranslate nohighlight">\(\text{WO}_{\text{lagged}}\%\)</span> 与 <span class="math notranslate nohighlight">\(\text{NCL}_{\text{lagged}}\%\)</span> 常执行年化处理（如乘以 12 或取 12 个月滚动均值），平滑单月波动并便于直接与产品年化收益率对标；</p></li>
+<li><p>核心指标计算口径：</p></li>
+</ol>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>指标</p></th>
+<th class="head text-left"><p>计算口径</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><strong>余额占比%</strong></p></td>
+<td class="text-left"><p>该产品在贷余额 / 全平台总在贷余额</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>户数占比%</strong></p></td>
+<td class="text-left"><p>该产品在贷账户数 / 全平台总在贷账户数</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong><span class="math notranslate nohighlight">\(\text{M1+}_{\text{lagged}}\%\)</span>（延滞逾期率）</strong></p></td>
+<td class="text-left"><p>当月 <code class="docutils literal notranslate"><span class="pre">M1+</span></code>（逾期 1 期及以上）贷款余额 / 1 个月前（<code class="docutils literal notranslate"><span class="pre">t-1</span></code>）总在贷余额（同理 <code class="docutils literal notranslate"><span class="pre">M2+lagged%</span></code> 分母前推 2 个月，<code class="docutils literal notranslate"><span class="pre">M3+lagged%</span></code> 前推 3 个月，以剔除近期新增放款稀释效应）</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong><span class="math notranslate nohighlight">\(\text{WO}_{\text{lagged}}\%\)</span>（转呆账率，可年化）</strong></p></td>
+<td class="text-left"><p>当月转入核销/呆账（如 <code class="docutils literal notranslate"><span class="pre">M7+</span></code>）余额 / 7 个月前总应收贷款余额</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong><span class="math notranslate nohighlight">\(\text{NCL}_{\text{lagged}}\%\)</span>（净信用损失率，可年化）</strong></p></td>
+<td class="text-left"><p>（当期转呆账金额 − 当期呆账回收金额） / 7 个月前总应收贷款余额</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>案件核准率%</strong></p></td>
+<td class="text-left"><p>该产品核准件数 / 该产品总审批件数</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>金额核准率%</strong></p></td>
+<td class="text-left"><p>该产品核准金额 / 该产品总审批申请金额</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>进件占比%</strong></p></td>
+<td class="text-left"><p>该产品进件数 / 全平台总进件数</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>案件核拨率%</strong></p></td>
+<td class="text-left"><p>案件核准率 × 案件拨款率（即最终放款件数 / 总审批件数）</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>金额核拨率%</strong></p></td>
+<td class="text-left"><p>金额核准率 × 金额拨款率（即最终放款金额 / 总审批申请金额）</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="id4">
+<span id="2-贷前申请批核报表"></span><h2>2. 贷前申请批核报表<a class="headerlink" href="#id4" title="链接到此标题。">#</a></h2>
+<p>由<strong>贷前申请批核总览</strong>与<strong>贷前拒绝原因分析</strong>两部分组成（拒绝原因通常归类为信用风险类、反欺诈类、决策引擎前置排除类及第三方外部数据异常类）。</p>
+<figure class="align-center" id="id21">
+<a class="reference internal image-reference" href="../_images/monitoring_report_20240625_2.png"><img alt="贷前申请批核总览报表模板示例" src="../_images/monitoring_report_20240625_2.png" style="width: 980px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">贷前申请批核总览模板</span><a class="headerlink" href="#id21" title="链接到此图片">#</a></p>
+</figcaption>
+</figure>
+<figure class="align-center" id="id22">
+<a class="reference internal image-reference" href="../_images/monitoring_report_20240625_3.png"><img alt="贷前拒绝原因分类分析报表模板示例" src="../_images/monitoring_report_20240625_3.png" style="width: 980px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">贷前拒绝原因分析模板</span><a class="headerlink" href="#id22" title="链接到此图片">#</a></p>
+</figcaption>
+</figure>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>指标</p></th>
+<th class="head text-left"><p>计算口径</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><strong>审批通过率%</strong></p></td>
+<td class="text-left"><p>审批通过量 / 总审批量</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>批核金额（万元）</strong></p></td>
+<td class="text-left"><p>审批通过案件对应的核定授信金额汇总</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>批核件均（万元）</strong></p></td>
+<td class="text-left"><p>批核总金额 / 审批通过量</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>放款金额（万元）</strong></p></td>
+<td class="text-left"><p>实际放款案件对应的放款本金汇总</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>放款件均（万元）</strong></p></td>
+<td class="text-left"><p>放款总金额 / 实际放款量</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>平均通过率%</strong></p></td>
+<td class="text-left"><p>观察期内总计通过量 / 总计审批量（用于与当日通过率对标监测策略稳定性）</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="id5">
+<span id="3-首逾率报表"></span><h2>3. 首逾率报表<a class="headerlink" href="#id5" title="链接到此标题。">#</a></h2>
+<p>从客户、产品、区域或渠道维度监测首个还款日到期客群的逾期表现，是前置识别欺诈渗透与渠道劣化的核心指标。</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>指标</p></th>
+<th class="head text-left"><p>计算口径</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><strong>首期未按时还款件数</strong></p></td>
+<td class="text-left"><p>统计期内首个还款日到期、且未按时足额还款的案件数</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>首期逾期率（FPD%）</strong></p></td>
+<td class="text-left"><p>首期未按时还款件数 / <strong>首期到期应还总件数</strong>（注意分母不可误用未到首期的全部放款件数）</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<figure class="align-center" id="id23">
+<a class="reference internal image-reference" href="../_images/monitoring_report_20240625_4.png"><img alt="产品维度首期逾期率监控报表模板示例" src="../_images/monitoring_report_20240625_4.png" style="width: 980px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">首逾率报表模板示例</span><a class="headerlink" href="#id23" title="链接到此图片">#</a></p>
+</figcaption>
+</figure>
+</section>
+<section id="id6">
+<span id="4-贷中监测报表"></span><h2>4. 贷中监测报表<a class="headerlink" href="#id6" title="链接到此标题。">#</a></h2>
+<p>按合同期限或重点客群截面，监测不同存量客群的在贷余额及分阶段逾期率。存量客群通常划分为两大类：</p>
+<ul class="simple">
+<li><p><strong>可经营户</strong>：</p>
+<ul>
+<li><p><em>结清复贷户</em>：曾在本机构借贷并结清后再次申请；</p></li>
+<li><p><em>未结清加贷户</em>：尚未结清存量贷款且再次新增用信；</p></li>
+<li><p><em>未结清无加贷户</em>：存量在贷且无新增借贷。</p></li>
+</ul>
+</li>
+<li><p><strong>可挖掘户</strong>：</p>
+<ul>
+<li><p><em>注册断点户</em>：注册或进件中途流失未完成申请；</p></li>
+<li><p><em>申请未动支户</em>：已获批授信额度但尚未提款；</p></li>
+<li><p><em>休眠客户</em>：曾有动支记录但近期长期无用信与登录活跃行为。</p></li>
+</ul>
+</li>
+</ul>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>指标</p></th>
+<th class="head text-left"><p>计算口径</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><strong>放款合同数</strong></p></td>
+<td class="text-left"><p>结清账户数 + 在贷账户数</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>结清账户数 / 在贷账户数</strong></p></td>
+<td class="text-left"><p>截至统计日已结清 / 尚未结清的账户数</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>可观测账户数</strong></p></td>
+<td class="text-left"><p>截至统计日已过第一期应还款日、具备逾期观测条件的账户数</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>放款金额 / 已还本金 / 在贷剩余本金</strong></p></td>
+<td class="text-left"><p>放款本金总额 / 已收回本金总额 / 当前在贷未还本金余额</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>金额逾期（M1 / M2 / M3+）</strong></p></td>
+<td class="text-left"><p>对应合同期限中，当前处于 <code class="docutils literal notranslate"><span class="pre">M1</span></code>（1–30 天）、<code class="docutils literal notranslate"><span class="pre">M2</span></code>（31–60 天）、<code class="docutils literal notranslate"><span class="pre">M3+</span></code>（61 天及以上，其中 <code class="docutils literal notranslate"><span class="pre">M3</span></code> 为 61–90 天、<code class="docutils literal notranslate"><span class="pre">M4+</span></code> 为 91 天及以上）的逾期剩余本金</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>金额逾期率（M1 / M2 / M3+）</strong></p></td>
+<td class="text-left"><p>对应阶段金额逾期 / <strong>对应合同期限的全部在贷剩余本金</strong></p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>账户逾期（M1 / M2 / M3+）</strong></p></td>
+<td class="text-left"><p>对应合同期限中，当前处于 <code class="docutils literal notranslate"><span class="pre">M1</span></code>、<code class="docutils literal notranslate"><span class="pre">M2</span></code>、<code class="docutils literal notranslate"><span class="pre">M3+</span></code> 逾期状态的在贷账户数</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>账户逾期率（M1 / M2 / M3+）</strong></p></td>
+<td class="text-left"><p>对应阶段账户逾期数 / <strong>对应合同期限的全部在贷账户数</strong></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<figure class="align-center" id="id24">
+<a class="reference internal image-reference" href="../_images/monitoring_report_20240625_5.png"><img alt="贷中存量客群逾期监测报表模板示例" src="../_images/monitoring_report_20240625_5.png" style="width: 980px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">贷中监测报表模板示例</span><a class="headerlink" href="#id24" title="链接到此图片">#</a></p>
+</figcaption>
+</figure>
+</section>
+<section id="id7">
+<span id="5-贷后入催报表"></span><h2>5. 贷后入催报表<a class="headerlink" href="#id7" title="链接到此标题。">#</a></h2>
+<p>按存量客群分层（可经营户 / 可挖掘户定义同第 4 节）及产品期限，从金额与合同数双维度监控每月到期转入逾期催收的比例：</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>指标</p></th>
+<th class="head text-left"><p>计算口径</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><strong>入催率%（金额）</strong></p></td>
+<td class="text-left"><p>当月应还但未还（逾期）合同剩余本金 / 当月应还合同总剩余本金</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>入催率%（合同数）</strong></p></td>
+<td class="text-left"><p>当月应还但未还（逾期）合同数 / 当月应还总合同数</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<figure class="align-center" id="id25">
+<a class="reference internal image-reference" href="../_images/monitoring_report_20240625_6.png"><img alt="贷后入催金额与合同数监控报表模板示例" src="../_images/monitoring_report_20240625_6.png" style="width: 980px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">贷后入催报表模板示例</span><a class="headerlink" href="#id25" title="链接到此图片">#</a></p>
+</figcaption>
+</figure>
+</section>
+<section id="id8">
+<span id="6-贷后存量回款率报表"></span><h2>6. 贷后存量回款率报表<a class="headerlink" href="#id8" title="链接到此标题。">#</a></h2>
+<p>追踪不同逾期阶段（<code class="docutils literal notranslate"><span class="pre">M1</span></code>：1–30 天、<code class="docutils literal notranslate"><span class="pre">M2</span></code>：31–60 天、<code class="docutils literal notranslate"><span class="pre">M3</span></code>：61–90 天、<code class="docutils literal notranslate"><span class="pre">M4+</span></code>：91 天及以上；<code class="docutils literal notranslate"><span class="pre">M3+</span></code> 即 61 天及以上）客户在后续各统计周期的回款金额与回款率，可按产品、催收队列及线上/线下拆解。</p>
+<figure class="align-center" id="id26">
+<a class="reference internal image-reference" href="../_images/monitoring_report_20240625_7.png"><img alt="贷后存量分账龄回款率报表模板示例" src="../_images/monitoring_report_20240625_7.png" style="width: 980px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">贷后存量回款率报表模板示例</span><a class="headerlink" href="#id26" title="链接到此图片">#</a></p>
+</figcaption>
+</figure>
+</section>
+<section id="m1">
+<span id="7-贷后-m1-流转率报表"></span><h2>7. 贷后 M1 流转率报表<a class="headerlink" href="#m1" title="链接到此标题。">#</a></h2>
+<p>专项监测 <code class="docutils literal notranslate"><span class="pre">M1</span></code> 阶段入催客户/金额累计 30 天的回收与出催表现：</p>
+<div class="math notranslate nohighlight">
+\[\text{M1 回款率} = \frac{\text{M1 上月未还本金} - \text{M1 本月未还本金}}{\text{M1 上月未还本金}}\]</div>
+<figure class="align-center" id="id27">
+<a class="reference internal image-reference" href="../_images/monitoring_report_20240625_8.png"><img alt="贷后M1阶段30天回款与流转率报表模板示例" src="../_images/monitoring_report_20240625_8.png" style="width: 980px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">贷后 M1 流转率报表模板示例</span><a class="headerlink" href="#id27" title="链接到此图片">#</a></p>
+</figcaption>
+</figure>
+</section>
+<section id="id9">
+<span id="8-催收运营报表"></span><h2>8. 催收运营报表<a class="headerlink" href="#id9" title="链接到此标题。">#</a></h2>
+<p>追踪各产品、分期期数下的逾期分布与催收运营表现（例如第 3 期处于 <code class="docutils literal notranslate"><span class="pre">M1</span></code> 的金额逾期率 = 对应逾期金额 / 第 3 期全部在贷剩余本金；账户逾期率分母为对应全部在贷账户数）。</p>
+<figure class="align-center" id="id28">
+<a class="reference internal image-reference" href="../_images/monitoring_report_20240625_9.png"><img alt="催收运营与分期逾期表现报表模板示例" src="../_images/monitoring_report_20240625_9.png" style="width: 980px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">催收运营报表模板示例</span><a class="headerlink" href="#id28" title="链接到此图片">#</a></p>
+</figcaption>
+</figure>
+</section>
+<section id="vintage">
+<span id="9-vintage账龄分析报表"></span><h2>9. Vintage（账龄分析）报表<a class="headerlink" href="#vintage" title="链接到此标题。">#</a></h2>
+<p>以放款月份（Cohort）为行、账龄（<code class="docutils literal notranslate"><span class="pre">MOB1,</span> <span class="pre">MOB2,</span> <span class="pre">…,</span> <span class="pre">MOBn</span></code>）为列，追踪不同放款批次在相同账龄下的累计不良/逾期率走势，是剥离规模增速干扰、客观对比历史策略迭代效果的黄金报表。</p>
+<figure class="align-center" id="id29">
+<a class="reference internal image-reference" href="../_images/monitoring_report_20240625_10.png"><img alt="Vintage账龄分析曲线与矩阵报表模板示例" src="../_images/monitoring_report_20240625_10.png" style="width: 980px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Vintage 报表模板示例</span><a class="headerlink" href="#id29" title="链接到此图片">#</a></p>
+</figcaption>
+</figure>
+</section>
+<section id="flow-rate">
+<span id="10-风险转期率flow-rate--迁徙率报表"></span><h2>10. 风险转期率（Flow Rate / 迁徙率）报表<a class="headerlink" href="#flow-rate" title="链接到此标题。">#</a></h2>
+<p>反映某一基准截面处于正常或各逾期状态的资产包在下一期向更严重逾期状态流转的比例，由「各逾期状态账户数统计」与「相邻状态流转率」两部分组成：</p>
+<div class="math notranslate nohighlight">
+\[\text{Flow Rate}(C \to M1:\ 2021/04/01 \to 2021/05/01) = \frac{\text{2021/04/01 为正常且至 2021/05/01 转为 M1 的账户数}}{\text{2021/04/01 处于正常状态的总账户数}}\]</div>
+<figure class="align-center" id="id30">
+<a class="reference internal image-reference" href="../_images/monitoring_report_20240625_11.png"><img alt="风险转期率与状态迁徙矩阵报表模板示例" src="../_images/monitoring_report_20240625_11.png" style="width: 980px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">风险转期率报表模板示例</span><a class="headerlink" href="#id30" title="链接到此图片">#</a></p>
+</figcaption>
+</figure>
+</section>
+<section id="id10">
+<span id="11-风险规则监控报表"></span><h2>11. 风险规则监控报表<a class="headerlink" href="#id10" title="链接到此标题。">#</a></h2>
+<p>分为<strong>拒绝类规则命中率监控</strong>（监控规则集单条命中率与边际拦截量波动）与<strong>非拒绝/预警类规则风险表现监控</strong>（如统计命中某观察规则的放款批次在 <code class="docutils literal notranslate"><span class="pre">MOB12</span></code> 内发生过 <code class="docutils literal notranslate"><span class="pre">M1+</span></code> 逾期的账户数占该批次总账户数之比）。</p>
+<figure class="align-center" id="id31">
+<a class="reference internal image-reference" href="../_images/monitoring_report_20240625_12.png"><img alt="风控规则命中率与非拒绝类规则风险表现监控报表模板示例" src="../_images/monitoring_report_20240625_12.png" style="width: 980px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">风险规则监控报表模板示例</span><a class="headerlink" href="#id31" title="链接到此图片">#</a></p>
+</figcaption>
+</figure>
+</section>
+<section id="id11">
+<span id="12-评分卡监控报表"></span><h2>12. 评分卡监控报表<a class="headerlink" href="#id11" title="链接到此标题。">#</a></h2>
+<p>全面跟踪 A/B/C 卡线上表现（理论指标详见 <a class="reference internal" href="model_monitoring.html"><span class="doc">评分卡模型监控与主标尺检验</span></a>），由四张子表组成：</p>
+<ol class="arabic simple">
+<li><p><strong>评分分布监控（PSI）</strong>；</p></li>
+<li><p><strong>入模变量分布监控（CSI）</strong>；</p></li>
+<li><p><strong>评分鉴别能力监控（KS / AUC / 分段坏账率单调性）</strong>；</p></li>
+<li><p><strong>单变量鉴别能力监控（线上 IV / KS 衰减）</strong>。</p></li>
+</ol>
+<figure class="align-center" id="id32">
+<a class="reference internal image-reference" href="../_images/monitoring_report_20240625_13.png"><img alt="评分卡监控报表一：模型总分分布PSI监控模板" src="../_images/monitoring_report_20240625_13.png" style="width: 980px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">评分卡监控（一）：总分分布监控</span><a class="headerlink" href="#id32" title="链接到此图片">#</a></p>
+</figcaption>
+</figure>
+<figure class="align-center" id="id33">
+<a class="reference internal image-reference" href="../_images/monitoring_report_20240625_14.png"><img alt="评分卡监控报表二：入模变量分布CSI监控模板" src="../_images/monitoring_report_20240625_14.png" style="width: 980px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">评分卡监控（二）：入模变量分布监控</span><a class="headerlink" href="#id33" title="链接到此图片">#</a></p>
+</figcaption>
+</figure>
+<figure class="align-center" id="id34">
+<a class="reference internal image-reference" href="../_images/monitoring_report_20240625_15.png"><img alt="评分卡监控报表三：评分分段区分度与KS监控模板" src="../_images/monitoring_report_20240625_15.png" style="width: 980px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">评分卡监控（三）：评分鉴别能力监控</span><a class="headerlink" href="#id34" title="链接到此图片">#</a></p>
+</figcaption>
+</figure>
+<figure class="align-center" id="id35">
+<a class="reference internal image-reference" href="../_images/monitoring_report_20240625_16.png"><img alt="评分卡监控报表四：单变量线上区分度监控模板" src="../_images/monitoring_report_20240625_16.png" style="width: 980px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">评分卡监控（四）：单变量鉴别能力监控</span><a class="headerlink" href="#id35" title="链接到此图片">#</a></p>
+</figcaption>
+</figure>
+</section>
+<section id="id12">
+<span id="13-客户流转报表"></span><h2>13. 客户流转报表<a class="headerlink" href="#id12" title="链接到此标题。">#</a></h2>
+<p>监控客户从注册、登录、实名授权、提单审批到最终提款动支的全漏斗转化率（支持按循环贷/非循环贷、线上/线下拆解，常与前端埋点数据联动，参见 <a class="reference internal" href="../data/data_tracking.html"><span class="doc">数据埋点与行为分析</span></a>）。</p>
+<figure class="align-center" id="id36">
+<a class="reference internal image-reference" href="../_images/monitoring_report_20240625_17.png"><img alt="注册、申请、授信与提现全链路客户流转漏斗监控报表模板" src="../_images/monitoring_report_20240625_17.png" style="width: 980px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">客户流转报表模板示例</span><a class="headerlink" href="#id36" title="链接到此图片">#</a></p>
+</figcaption>
+</figure>
+</section>
+<section id="id13">
+<span id="14-外部数据调用监控表"></span><h2>14. 外部数据调用监控表<a class="headerlink" href="#id13" title="链接到此标题。">#</a></h2>
+<p>用于规范管理外部征信、工商、司法、税票等三方数据接口的调用成本、查得率、稳定性与对账合规。核心监控报表指标与配套中台治理维度如下：</p>
+<section id="id14">
+<span id="核心日常监控指标"></span><h3>核心日常监控指标<a class="headerlink" href="#id14" title="链接到此标题。">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>监控类别</p></th>
+<th class="head text-left"><p>核心指标</p></th>
+<th class="head text-left"><p>关注重点</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><strong>调用量与成本</strong></p></td>
+<td class="text-left"><p>按供应商/接口/产品统计的日/月/季调用笔数、单价、总费用及单笔放款分摊数据成本</p></td>
+<td class="text-left"><p>控制无效查询浪费，与预算和供应商月度对账单核对</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>质量与查得率</strong></p></td>
+<td class="text-left"><p>接口查得率、空值率、超时率、错误码分布、字段枚举合规率</p></td>
+<td class="text-left"><p>防止三方上游数据断流或字段变更导致评分卡打分漂移</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>性能与异常告警</strong></p></td>
+<td class="text-left"><p>P95/P99 响应耗时、调用量突增/骤降告警、合同到期与额度阈值告警、高频异常查询 TOP20</p></td>
+<td class="text-left"><p>保障实时审批 SLA，防范接口被刷或缓存失效</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="id15">
+<span id="外部数据治理平台配套管理模块参考清单"></span><h3>外部数据治理平台配套管理模块（参考清单）<a class="headerlink" href="#id15" title="链接到此标题。">#</a></h3>
+<p>生产级外部数据网关通常围绕上述报表配套 15 项运维治理能力：外部调用与供应商配置管理（协议/报文转换、加解密、缓存时效、限流计费）、内部服务路由管理（串行/聚合/智能瀑布流路由、二级缓存与结构化落库）、批量任务调度、可视化调用大盘、多渠道阈值告警、预算/采购/合同台账、日/月/季/年统计与对账单管理、异常查询追踪、接口服务目录、在线单笔/批量查询、数据质量检核、接口测试管理及权限日志审计。</p>
+</section>
+</section>
+<section id="id16">
+<span id="15-渠道质量监控报表"></span><h2>15. 渠道质量监控报表<a class="headerlink" href="#id16" title="链接到此标题。">#</a></h2>
+<p>按获客渠道与产品维度综合监控投放规模、授信额度转化、偿债压力系数与资产风险质量：</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>指标</p></th>
+<th class="head text-left"><p>计算口径</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><strong>月还系数（还贷能力系数）</strong></p></td>
+<td class="text-left"><p>结合贷款本金与借款人月度偿债收入测算的月供承受比例系数，用于约束过度授信</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>调整后合同金额</strong></p></td>
+<td class="text-left"><p>合同系数 × 模型建议额度</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>调整后月还款额</strong></p></td>
+<td class="text-left"><p>合同系数 × 模型建议额度 × 月还系数</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>均批贷金额 / 均合同额 / 均月还</strong></p></td>
+<td class="text-left"><p>对应各分段指标与客户数的加权平均（<code class="docutils literal notranslate"><span class="pre">SUMPRODUCT</span> <span class="pre">/</span> <span class="pre">总客户数</span></code>）</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<figure class="align-center" id="id37">
+<a class="reference internal image-reference" href="../_images/monitoring_report_20240625_18.png"><img alt="渠道质量、投放规模与额度月还监控报表模板示例" src="../_images/monitoring_report_20240625_18.png" style="width: 980px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">渠道质量监控报表模板示例</span><a class="headerlink" href="#id37" title="链接到此图片">#</a></p>
+</figcaption>
+</figure>
+<section id="id17">
+<span id="15-套报表全景总结"></span><h3>15 套报表全景总结<a class="headerlink" href="#id17" title="链接到此标题。">#</a></h3>
+<figure class="align-center" id="id38">
+<a class="reference internal image-reference" href="../_images/monitoring_report_20240625_19.png"><img alt="信贷风控15套核心监控报表全景架构总结图" src="../_images/monitoring_report_20240625_19.png" style="width: 980px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">15 套风控监控报表全景汇总</span><a class="headerlink" href="#id38" title="链接到此图片">#</a></p>
+</figcaption>
+</figure>
+</section>
+</section>
+<section id="id18">
+<span id="延伸阅读"></span><h2>延伸阅读<a class="headerlink" href="#id18" title="链接到此标题。">#</a></h2>
+<ul class="simple">
+<li><p>模型前后端稳定性监控（PSI/CSI）与主标尺统计检验：参见 <a class="reference internal" href="model_monitoring.html"><span class="doc">评分卡模型监控与主标尺检验</span></a></p></li>
+<li><p>渠道生态结构与渠道风险管理策略：参见 <a class="reference internal" href="../strategy/channel_risk.html"><span class="doc">渠道风控管理</span></a></p></li>
+<li><p>贷后催收运营指标与 C 卡精细化分层：参见 <a class="reference internal" href="post_loan_collection.html"><span class="doc">贷后催收策略与 C 卡</span></a></p></li>
+</ul>
+</section>
+<hr class="docutils" />
+<section id="id19">
+<span id="参考资料"></span><h2>参考资料<a class="headerlink" href="#id19" title="链接到此标题。">#</a></h2>
+<ul class="simple">
+<li><p><a class="reference external" href="https://mp.weixin.qq.com/s/F-hMoVmMjk_YYqhOrpJaaA">没有这15套报表，风控就像无头苍蝇</a></p></li>
+</ul>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="model_monitoring.html"
+       title="上一页">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">上一页</p>
+        <p class="prev-next-title">评分卡模型监控与主标尺检验</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="profitability_analysis.html"
+       title="下一页">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">下一页</p>
+        <p class="prev-next-title">信贷产品盈利分析</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> 当前页面
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">报表监控体系框架</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">1. 整体资产经营报表</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">2. 贷前申请批核报表</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">3. 首逾率报表</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">4. 贷中监测报表</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">5. 贷后入催报表</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">6. 贷后存量回款率报表</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#m1">7. 贷后 M1 流转率报表</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id9">8. 催收运营报表</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#vintage">9. Vintage（账龄分析）报表</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#flow-rate">10. 风险转期率（Flow Rate / 迁徙率）报表</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id10">11. 风险规则监控报表</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id11">12. 评分卡监控报表</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id12">13. 客户流转报表</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id13">14. 外部数据调用监控表</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id14">核心日常监控指标</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id15">外部数据治理平台配套管理模块（参考清单）</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id16">15. 渠道质量监控报表</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id17">15 套报表全景总结</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id18">延伸阅读</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id19">参考资料</a></li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+
+  
+  <div class="tocsection editthispage">
+    <a href="https://github.com/gchensy/kivi-book/edit/main/docs/operations/monitoring_reports.md">
+      <i class="fa-solid fa-pencil"></i>
+      
+      
+        
+          由 GitHub 编辑
+        
+      
+    </a>
+  </div>
+</div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2024-2026, Chensy.
+      <br/>
+    
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    由 <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.1创建。
+  </p>
+</div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

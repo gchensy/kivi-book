@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+
+
+<html lang="zh-CN" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>税务数据与应用 &#8212; kivi-book · 中文小微风控业务知识库</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=023eeabe" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+
+    <script src="../_static/documentation_options.js?v=b5f389fc"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=fd10adb8"></script>
+    <script src="../_static/translations.js?v=540d3cec"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'data/tax_data';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="canonical" href="https://gchensy.github.io/kivi-book/data/tax_data.html" />
+    <link rel="icon" href="../_static/kivi-mark.svg"/>
+    <link rel="index" title="索引" href="../genindex.html" />
+    <link rel="search" title="搜索" href="../search.html" />
+    <link rel="next" title="发票数据与风控应用" href="invoice_data.html" />
+    <link rel="prev" title="征信查询要求与客群画像" href="credit_bureau_queries.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="zh-CN"/>
+  <meta name="docsearch:version" content="0.1.0" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">跳转至主要内容</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>回到顶部</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="版本警告"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="网页导航" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class=" navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../_static/kivi-mark.svg" class="logo__image only-light" alt="kivi-book · 中文小微风控业务知识库"/>
+    <img src="../_static/kivi-mark.svg" class="logo__image only-dark pst-js-only" alt="kivi-book · 中文小微风控业务知识库"/>
+  
+  
+    <p class="title logo__title">kivi-book</p>
+  
+</a></div>
+    
+      <div class="navbar-item"><span class="kivi-version" title="kivi-book · 中文小微风控业务知识库 v0.1.0">v0.1.0</span></div>
+    
+  </div>
+  
+  <div class=" navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../intro/index.html">
+    入门与业务全景
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    数据源与小微指标体系
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../modeling/index.html">
+    评分卡与信用评级方法论
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../strategy/index.html">
+    策略、授信额度与反欺诈
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../operations/index.html">
+    贷后、监控与盈利分析
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="搜索" aria-label="搜索" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">搜索</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="亮色"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="暗色"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>亮色</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>暗色</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi-book" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi" title="kivi 工具包" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-cube fa-lg" aria-hidden="true"></i><span class="visually-hidden">kivi 工具包</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="搜索" aria-label="搜索" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">搜索</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="当前页面" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../intro/index.html">
+    入门与业务全景
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    数据源与小微指标体系
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../modeling/index.html">
+    评分卡与信用评级方法论
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../strategy/index.html">
+    策略、授信额度与反欺诈
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../operations/index.html">
+    贷后、监控与盈利分析
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="亮色"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="暗色"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>亮色</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>暗色</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi-book" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi" title="kivi 工具包" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-cube fa-lg" aria-hidden="true"></i><span class="visually-hidden">kivi 工具包</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="章节导航">
+  <p class="bd-links__title" role="heading" aria-level="1">章节导航</p>
+  <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="personal_credit_report.html">实控人个人征信报告解读与指标衍生</a></li>
+<li class="toctree-l1"><a class="reference internal" href="credit_bureau_queries.html">征信查询要求与客群画像</a></li>
+<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">税务数据与应用</a></li>
+<li class="toctree-l1"><a class="reference internal" href="invoice_data.html">发票数据与风控应用</a></li>
+<li class="toctree-l1"><a class="reference internal" href="data_tracking.html">数据埋点与行为分析</a></li>
+<li class="toctree-l1"><a class="reference internal" href="indicator_practice.html">小微指标体系构建框架与大数据实践</a></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../index.html" class="nav-link" aria-label="初始页面">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="index.html" class="nav-link">数据源与小微指标体系</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">税务数据与应用</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="id1">
+<span id="税务数据与应用"></span><h1>税务数据与应用<a class="headerlink" href="#id1" title="链接到此标题。">#</a></h1>
+<blockquote>
+<div><p>系统解析小微税贷的核心涉税准入口径、增值税纳税申报表八大销售额构成，并结合典型实务案例揭示财税数据造假与突击补报的识别方法。</p>
+</div></blockquote>
+<section id="id2">
+<span id="税务数据介绍"></span><h2>税务数据介绍<a class="headerlink" href="#id2" title="链接到此标题。">#</a></h2>
+<section id="id3">
+<span id="税贷核心涉税准入要素"></span><h3>税贷核心涉税准入要素<a class="headerlink" href="#id3" title="链接到此标题。">#</a></h3>
+<p>首先来看某银行税贷产品关于税务维度的基本准入条件，通常围绕<strong>纳税信用等级（A/B/M/C/D）、纳税人身份（一般纳税人/小规模纳税人）、近一年应税销售额与纳税额、欠税记录以及按期申报频次</strong>设置准入门槛。</p>
+<figure class="align-center" id="id17">
+<a class="reference internal image-reference" href="../_images/tax_01.png"><img alt="某银行小微税贷税务维度准入条件示例" src="../_images/tax_01.png" style="width: 680px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">某银行税贷税务维度准入条件示例</span><a class="headerlink" href="#id17" title="链接到此图片">#</a></p>
+</figcaption>
+</figure>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p><strong>一般纳税人 vs 小规模纳税人差异</strong>：一般纳税人通常按<strong>月</strong>申报增值税（适用 13%/9%/6% 等税率，进项可抵扣），适用下述八大项明细表；小规模纳税人通常按<strong>季</strong>申报增值税（适用简易征收率且享受小微免税政策），风控建模时须按纳税人身份分别构造销售额与税负率口径。</p>
+</div>
+</section>
+<section id="id4">
+<span id="增值税申报表八大销售额口径"></span><h3>增值税申报表八大销售额口径<a class="headerlink" href="#id4" title="链接到此标题。">#</a></h3>
+<p>风控在核算一般纳税人企业销售额时，重点关注下图红框标出的 <strong>8 大项销售额总和</strong>（含本月数与本年累计数），黑产与非法中介在包装企业数据时也最常在这 8 大项上做文章。</p>
+<figure class="align-center" id="id18">
+<a class="reference internal image-reference" href="../_images/tax_02.png"><img alt="增值税纳税申报表（一般纳税人）八大销售额核心字段" src="../_images/tax_02.png" style="width: 680px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">增值税纳税申报表八大销售额构成</span><a class="headerlink" href="#id18" title="链接到此图片">#</a></p>
+</figcaption>
+</figure>
+<p>上述销售项按税法规则归纳为 4 个核心类别：</p>
+<ul class="simple">
+<li><p><strong>按适用税率计税销售额</strong>：绝大多数一般纳税人的主营销售额应归集于此，包括按一般计税方法核算的销售额、视同销售与价外费用销售额，以及外贸企业作价销售进料加工复出口货物的销售额等。</p></li>
+<li><p><strong>按简易办法计税销售额</strong>：适用于难以取得原材料或服务增值税进项发票的特殊行业（若按一般计税进销差核算则税负畸高），主要适用行业包括汽车服务、租赁及商务服务、交通运输、建筑房地产等。</p></li>
+<li><p><strong>免、抵、退办法出口销售额</strong>：适用于生产型出口企业，出口自产货物免征增值税、进项税额抵减应纳税额并退还剩余部分。</p></li>
+<li><p><strong>免税销售额</strong>：依法免征增值税的销售额，对应取得的进项税额不可抵扣。</p></li>
+</ul>
+<p>此外，**「即征即退项目」**指税务机关先足额征收增值税，再按政策将全部或部分已征税款退还纳税人（常见于软件产品、资源综合利用等行业）。</p>
+</section>
+</section>
+<section id="id5">
+<span id="财税数据造假的五类典型异常"></span><h2>财税数据造假的五类典型异常<a class="headerlink" href="#id5" title="链接到此标题。">#</a></h2>
+<section id="id6">
+<span id="一经营范围无进出口贸易却申报大额免抵退办法出口销售额"></span><h3>一、经营范围无「进出口贸易」，却申报大额「免、抵、退办法出口销售额」<a class="headerlink" href="#id6" title="链接到此标题。">#</a></h3>
+<p>某企业在工商登记的经营项目中仅包含「国内贸易」，并无进出口资质，却在增值税申报表的「免、抵、退办法出口销售额」中填报了巨额销售额。</p>
+<figure class="align-center" id="id19">
+<a class="reference internal image-reference" href="../_images/tax_03.png"><img alt="企业工商登记经营范围仅含国内贸易截图" src="../_images/tax_03.png" style="width: 680px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">工商经营范围核验示例</span><a class="headerlink" href="#id19" title="链接到此图片">#</a></p>
+</figcaption>
+</figure>
+<figure class="align-center" id="id20">
+<a class="reference internal image-reference" href="../_images/tax_04.png"><img alt="增值税申报表填报免抵退出口销售额截图" src="../_images/tax_04.png" style="width: 680px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">异常填报免抵退出口销售额示例</span><a class="headerlink" href="#id20" title="链接到此图片">#</a></p>
+</figcaption>
+</figure>
+</section>
+<section id="id7">
+<span id="二同一年前后月份本年累计销售额出现异常回落或归零"></span><h3>二、同一年前后月份，本年累计销售额出现异常回落或归零<a class="headerlink" href="#id7" title="链接到此标题。">#</a></h3>
+<p>该企业「免、抵、退办法出口销售额」在 2022 年 3 月的本年累计金额高达 2,367 万元，但到 2022 年 5 月本年累计金额却骤降为 <code class="docutils literal notranslate"><span class="pre">0</span></code>，违背会计年度累计值单调非递减的基本勾稽规律（多源于贷前虚报后更正冲回）。</p>
+<figure class="align-center" id="id21">
+<a class="reference internal image-reference" href="../_images/tax_05.png"><img alt="2022年3月增值税申报表累计出口销售额2367万元" src="../_images/tax_05.png" style="width: 680px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">2022 年 3 月申报表累计额</span><a class="headerlink" href="#id21" title="链接到此图片">#</a></p>
+</figcaption>
+</figure>
+<figure class="align-center" id="id22">
+<a class="reference internal image-reference" href="../_images/tax_06.png"><img alt="2022年5月增值税申报表累计出口销售额变为0" src="../_images/tax_06.png" style="width: 680px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">2022 年 5 月申报表累计额归零</span><a class="headerlink" href="#id22" title="链接到此图片">#</a></p>
+</figcaption>
+</figure>
+</section>
+<section id="id8">
+<span id="三当年累计申报销售额与利润表营业收入严重背离"></span><h3>三、当年累计申报销售额与利润表营业收入严重背离<a class="headerlink" href="#id8" title="链接到此标题。">#</a></h3>
+<p>2022 年 6 月增值税申报表本年累计销售额为 <span class="math notranslate nohighlight">\(1598 + 33.7 = 1631.7\)</span> 万元，但同期 2022 年第二季度利润表的营业收入仅为 <code class="docutils literal notranslate"><span class="pre">33.7</span></code> 万元，完全未体现大额「免、抵、退出口销售额」，税表与财表勾稽严重断裂。</p>
+<figure class="align-center" id="id23">
+<a class="reference internal image-reference" href="../_images/tax_07.png"><img alt="2022年6月增值税申报表累计销售额1631.7万元" src="../_images/tax_07.png" style="width: 680px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">2022 年 6 月增值税申报表</span><a class="headerlink" href="#id23" title="链接到此图片">#</a></p>
+</figcaption>
+</figure>
+<figure class="align-center" id="id24">
+<a class="reference internal image-reference" href="../_images/tax_08.png"><img alt="2022年第二季度利润表营业收入仅33.7万元" src="../_images/tax_08.png" style="width: 680px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">2022 年第二季度利润表</span><a class="headerlink" href="#id24" title="链接到此图片">#</a></p>
+</figcaption>
+</figure>
+</section>
+<section id="id9">
+<span id="四连续多个月同一销售项金额完全一致"></span><h3>四、连续多个月同一销售项金额完全一致<a class="headerlink" href="#id9" title="链接到此标题。">#</a></h3>
+<p>2022 年 1～3 月，该企业每月「免、抵、退办法出口销售额」均为完全相同的 <code class="docutils literal notranslate"><span class="pre">789</span></code> 万元（蓝框处）。尽管现实中极少数固定长单企业可能出现定额收入，但连续多期一分不差属于极低概率异常，必须触发欺诈排查。</p>
+<figure class="align-center" id="id25">
+<a class="reference internal image-reference" href="../_images/tax_09.png"><img alt="2022年1月增值税申报表出口销售额789万元" src="../_images/tax_09.png" style="width: 680px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">2022 年 1 月申报表</span><a class="headerlink" href="#id25" title="链接到此图片">#</a></p>
+</figcaption>
+</figure>
+<figure class="align-center" id="id26">
+<a class="reference internal image-reference" href="../_images/tax_10.png"><img alt="2022年2月增值税申报表出口销售额789万元" src="../_images/tax_10.png" style="width: 680px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">2022 年 2 月申报表</span><a class="headerlink" href="#id26" title="链接到此图片">#</a></p>
+</figcaption>
+</figure>
+<figure class="align-center" id="id27">
+<a class="reference internal image-reference" href="../_images/tax_11.png"><img alt="2022年3月增值税申报表出口销售额789万元" src="../_images/tax_11.png" style="width: 680px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">2022 年 3 月申报表</span><a class="headerlink" href="#id27" title="链接到此图片">#</a></p>
+</figcaption>
+</figure>
+</section>
+<section id="id10">
+<span id="五过去多期纳税申报集中在申请日当天突击完成"></span><h3>五、过去多期纳税申报集中在申请日当天突击完成<a class="headerlink" href="#id10" title="链接到此标题。">#</a></h3>
+<p>一般纳税人应按月在次月 15 日内完成申报。但从上述申报日期（黄框处）可见，该企业 2021 年 7～12 月及 2022 年 1～6 月的多期纳税申报全部集中在 <strong>2022 年 7 月 20 日</strong>同一天完成，且其贷款申请日恰好也是 2022 年 7 月 20 日——属于典型的为申贷而突击补报、人为垫高销售额行为。</p>
+</section>
+</section>
+<section id="id11">
+<span id="简易计税类目造假实战案例"></span><h2>简易计税类目造假实战案例<a class="headerlink" href="#id11" title="链接到此标题。">#</a></h2>
+<p>以下两则经回溯验证的真实欺诈案例均集中在「按简易办法计税销售额」类目（该类目无需匹配进项抵扣，常被黑产利用来低成本虚增营收）。</p>
+<section id="id12">
+<span id="案例一突击抄袭累计额连报两月即申贷"></span><h3>案例一：突击抄袭累计额、连报两月即申贷<a class="headerlink" href="#id12" title="链接到此标题。">#</a></h3>
+<p>某公司 2022 年 1～9 月均无「按简易办法计税销售额」记录，却在 2022 年 10 月和 11 月突然申报大额简易计税销售额——其中 10 月填报金额甚至与「按适用税率计税销售额」的年度累计值完全一致（精确到小数点后两位），明显系直接照搬拼凑，并于 2022 年 12 月立即发起贷款申请。</p>
+<figure class="align-center" id="id28">
+<a class="reference internal image-reference" href="../_images/tax_12.png"><img alt="案例一2022年1至9月按简易办法计税销售额为0" src="../_images/tax_12.png" style="width: 680px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">案例一：2022 年 1～9 月简易计税销售额为 0</span><a class="headerlink" href="#id28" title="链接到此图片">#</a></p>
+</figcaption>
+</figure>
+<figure class="align-center" id="id29">
+<a class="reference internal image-reference" href="../_images/tax_13.png"><img alt="案例一2022年10月突增简易计税销售额" src="../_images/tax_13.png" style="width: 680px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">案例一：2022 年 10 月突增申报</span><a class="headerlink" href="#id29" title="链接到此图片">#</a></p>
+</figcaption>
+</figure>
+<figure class="align-center" id="id30">
+<a class="reference internal image-reference" href="../_images/tax_14.png"><img alt="案例一2022年11月继续大额申报简易计税销售额" src="../_images/tax_14.png" style="width: 680px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">案例一：2022 年 11 月连续大额申报</span><a class="headerlink" href="#id30" title="链接到此图片">#</a></p>
+</figcaption>
+</figure>
+</section>
+<section id="id13">
+<span id="案例二长达半年养税包装后申贷"></span><h3>案例二：长达半年「养税」包装后申贷<a class="headerlink" href="#id13" title="链接到此标题。">#</a></h3>
+<p>某公司在 2022 年 2 月及以前「按简易办法计税销售额」基本为零，自 2022 年 3 月至 9 月起连续 7 个月填报该类目，月度金额依次为 17.01 万、46.50 万、11.55 万、91.74 万、183.46 万、40.53 万、53.31 万元，整体呈现突发性放量与剧烈波动特征，并于「养税」半年后的 2022 年 10 月提交贷款申请。</p>
+<figure class="align-center" id="id31">
+<a class="reference internal image-reference" href="../_images/tax_15.png"><img alt="案例二前期简易计税销售额申报明细截图" src="../_images/tax_15.png" style="width: 680px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">案例二：前期申报明细</span><a class="headerlink" href="#id31" title="链接到此图片">#</a></p>
+</figcaption>
+</figure>
+<figure class="align-center" id="id32">
+<a class="reference internal image-reference" href="../_images/tax_16.png"><img alt="案例二中期简易计税销售额放量申报截图" src="../_images/tax_16.png" style="width: 680px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">案例二：中期放量申报</span><a class="headerlink" href="#id32" title="链接到此图片">#</a></p>
+</figcaption>
+</figure>
+<figure class="align-center" id="id33">
+<a class="reference internal image-reference" href="../_images/tax_17.png"><img alt="案例二贷前持续申报简易计税销售额截图" src="../_images/tax_17.png" style="width: 680px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">案例二：贷前持续申报</span><a class="headerlink" href="#id33" title="链接到此图片">#</a></p>
+</figcaption>
+</figure>
+<p>两则案例表明：在审核含「按简易办法计税销售额」或「免税/出口销售额」的进件时，必须交叉校验<strong>企业所属行业是否具备适用资质、历史月份是否连续存在该项目申报、申报日期是否与申贷日期异常重合</strong>。</p>
+</section>
+</section>
+<section id="id14">
+<span id="财税反欺诈能力沉淀方法论"></span><h2>财税反欺诈能力沉淀方法论<a class="headerlink" href="#id14" title="链接到此标题。">#</a></h2>
+<ol class="arabic simple">
+<li><p><strong>预判对手的套利逻辑</strong>：借款人或黑产中介虽不知悉完整模型规则，但熟知公开的准入大纲（销售额越高、批额越大）。风控须提前围绕准入核心字段设计防篡改与交叉核验规则；</p></li>
+<li><p><strong>紧贴业务进件流程</strong>：结合前端操作埋点（如复制粘贴身份/税号、异常停留时长、异地登录）与底层涉税数据联动排查，阻断中介代办与批量包装；</p></li>
+<li><p><strong>深挖底层财税勾稽关系</strong>：透彻理解增值税申报表各栏次、开票汇总额与财务利润表之间的法定勾稽约束，将「税-票-财」不一致转化为高区分度反欺诈特征；</p></li>
+<li><p><strong>保持一线市场敏感度</strong>：定期复盘早期逾期与拒件样本，并与业务及审贷一线同步最新黑产包装手法，持续迭代策略规则。</p></li>
+</ol>
+</section>
+<section id="id15">
+<span id="延伸阅读"></span><h2>延伸阅读<a class="headerlink" href="#id15" title="链接到此标题。">#</a></h2>
+<ul class="simple">
+<li><p>进销项发票风控衍生变量与欺诈识别：参见 <a class="reference internal" href="invoice_data.html"><span class="doc">发票数据与风控应用</span></a></p></li>
+<li><p>小微反欺诈八大风险场景全景：参见 <a class="reference internal" href="../strategy/anti_fraud.html"><span class="doc">小微反欺诈体系</span></a></p></li>
+<li><p>票税数据合规采数与自动化解析：参见 <a class="reference internal" href="../operations/ai_and_rpa.html"><span class="doc">AI 与 RPA 在票税贷中的应用</span></a></p></li>
+</ul>
+</section>
+<hr class="docutils" />
+<section id="id16">
+<span id="参考资料"></span><h2>参考资料<a class="headerlink" href="#id16" title="链接到此标题。">#</a></h2>
+<ul class="simple">
+<li><p><a class="reference external" href="https://mp.weixin.qq.com/s/lyXLyqr2sVQz6qfucUb3nw">财税票数据里的欺诈行为</a></p></li>
+<li><p><a class="reference external" href="https://mp.weixin.qq.com/s/09wIRsW4aGonfdU1ZTItfA">“非标”“科技提额”大揭秘，税票贷数据里的欺诈行为</a></p></li>
+<li><p><a class="reference external" href="https://mp.weixin.qq.com/s?__biz=MzkwODQ0NDMwNg==&amp;mid=2247483712&amp;idx=1&amp;sn=74c2fed0ead25c2ac56ef3ff9d120056&amp;chksm=c0c896bdf7bf1fabb88bd0128b0b441b635e6ef711ef38d061065906b15ad99283a8b3195a9d&amp;cur_album_id=3422701629458382855&amp;scene=189#wechat_redirect">财税票数据里的欺诈行为（续）</a></p></li>
+</ul>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="credit_bureau_queries.html"
+       title="上一页">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">上一页</p>
+        <p class="prev-next-title">征信查询要求与客群画像</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="invoice_data.html"
+       title="下一页">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">下一页</p>
+        <p class="prev-next-title">发票数据与风控应用</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> 当前页面
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">税务数据介绍</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">税贷核心涉税准入要素</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">增值税申报表八大销售额口径</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">财税数据造假的五类典型异常</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">一、经营范围无「进出口贸易」，却申报大额「免、抵、退办法出口销售额」</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">二、同一年前后月份，本年累计销售额出现异常回落或归零</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">三、当年累计申报销售额与利润表营业收入严重背离</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id9">四、连续多个月同一销售项金额完全一致</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id10">五、过去多期纳税申报集中在申请日当天突击完成</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id11">简易计税类目造假实战案例</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id12">案例一：突击抄袭累计额、连报两月即申贷</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id13">案例二：长达半年「养税」包装后申贷</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id14">财税反欺诈能力沉淀方法论</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id15">延伸阅读</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id16">参考资料</a></li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+
+  
+  <div class="tocsection editthispage">
+    <a href="https://github.com/gchensy/kivi-book/edit/main/docs/data/tax_data.md">
+      <i class="fa-solid fa-pencil"></i>
+      
+      
+        
+          由 GitHub 编辑
+        
+      
+    </a>
+  </div>
+</div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2024-2026, Chensy.
+      <br/>
+    
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    由 <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.1创建。
+  </p>
+</div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

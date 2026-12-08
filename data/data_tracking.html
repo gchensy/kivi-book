@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+
+
+<html lang="zh-CN" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>数据埋点与行为分析 &#8212; kivi-book · 中文小微风控业务知识库</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=023eeabe" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+
+    <script src="../_static/documentation_options.js?v=b5f389fc"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=fd10adb8"></script>
+    <script src="../_static/translations.js?v=540d3cec"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'data/data_tracking';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="canonical" href="https://gchensy.github.io/kivi-book/data/data_tracking.html" />
+    <link rel="icon" href="../_static/kivi-mark.svg"/>
+    <link rel="index" title="索引" href="../genindex.html" />
+    <link rel="search" title="搜索" href="../search.html" />
+    <link rel="next" title="小微指标体系构建框架与大数据实践" href="indicator_practice.html" />
+    <link rel="prev" title="发票数据与风控应用" href="invoice_data.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="zh-CN"/>
+  <meta name="docsearch:version" content="0.1.0" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">跳转至主要内容</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>回到顶部</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="版本警告"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="网页导航" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class=" navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../_static/kivi-mark.svg" class="logo__image only-light" alt="kivi-book · 中文小微风控业务知识库"/>
+    <img src="../_static/kivi-mark.svg" class="logo__image only-dark pst-js-only" alt="kivi-book · 中文小微风控业务知识库"/>
+  
+  
+    <p class="title logo__title">kivi-book</p>
+  
+</a></div>
+    
+      <div class="navbar-item"><span class="kivi-version" title="kivi-book · 中文小微风控业务知识库 v0.1.0">v0.1.0</span></div>
+    
+  </div>
+  
+  <div class=" navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../intro/index.html">
+    入门与业务全景
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    数据源与小微指标体系
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../modeling/index.html">
+    评分卡与信用评级方法论
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../strategy/index.html">
+    策略、授信额度与反欺诈
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../operations/index.html">
+    贷后、监控与盈利分析
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="搜索" aria-label="搜索" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">搜索</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="亮色"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="暗色"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>亮色</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>暗色</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi-book" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi" title="kivi 工具包" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-cube fa-lg" aria-hidden="true"></i><span class="visually-hidden">kivi 工具包</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="搜索" aria-label="搜索" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">搜索</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="当前页面" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../intro/index.html">
+    入门与业务全景
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    数据源与小微指标体系
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../modeling/index.html">
+    评分卡与信用评级方法论
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../strategy/index.html">
+    策略、授信额度与反欺诈
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../operations/index.html">
+    贷后、监控与盈利分析
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="亮色"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="暗色"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>亮色</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>暗色</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi-book" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi" title="kivi 工具包" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-cube fa-lg" aria-hidden="true"></i><span class="visually-hidden">kivi 工具包</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="章节导航">
+  <p class="bd-links__title" role="heading" aria-level="1">章节导航</p>
+  <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="personal_credit_report.html">实控人个人征信报告解读与指标衍生</a></li>
+<li class="toctree-l1"><a class="reference internal" href="credit_bureau_queries.html">征信查询要求与客群画像</a></li>
+<li class="toctree-l1"><a class="reference internal" href="tax_data.html">税务数据与应用</a></li>
+<li class="toctree-l1"><a class="reference internal" href="invoice_data.html">发票数据与风控应用</a></li>
+<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">数据埋点与行为分析</a></li>
+<li class="toctree-l1"><a class="reference internal" href="indicator_practice.html">小微指标体系构建框架与大数据实践</a></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../index.html" class="nav-link" aria-label="初始页面">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="index.html" class="nav-link">数据源与小微指标体系</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">数据埋点与行为分析</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="id1">
+<span id="数据埋点与行为分析"></span><h1>数据埋点与行为分析<a class="headerlink" href="#id1" title="链接到此标题。">#</a></h1>
+<blockquote>
+<div><p>在合法合规与用户授权前提下，客户端交互埋点是信贷风控变量池的重要增量来源——既服务于产品转化漏斗优化，也是识别中介代办、身份伪冒与团伙批量申贷的核心前置防线。</p>
+</div></blockquote>
+<section id="id2">
+<span id="数据埋点全流程"></span><h2>数据埋点全流程<a class="headerlink" href="#id2" title="链接到此标题。">#</a></h2>
+<p>简单来讲，埋点就是在期望的交互节点埋设记录用户行为数据的标记。通过采集这些触点数据，中后台团队可以全面了解产品的整体使用情况及客户操作轨迹，为策略优化与 A/B 测试提供量化依据。</p>
+<p>埋点方式分为<strong>全埋点、可视化埋点、代码埋点</strong>三类，核心差异如下：</p>
+<figure class="align-center" id="id9">
+<a class="reference internal image-reference" href="../_images/data_tracking_20240624_2.png"><img alt="全埋点、可视化埋点与代码埋点对比" src="../_images/data_tracking_20240624_2.png" style="width: 480px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">三类主流数据埋点方式对比</span><a class="headerlink" href="#id9" title="链接到此图片">#</a></p>
+</figcaption>
+</figure>
+<p>整体来看，全埋点适用于业务频繁迭代、分析诉求偏轻量的场景；而对形态固定、且对颗粒度、下钻深度和聚合精度要求高的信贷核心流程，通常采用<strong>代码埋点</strong>。</p>
+<p>代码埋点又可分为<strong>前端埋点</strong>与<strong>后端埋点</strong>：</p>
+<figure class="align-center" id="id10">
+<a class="reference internal image-reference" href="../_images/data_tracking_20240624_3.png"><img alt="前端埋点与后端埋点优缺点对比" src="../_images/data_tracking_20240624_3.png" style="width: 480px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">前端埋点与后端埋点对比</span><a class="headerlink" href="#id10" title="链接到此图片">#</a></p>
+</figcaption>
+</figure>
+<p>后端埋点在服务端接口成功触发时记录，数据准确度高，但会遗漏未提交至服务端的页面停留、输入修改与中途放弃行为；前端埋点覆盖 App、H5、小程序与 PC 网页，能捕获更细颗粒度的交互特征，二者通常互补使用。</p>
+<p>代码埋点方案设计一般包含三大核心要素：</p>
+<ul class="simple">
+<li><p><strong>埋点位置</strong>：明确交互点所处的页面层级路径（例如 <code class="docutils literal notranslate"><span class="pre">某银行App</span> <span class="pre">—</span> <span class="pre">小微贷首页</span> <span class="pre">—</span> <span class="pre">税票授权页</span></code>）；</p></li>
+<li><p><strong>埋点事件</strong>：精确界定触发采集的条件与时机（例如页面「开始加载」与「加载完成」对应的 PV 统计口径差异显著）；</p></li>
+<li><p><strong>事件变量定义</strong>：明确事件触发时同步采集的上下文参数（变量中文名、英文名、数据类型与取值范围）。</p></li>
+</ul>
+<p>以下为银行 App 典型埋点方案设计示例：</p>
+<figure class="align-center" id="id11">
+<a class="reference internal image-reference" href="../_images/data_tracking_20240624_4.png"><img alt="银行App页面与事件埋点方案设计示例一" src="../_images/data_tracking_20240624_4.png" style="width: 480px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">埋点方案设计示例（页面与触发时机）</span><a class="headerlink" href="#id11" title="链接到此图片">#</a></p>
+</figcaption>
+</figure>
+<figure class="align-center" id="id12">
+<a class="reference internal image-reference" href="../_images/data_tracking_20240624_5.png"><img alt="银行App埋点事件变量定义示例二" src="../_images/data_tracking_20240624_5.png" style="width: 480px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">埋点方案设计示例（事件变量定义）</span><a class="headerlink" href="#id12" title="链接到此图片">#</a></p>
+</figcaption>
+</figure>
+<figure class="align-center" id="id13">
+<a class="reference internal image-reference" href="../_images/data_tracking_20240624_6.png"><img alt="银行App埋点数据结构与上报示例三" src="../_images/data_tracking_20240624_6.png" style="width: 480px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">埋点方案设计示例（上报明细结构）</span><a class="headerlink" href="#id13" title="链接到此图片">#</a></p>
+</figcaption>
+</figure>
+</section>
+<section id="id3">
+<span id="用户行为分析与漏斗优化"></span><h2>用户行为分析与漏斗优化<a class="headerlink" href="#id3" title="链接到此标题。">#</a></h2>
+<p>采集埋点数据后，即可进入用户行为分析阶段，最常用的两类方法为<strong>用户行为路径分析</strong>与<strong>用户行为漏斗分析</strong>。</p>
+<section id="id4">
+<span id="用户行为路径分析"></span><h3>用户行为路径分析<a class="headerlink" href="#id4" title="链接到此标题。">#</a></h3>
+<p>追踪用户在各功能页间的跳转链路与回流路径，定位操作阻塞点并优化核心交互动线：</p>
+<figure class="align-center" id="id14">
+<a class="reference internal image-reference" href="../_images/data_tracking_20240624_9.png"><img alt="用户行为路径流转示意图" src="../_images/data_tracking_20240624_9.png" style="width: 480px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">用户行为路径分析示意</span><a class="headerlink" href="#id14" title="链接到此图片">#</a></p>
+</figcaption>
+</figure>
+</section>
+<section id="id5">
+<span id="用户行为漏斗分析"></span><h3>用户行为漏斗分析<a class="headerlink" href="#id5" title="链接到此标题。">#</a></h3>
+<p>量化关键业务环节的逐步转化与流失。在如下支付转化案例中，优化前「提交订单 → 支付订单」转化率仅为 <code class="docutils literal notranslate"><span class="pre">25.42%</span></code>，通过埋点下钻失败原因分布后定位到核心痛点：</p>
+<figure class="align-center" id="id15">
+<a class="reference internal image-reference" href="../_images/data_tracking_20240624_10.png"><img alt="优化前后订单转化漏斗对比图" src="../_images/data_tracking_20240624_10.png" style="width: 480px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">用户行为漏斗转化分析对比</span><a class="headerlink" href="#id15" title="链接到此图片">#</a></p>
+</figcaption>
+</figure>
+<figure class="align-center" id="id16">
+<a class="reference internal image-reference" href="../_images/data_tracking_20240624_11.png"><img alt="支付失败原因埋点下钻分布图" src="../_images/data_tracking_20240624_11.png" style="width: 480px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">流失节点失败原因下钻分布</span><a class="headerlink" href="#id16" title="链接到此图片">#</a></p>
+</figcaption>
+</figure>
+<p>针对性优化措施：</p>
+<ol class="arabic simple">
+<li><p>预设常用收款方、支持账号自动填充，降低手动输入难度；</p></li>
+<li><p>明确提示账户可用余额与单笔限额，并提供快捷跳转路径；</p></li>
+<li><p>优化安全验证时长与超时提示，减少用户被迫中断重填的比例。</p></li>
+</ol>
+<p>优化后该环节转化率由 <code class="docutils literal notranslate"><span class="pre">25.42%</span></code> 提升至 <code class="docutils literal notranslate"><span class="pre">67.15%</span></code>。</p>
+</section>
+</section>
+<section id="id6">
+<span id="小微信贷反欺诈埋点实战要点"></span><h2>小微信贷反欺诈埋点实战要点<a class="headerlink" href="#id6" title="链接到此标题。">#</a></h2>
+<p>在面向小微企业的线上进件与税票授权链路中，除优化注册/授权转化漏斗外，埋点数据更直接支撑以下高频反欺诈特征工程：</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>埋点采集维度</p></th>
+<th class="head text-left"><p>典型衍生特征</p></th>
+<th class="head text-left"><p>指向风险类型</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><strong>表单输入行为</strong></p></td>
+<td class="text-left"><p>身份证号/手机号/统一社会信用代码是否整段复制粘贴、关键字段反复修改次数、单页填单耗时过短或过长</p></td>
+<td class="text-left"><p>中介代办、身份伪冒、脚本自动化填单</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>设备与环境指纹</strong></p></td>
+<td class="text-left"><p>同设备/同 IP 短期内关联申请企业数、模拟器/Root/越狱/代理 IP 标记、GPS 与工商注册/经营地距离偏离</p></td>
+<td class="text-left"><p>团伙批量申贷、异地包装进件</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>时序与频次行为</strong></p></td>
+<td class="text-left"><p>凌晨非经营时段集中进件、高频切换账号登录、授权失败后短时多次重试、多次更改收款/联系信息</p></td>
+<td class="text-left"><p>急迫资金链断裂、黑产试探规则阈值</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>流程断点与跳出</strong></p></td>
+<td class="text-left"><p>人脸活体核验失败重试次数、税局授权页跳出率、合同条款零停留秒签</p></td>
+<td class="text-left"><p>非实控人本人操作、低合规意愿客群</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="id7">
+<span id="延伸阅读"></span><h2>延伸阅读<a class="headerlink" href="#id7" title="链接到此标题。">#</a></h2>
+<ul class="simple">
+<li><p>小微反欺诈体系与身份伪冒/中介代办识别：参见 <a class="reference internal" href="../strategy/anti_fraud.html"><span class="doc">小微反欺诈体系</span></a></p></li>
+<li><p>客户流转监控报表与转化监测：参见 <a class="reference internal" href="../operations/monitoring_reports.html"><span class="doc">风控监控报表体系（15 套核心报表）</span></a></p></li>
+<li><p>信贷进件流程节点风控嵌入：参见 <a class="reference internal" href="../intro/credit_process.html"><span class="doc">信贷流程</span></a></p></li>
+</ul>
+</section>
+<hr class="docutils" />
+<section id="id8">
+<span id="参考资料"></span><h2>参考资料<a class="headerlink" href="#id8" title="链接到此标题。">#</a></h2>
+<ul class="simple">
+<li><p><a class="reference external" href="https://mp.weixin.qq.com/s/raI5DgzFyPQag7ebCwwYZg">从数据埋点到用户行为分析，数据分析如何提升留存率</a></p></li>
+</ul>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="invoice_data.html"
+       title="上一页">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">上一页</p>
+        <p class="prev-next-title">发票数据与风控应用</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="indicator_practice.html"
+       title="下一页">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">下一页</p>
+        <p class="prev-next-title">小微指标体系构建框架与大数据实践</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> 当前页面
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">数据埋点全流程</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">用户行为分析与漏斗优化</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">用户行为路径分析</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">用户行为漏斗分析</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">小微信贷反欺诈埋点实战要点</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">延伸阅读</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">参考资料</a></li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+
+  
+  <div class="tocsection editthispage">
+    <a href="https://github.com/gchensy/kivi-book/edit/main/docs/data/data_tracking.md">
+      <i class="fa-solid fa-pencil"></i>
+      
+      
+        
+          由 GitHub 编辑
+        
+      
+    </a>
+  </div>
+</div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2024-2026, Chensy.
+      <br/>
+    
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    由 <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.1创建。
+  </p>
+</div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+
+
+<html lang="zh-CN" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>评分卡模型监控与主标尺检验 &#8212; kivi-book · 中文小微风控业务知识库</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=023eeabe" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+
+    <script src="../_static/documentation_options.js?v=b5f389fc"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=fd10adb8"></script>
+    <script src="../_static/translations.js?v=540d3cec"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'operations/model_monitoring';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="canonical" href="https://gchensy.github.io/kivi-book/operations/model_monitoring.html" />
+    <link rel="icon" href="../_static/kivi-mark.svg"/>
+    <link rel="index" title="索引" href="../genindex.html" />
+    <link rel="search" title="搜索" href="../search.html" />
+    <link rel="next" title="风控监控报表体系（15 套核心报表）" href="monitoring_reports.html" />
+    <link rel="prev" title="贷后催收策略与 C 卡" href="post_loan_collection.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="zh-CN"/>
+  <meta name="docsearch:version" content="0.1.0" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">跳转至主要内容</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>回到顶部</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="版本警告"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="网页导航" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class=" navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../_static/kivi-mark.svg" class="logo__image only-light" alt="kivi-book · 中文小微风控业务知识库"/>
+    <img src="../_static/kivi-mark.svg" class="logo__image only-dark pst-js-only" alt="kivi-book · 中文小微风控业务知识库"/>
+  
+  
+    <p class="title logo__title">kivi-book</p>
+  
+</a></div>
+    
+      <div class="navbar-item"><span class="kivi-version" title="kivi-book · 中文小微风控业务知识库 v0.1.0">v0.1.0</span></div>
+    
+  </div>
+  
+  <div class=" navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../intro/index.html">
+    入门与业务全景
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../data/index.html">
+    数据源与小微指标体系
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../modeling/index.html">
+    评分卡与信用评级方法论
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../strategy/index.html">
+    策略、授信额度与反欺诈
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    贷后、监控与盈利分析
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="搜索" aria-label="搜索" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">搜索</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="亮色"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="暗色"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>亮色</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>暗色</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi-book" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi" title="kivi 工具包" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-cube fa-lg" aria-hidden="true"></i><span class="visually-hidden">kivi 工具包</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="搜索" aria-label="搜索" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">搜索</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="当前页面" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../intro/index.html">
+    入门与业务全景
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../data/index.html">
+    数据源与小微指标体系
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../modeling/index.html">
+    评分卡与信用评级方法论
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../strategy/index.html">
+    策略、授信额度与反欺诈
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    贷后、监控与盈利分析
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="亮色"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="暗色"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>亮色</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>暗色</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi-book" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi" title="kivi 工具包" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-cube fa-lg" aria-hidden="true"></i><span class="visually-hidden">kivi 工具包</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="章节导航">
+  <p class="bd-links__title" role="heading" aria-level="1">章节导航</p>
+  <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="post_loan_collection.html">贷后催收策略与 C 卡</a></li>
+<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">评分卡模型监控与主标尺检验</a></li>
+<li class="toctree-l1"><a class="reference internal" href="monitoring_reports.html">风控监控报表体系（15 套核心报表）</a></li>
+<li class="toctree-l1"><a class="reference internal" href="profitability_analysis.html">信贷产品盈利分析</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ai_and_rpa.html">AI 与 RPA 在票税贷中的应用</a></li>
+<li class="toctree-l1"><a class="reference internal" href="new_scenarios.html">隐私计算、数据合成与小微风控新场景</a></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../index.html" class="nav-link" aria-label="初始页面">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="index.html" class="nav-link">贷后、监控与盈利分析</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">评分卡模型监控与主标尺检验</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="id1">
+<span id="评分卡模型监控与主标尺检验"></span><h1>评分卡模型监控与主标尺检验<a class="headerlink" href="#id1" title="链接到此标题。">#</a></h1>
+<blockquote>
+<div><p>对线上模型表现的持续监控预警与影响分析至关重要。模型分数分布的漂移会直接削弱决策阈值（Cut-off）的准确性，及时的模型监控既可以帮助团队迅速定位异常根因（特征偏移还是客群结构变化），也能为「重校准（Recalibration）」还是「重建模型（Refit）」提供客观量化依据。</p>
+</div></blockquote>
+<div class="admonition tip">
+<p class="admonition-title">小技巧</p>
+<p>本章节整理模型前后端监控指标体系与主标尺统计检验方法。若需直接调用现成的 Python 函数计算 PSI、CSI、Vintage、二项检验与赫芬达尔指数，请参阅 <a class="reference external" href="https://gchensy.github.io/kivi/zh/user_guide/monitoring.html">kivi 模型监控与验证指南</a>。</p>
+</div>
+<section id="vs">
+<span id="1-模型监控双视角前端分析-vs-后端分析"></span><h2>1. 模型监控双视角：前端分析 vs 后端分析<a class="headerlink" href="#vs" title="链接到此标题。">#</a></h2>
+<p>评分卡模型监控按时间滞后性与观测对象分为<strong>前端分析（Front-End）<strong>和</strong>后端分析（Back-End）</strong>。</p>
+<section id="front-end">
+<span id="11-前端分析front-end"></span><h3>1.1 前端分析（Front-End）<a class="headerlink" href="#front-end" title="链接到此标题。">#</a></h3>
+<p>在客户尚未进入完整表现期前，监控开发样本与最新线上样本在分数分布、特征分布及审批流量上的差异，重点评估<strong>稳定性</strong>：</p>
+<ol class="arabic simple">
+<li><p><strong>群体稳定性指标（Population Stability Index，PSI）</strong>：衡量线上申请/放款客群的模型总分分布相较于开发基准样本的偏移程度；</p></li>
+<li><p><strong>特征稳定性指标（Characteristic Stability Index，CSI）</strong>：下钻至每个入模特征层面，定位引发总分 PSI 漂移的具体指标；</p></li>
+<li><p><strong>拒绝瀑布流（Selection Process / Reject Waterfall）</strong>：跟踪申贷放款链路中各个环节（反欺诈拒绝、准入政策拒绝、人工信审拒绝、评分卡模型拒绝等）的逐层通过率与拒绝流量变化，检验整体审批漏斗稳定性；</p></li>
+<li><p><strong>推翻/撤销分析（Override Analysis）</strong>：分析最终审批决策与模型建议不一致的客群（尤其是模型建议通过但人工信审拒绝、或模型拒绝但特批通过的样本）及其原因分布；</p></li>
+<li><p><strong>一致性分析（Concordance Analysis）</strong>：衡量模型评分决策与独立策略规则决策（不依赖模型分的规则集）之间的一致程度，检验双方识别出的高风险客群是否高度重合。</p></li>
+</ol>
+</section>
+<section id="back-end">
+<span id="12-后端分析back-end"></span><h3>1.2 后端分析（Back-End）<a class="headerlink" href="#back-end" title="链接到此标题。">#</a></h3>
+<p>待线上放款客群逐步进入表现期后，直接评估评分卡的<strong>真实风险区分能力与违约预测精度</strong>：</p>
+<ol class="arabic simple">
+<li><p><strong>账龄分析（Vintage Analysis）</strong>：按放款月份（Cohort）追踪各期账龄（MOB）下的累计逾期/不良率走势，对比不同放款批次的资产质量演变；</p></li>
+<li><p><strong>组合分析（Portfolio Analysis）</strong>：监测在贷资产组合的整体风险结构，核心包含<strong>逾期分布（Delinquency Distribution）<strong>与</strong>状态迁徙/转移矩阵（Transition Matrix）</strong>；</p></li>
+<li><p><strong>排序性与准确性（Ranking &amp; Accuracy）</strong>：利用 <strong>Lift（提升度）</strong>、<strong>Odds</strong>、<strong>KS</strong>、<strong>AUC</strong> 与 <strong>Gini</strong> 量化评分卡在线上客群中的实际风险排序强度；</p></li>
+<li><p><strong>特征边际信息值（Marginal IV on Characteristic）</strong>：监控单个入模特征的线上 IV 衰减情况，建议与 CSI 联动排查；</p></li>
+<li><p><strong>客群与概念漂移检测（Concept Drift Detection）</strong>：识别客群行为模式与违约映射关系的系统性变化；</p></li>
+<li><p><strong>分数错配分析（Score Misalignment）</strong>：对比各分数段预期违约率与实际观测违约率的偏离幅度，判断是否仅需截距校准或需要重新开发（Refit）模型。</p></li>
+</ol>
+</section>
+</section>
+<section id="id2">
+<span id="2-按治理目标分类表现监控-vs-影响分析"></span><h2>2. 按治理目标分类：表现监控 vs 影响分析<a class="headerlink" href="#id2" title="链接到此标题。">#</a></h2>
+<p>从模型治理视角，上述指标亦可归类为两大模块：</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>治理维度</p></th>
+<th class="head text-left"><p>核心监控项</p></th>
+<th class="head text-left"><p>核心回答的问题</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><strong>模型表现监控</strong></p></td>
+<td class="text-left"><p>Ranking &amp; Accuracy、PSI、CSI、Vintage Analysis、Portfolio Analysis、Marginal IV、Concept Drift、Score Misalignment</p></td>
+<td class="text-left"><p>模型是否依然稳定、区分度是否衰减、预测违约率是否准确？</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>模型影响分析</strong></p></td>
+<td class="text-left"><p>Reject Waterfall、Concordance Analysis、Override Analysis</p></td>
+<td class="text-left"><p>模型在实际审批策略与人工干预下是否按预期发挥作用？</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<section id="psi-csi">
+<span id="21-psi--csi-量化公式与红黄绿灯治理阈值"></span><h3>2.1 PSI / CSI 量化公式与红黄绿灯治理阈值<a class="headerlink" href="#psi-csi" title="链接到此标题。">#</a></h3>
+<p>群体稳定性指标（PSI）与特征稳定性指标（CSI）均基于预期分布（开发样本 <span class="math notranslate nohighlight">\(E_i\)</span>）与实际分布（线上样本 <span class="math notranslate nohighlight">\(A_i\)</span>）的对称散度构造：</p>
+<div class="math notranslate nohighlight">
+\[\text{PSI} = \sum_{i=1}^{k} \left(A_i - E_i\right) \ln\left(\frac{A_i}{E_i}\right), \qquad
+\text{CSI}_j = \sum_{i=1}^{k_j} \left(A_{j,i} - E_{j,i}\right) \times \text{Points}_{j,i}\]</div>
+<p><em>(注：实务中亦有将单个特征各分箱占比直接套用 PSI 公式记为特征分布 PSI，而将加权分值变化量 <span class="math notranslate nohighlight">\(\sum (A_{j,i} - E_{j,i})\text{Points}_{j,i}\)</span> 记为打分偏移 CSI，报表口径须预先统一。)</em></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>监控信号</p></th>
+<th class="head text-left"><p>绿灯（正常）</p></th>
+<th class="head text-left"><p>黄灯（预警观察）</p></th>
+<th class="head text-left"><p>红灯（触发干预）</p></th>
+<th class="head text-left"><p>典型处置动作</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><strong>总分 PSI</strong></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">&lt;</span> <span class="pre">0.10</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">0.10</span> <span class="pre">～</span> <span class="pre">0.25</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">&gt;</span> <span class="pre">0.25</span></code></p></td>
+<td class="text-left"><p>下钻 CSI 定位漂移特征与渠道变化</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>KS / AUC 相对衰减</strong></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">&lt;</span> <span class="pre">10%</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">10%</span> <span class="pre">～</span> <span class="pre">20%</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">&gt;</span> <span class="pre">20%</span></code></p></td>
+<td class="text-left"><p>排序显著恶化时启动模型重开发（Refit）</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>实际/预测 PD 偏离（排序稳定）</strong></p></td>
+<td class="text-left"><p>落在二项检验置信区间内</p></td>
+<td class="text-left"><p>单边轻度偏离</p></td>
+<td class="text-left"><p>连续多期突破检验边界</p></td>
+<td class="text-left"><p>优先执行截距重校准（Recalibration）或调 Cut-off</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>人工推翻率（Override Rate）</strong></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">&lt;</span> <span class="pre">5%</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">5%</span> <span class="pre">～</span> <span class="pre">10%</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">&gt;</span> <span class="pre">10%</span></code></p></td>
+<td class="text-left"><p>复核推翻样本真实违约率，校准审批权限与规则</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</section>
+<section id="binomial-test">
+<span id="3-主标尺准确度检验二项检验binomial-test"></span><h2>3. 主标尺准确度检验：二项检验（Binomial Test）<a class="headerlink" href="#binomial-test" title="链接到此标题。">#</a></h2>
+<p>对于已映射至主标尺的内部评级模型，需逐级检验预测违约概率 <span class="math notranslate nohighlight">\(PD_k\)</span> 与实际观测违约率之间是否存在统计显著偏差。</p>
+<p>假设同一信用等级 <span class="math notranslate nohighlight">\(k\)</span> 内各债务人的违约事件相互独立，提出假设检验：</p>
+<ul class="simple">
+<li><p>原假设 <span class="math notranslate nohighlight">\(H_0\)</span>：评级等级 <span class="math notranslate nohighlight">\(k\)</span> 的违约概率估计值 <span class="math notranslate nohighlight">\(PD_k\)</span> 是准确的；</p></li>
+<li><p>备择假设 <span class="math notranslate nohighlight">\(H_1\)</span>：评级等级 <span class="math notranslate nohighlight">\(k\)</span> 的违约概率估计值 <span class="math notranslate nohighlight">\(PD_k\)</span> 存在显著偏差。</p></li>
+</ul>
+<p>在 <span class="math notranslate nohighlight">\(H_0\)</span> 成立下，等级 <span class="math notranslate nohighlight">\(k\)</span> 的实际违约客户数 <span class="math notranslate nohighlight">\(D_k\)</span> 服从二项分布 <span class="math notranslate nohighlight">\(B(N_k,\ PD_k)\)</span>。给定显著性水平 <span class="math notranslate nohighlight">\(\alpha\)</span>（默认 <span class="math notranslate nohighlight">\(\alpha = 0.05\)</span>），上临界值 <span class="math notranslate nohighlight">\(d_{k,\,U_{\alpha/2}}\)</span> 与下临界值 <span class="math notranslate nohighlight">\(d_{k,\,L_{\alpha/2}}\)</span> 定义为：</p>
+<div class="math notranslate nohighlight">
+\[d_{k,\,U_{\alpha/2}} = \min \left\{ d : \sum_{i=d}^{N_k} \binom{N_k}{i} PD_k^i (1 - PD_k)^{N_k - i} \le \frac{\alpha}{2} \right\}\]</div>
+<div class="math notranslate nohighlight">
+\[d_{k,\,L_{\alpha/2}} = \max \left\{ d : \sum_{i=0}^{d} \binom{N_k}{i} PD_k^i (1 - PD_k)^{N_k - i} \le \frac{\alpha}{2} \right\}\]</div>
+<p>使得原假设下观测违约数落在开区间内的覆盖概率满足：</p>
+<div class="math notranslate nohighlight">
+\[P\left(d_{k,\,L_{\alpha/2}} &lt; D_k &lt; d_{k,\,U_{\alpha/2}}\right) \ge 1 - \alpha\]</div>
+<p><strong>判定准则</strong>：若实际违约客户数 <span class="math notranslate nohighlight">\(D_k \ge d_{k,\,U_{\alpha/2}}\)</span>（实际违约显著高于预测，保守度不足）或 <span class="math notranslate nohighlight">\(D_k \le d_{k,\,L_{\alpha/2}}\)</span>（预测显著高估），则在显著性水平 <span class="math notranslate nohighlight">\(\alpha\)</span> 下拒绝原假设 <span class="math notranslate nohighlight">\(H_0\)</span>，判定该级别 <span class="math notranslate nohighlight">\(PD\)</span> 估计失准，需启动校准或复评（实务中从监管审慎视角亦常仅执行单边右侧检验 <span class="math notranslate nohighlight">\(D_k \ge d_{k,\,U_\alpha}\)</span>）。</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p><strong>方法假设局限提示</strong>：标准二项检验假设同一等级内债务人违约相互独立；在经济周期共振下，小微企业往往存在正向资产相关性（<span class="math notranslate nohighlight">\(\rho &gt; 0\)</span>），会导致违约数方差显著大于二项分布方差、检验过严。监管与进阶验证中可配合 <strong>单因子 Vasicek 扩展二项检验</strong>、<strong>Jeffreys 检验</strong> 或组合层面 <strong>Hosmer-Lemeshow / Brier Score</strong> 交叉印证。</p>
+</div>
+<p>符号说明：</p>
+<ul class="simple">
+<li><p><span class="math notranslate nohighlight">\(\alpha\)</span>：显著性水平（常取 <span class="math notranslate nohighlight">\(0.05\)</span>，亦可根据监管保守原则做单边右侧检验）；</p></li>
+<li><p><span class="math notranslate nohighlight">\(PD_k\)</span>：信用等级 <span class="math notranslate nohighlight">\(k\)</span> 的标定违约概率；</p></li>
+<li><p><span class="math notranslate nohighlight">\(N_k\)</span>：落入信用等级 <span class="math notranslate nohighlight">\(k\)</span> 的评级客户总数；</p></li>
+<li><p><span class="math notranslate nohighlight">\(D_k\)</span>：信用等级 <span class="math notranslate nohighlight">\(k\)</span> 在观察窗口内实际违约的客户数。</p></li>
+</ul>
+</section>
+<section id="herfindahl-index">
+<span id="4-评级分布集中度检验赫芬达尔指数herfindahl-index"></span><h2>4. 评级分布集中度检验：赫芬达尔指数（Herfindahl Index）<a class="headerlink" href="#herfindahl-index" title="链接到此标题。">#</a></h2>
+<p>监管指引要求信用风险暴露在各债务人等级间应保持合理分散，避免客户过度堆积于少数级别。**赫芬达尔指数（Herfindahl-Hirschman Index，HHI）**用于量化评级分布集中度：</p>
+<div class="math notranslate nohighlight">
+\[H = \sum_{i=1}^{k} \alpha_i^2\]</div>
+<p>其中：</p>
+<ul class="simple">
+<li><p><span class="math notranslate nohighlight">\(k\)</span>：非违约信用等级总数（例如 <span class="math notranslate nohighlight">\(k = 16\)</span>）；</p></li>
+<li><p><span class="math notranslate nohighlight">\(\alpha_i\)</span>：第 <span class="math notranslate nohighlight">\(i\)</span> 个等级的客户数（或敞口额）占总体的比例，<span class="math notranslate nohighlight">\(\sum_{i=1}^{k} \alpha_i = 1\)</span>。</p></li>
+</ul>
+<p><strong>取值与判读标准</strong>：</p>
+<ul class="simple">
+<li><p><span class="math notranslate nohighlight">\(H\)</span> 的理论取值范围为 <span class="math notranslate nohighlight">\(\left[\dfrac{1}{k},\ 1\right]\)</span>；</p></li>
+<li><p><span class="math notranslate nohighlight">\(H\)</span> 越小表明评级分布越均匀分散，区分利用效率越高；</p></li>
+<li><p>实务中通常要求评级分布的赫芬达尔指数控制在 <strong><span class="math notranslate nohighlight">\(20\%\)</span>（即 <span class="math notranslate nohighlight">\(0.20\)</span>）以下</strong>（该指数为描述性集中度统计量，通常配合最大单级占比不超过 <span class="math notranslate nohighlight">\(30\%\)</span> 的监管红线共同使用）。</p></li>
+</ul>
+</section>
+<section id="kivi">
+<span id="5-配套-kivi-模型监控与主标尺检验示例"></span><h2>5. 配套 <code class="docutils literal notranslate"><span class="pre">kivi</span></code> 模型监控与主标尺检验示例<a class="headerlink" href="#kivi" title="链接到此标题。">#</a></h2>
+<p>以下代码演示利用 <code class="docutils literal notranslate"><span class="pre">kivi.stability</span></code> 与 <code class="docutils literal notranslate"><span class="pre">kivi.calibration</span></code> 快速计算总分 PSI、单级别二项检验 p 值与组合赫芬达尔指数（详见 <a class="reference external" href="https://gchensy.github.io/kivi/zh/user_guide/psi.html">kivi PSI/CSI 指南</a> 与 <a class="reference external" href="https://gchensy.github.io/kivi/zh/user_guide/monitoring.html">kivi 监控指南</a>）：</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">kivi.datasets</span><span class="w"> </span><span class="kn">import</span> <span class="n">make_applications</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">kivi.binning</span><span class="w"> </span><span class="kn">import</span> <span class="n">bin_edges</span><span class="p">,</span> <span class="n">cut</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">kivi.stability</span><span class="w"> </span><span class="kn">import</span> <span class="n">psi_table</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">kivi.calibration</span><span class="w"> </span><span class="kn">import</span> <span class="n">binomial_test</span><span class="p">,</span> <span class="n">herfindahl_index</span>
+
+<span class="c1"># 1. 构造开发基准期与线上观测期评分分布，计算总分 PSI</span>
+<span class="n">apps</span> <span class="o">=</span> <span class="n">make_applications</span><span class="p">(</span><span class="n">n_applicants</span><span class="o">=</span><span class="mi">4_000</span><span class="p">,</span> <span class="n">include_risk</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">rng</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+<span class="n">pd_ref</span> <span class="o">=</span> <span class="n">apps</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">apps</span><span class="p">[</span><span class="s2">"approved"</span><span class="p">],</span> <span class="s2">"incumbent_pd"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span>
+<span class="n">score_ref</span> <span class="o">=</span> <span class="mi">600</span> <span class="o">-</span> <span class="mi">40</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">pd_ref</span> <span class="o">/</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">pd_ref</span><span class="p">))</span>
+<span class="n">score_cur</span> <span class="o">=</span> <span class="n">score_ref</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">7</span><span class="p">)</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="o">-</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">score_ref</span><span class="p">))</span>
+
+<span class="n">edges</span> <span class="o">=</span> <span class="n">bin_edges</span><span class="p">(</span><span class="n">score_ref</span><span class="p">,</span> <span class="n">bins</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+<span class="n">psi_df</span> <span class="o">=</span> <span class="n">psi_table</span><span class="p">(</span><span class="n">cut</span><span class="p">(</span><span class="n">score_ref</span><span class="p">,</span> <span class="n">edges</span><span class="p">),</span> <span class="n">cut</span><span class="p">(</span><span class="n">score_cur</span><span class="p">,</span> <span class="n">edges</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">psi_df</span><span class="p">[[</span><span class="s2">"reference_share"</span><span class="p">,</span> <span class="s2">"current_share"</span><span class="p">,</span> <span class="s2">"psi"</span><span class="p">]]</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"总分 PSI ="</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">psi_df</span><span class="p">[</span><span class="s2">"psi"</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span> <span class="mi">4</span><span class="p">))</span>
+
+<span class="c1"># 2. 主标尺某等级二项检验（样本 500 户、标定 PD=1.5%、实际违约 12 户）</span>
+<span class="n">p_val</span> <span class="o">=</span> <span class="n">binomial_test</span><span class="p">(</span><span class="n">event</span><span class="o">=</span><span class="p">[</span><span class="mi">12</span><span class="p">],</span> <span class="n">total</span><span class="o">=</span><span class="p">[</span><span class="mi">500</span><span class="p">],</span> <span class="n">probability</span><span class="o">=</span><span class="p">[</span><span class="mf">0.015</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"二项检验双边 p 值 ="</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">p_val</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="mi">4</span><span class="p">))</span>
+
+<span class="c1"># 3. 评级分布集中度赫芬达尔指数</span>
+<span class="n">grade_counts</span> <span class="o">=</span> <span class="p">[</span><span class="mi">180</span><span class="p">,</span> <span class="mi">420</span><span class="p">,</span> <span class="mi">680</span><span class="p">,</span> <span class="mi">740</span><span class="p">,</span> <span class="mi">520</span><span class="p">,</span> <span class="mi">310</span><span class="p">,</span> <span class="mi">150</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"评级分布 HHI ="</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">herfindahl_index</span><span class="p">(</span><span class="n">grade_counts</span><span class="p">)),</span> <span class="mi">4</span><span class="p">))</span>
+</pre></div>
+</div>
+</section>
+<section id="id3">
+<span id="6-延伸阅读"></span><h2>6. 延伸阅读<a class="headerlink" href="#id3" title="链接到此标题。">#</a></h2>
+<ul class="simple">
+<li><p>关于 15 套落地业务监控报表的具体口径与模板：参见 <a class="reference internal" href="monitoring_reports.html"><span class="std std-doc">风控监控报表体系</span></a></p></li>
+<li><p>关于主标尺设计与长期平均违约率 CT 校准：参见 <a class="reference internal" href="../modeling/calibration_and_master_scale.html"><span class="std std-doc">概率校准、分数调整与主标尺设计</span></a></p></li>
+</ul>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="post_loan_collection.html"
+       title="上一页">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">上一页</p>
+        <p class="prev-next-title">贷后催收策略与 C 卡</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="monitoring_reports.html"
+       title="下一页">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">下一页</p>
+        <p class="prev-next-title">风控监控报表体系（15 套核心报表）</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> 当前页面
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#vs">1. 模型监控双视角：前端分析 vs 后端分析</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#front-end">1.1 前端分析（Front-End）</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#back-end">1.2 后端分析（Back-End）</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">2. 按治理目标分类：表现监控 vs 影响分析</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#psi-csi">2.1 PSI / CSI 量化公式与红黄绿灯治理阈值</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#binomial-test">3. 主标尺准确度检验：二项检验（Binomial Test）</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#herfindahl-index">4. 评级分布集中度检验：赫芬达尔指数（Herfindahl Index）</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#kivi">5. 配套 <code class="docutils literal notranslate"><span class="pre">kivi</span></code> 模型监控与主标尺检验示例</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">6. 延伸阅读</a></li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+
+  
+  <div class="tocsection editthispage">
+    <a href="https://github.com/gchensy/kivi-book/edit/main/docs/operations/model_monitoring.md">
+      <i class="fa-solid fa-pencil"></i>
+      
+      
+        
+          由 GitHub 编辑
+        
+      
+    </a>
+  </div>
+</div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2024-2026, Chensy.
+      <br/>
+    
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    由 <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.1创建。
+  </p>
+</div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>
