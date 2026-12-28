@@ -4,24 +4,23 @@
 
 ## 1. 数据说明
 
-本文以公开经典信贷违约数据集 **Default of Credit Card Clients**（台湾地区信用卡客户违约支付数据集）为例，演示决策树挖掘与提取信贷规则的完整流程。
+为与评分卡及全书端到端示例保持一致，本文复用 `scripts/sme_end_to_end_demo.py`（固定随机种子 `SEED = 20240630`）生成的**合成小微企业面板宽表（ADS 层，开发期全量申请样本 `n = 20,000` 户，基准违约率 `7.45%`）**，演示决策树挖掘与提取小微企业信贷规则的完整流程。
 
-- **预测标签（Target）**：`default payment next month`，次月是否违约支付（`1` = 违约，`0` = 正常）。
-- **解释变量（23 个特征）**：
+- **预测标签（Target）**：`target`，观察日后 12 个月内是否发生违约（`1` = 违约，`0` = 正常履约）。
+- **候选核心特征（7 个）**：
 
-| 变量 ID | 变量名称 | 业务含义 | 取值说明 / 示例 |
-| :--- | :--- | :--- | :--- |
-| `X1` | `LIMIT_BAL` | 给定信用额度（新台币） | 连续数值 |
-| `X2` | `SEX` | 性别 | `1` = 男性；`2` = 女性 |
-| `X3` | `EDUCATION` | 教育程度 | `1` = 研究生；`2` = 大学；`3` = 高中；`4` = 其他 |
-| `X4` | `MARRIAGE` | 婚姻状况 | `1` = 已婚；`2` = 单身；`3` = 其他 |
-| `X5` | `AGE` | 年龄 | 连续数值 |
-| `X6-X11` | `PAY_0`～`PAY_6` | 2005 年 4～9 月历史还款状态 | `-2` = 无消费，`-1` = 全额按期还清，`0` = 使用循环信用正常还款，`1` = 延迟 1 个月，…，`9` = 延迟 9 个月及以上 |
-| `X12-X17` | `BILL_AMT1`～`BILL_AMT6` | 2005 年 4～9 月账单金额（新台币） | 连续数值 |
-| `X18-X23` | `PAY_AMT1`～`PAY_AMT6` | 2005 年 4～9 月前次还款金额（新台币） | 连续数值 |
+| 变量名称 | 业务含义 | 数据口径与取值说明 |
+| :--- | :--- | :--- |
+| `year` | 企业经营年限 | 连续数值（年），区间 `[0.5, 25.0]` |
+| `income_months_12m` | 近 12 个月有效回款月数 | 离散计数，`0`～`12` 月 |
+| `income_level_12m` | 收入负债杠杆率（月均贷款余额 / 近 12 月回款总额） | 连续比率；哨兵码：`-999` 双缺失、`-998` 有贷无回款、`-997` 有回款无贷款 |
+| `tax_burden_12m` | 近 12 个月综合税负率（纳税总额 / 回款总额） | 连续比率；哨兵码：`-999` 无本行回款流水 |
+| `income_trend_3m_12m` | 近 3 月回款占近 12 月比重 | 连续比率（衡量营收扩张或萎缩）；哨兵码：`-999` 无本行回款流水 |
+| `income_sum_12m_industry_pct` | 近 12 个月回款额行业内百分位排名 | 连续值 `[0, 1]`（越大表示回款规模越靠前，剥离行业量纲差异） |
+| `tax_sum_12m_industry_pct` | 近 12 个月纳税额行业内百分位排名 | 连续值 `[0, 1]`（越大表示纳税贡献越靠前） |
 
 :::{note}
-**公平信贷合规提示**：上表按公开数据集原字段列出；在真实银行信贷生产规则与模型开发中，`SEX`（性别）等受保护/敏感个人属性严禁作为拒绝或定价依据。
+**数据合规与公平信贷提示**：上述宽表全部为合成小微企业经营与流水指标，不含任何真实客户信息，也不含性别等受保护/敏感个人属性。在真实银行信贷生产规则与模型开发中，同样严禁将敏感个人属性或事后泄露字段作为拒绝或定价依据。
 :::
 
 ## 2. 构建浅层决策树挖掘规则
@@ -31,6 +30,9 @@
 为了保证提取出的信贷规则简明、稳健且避免过拟合，通常将树的最大深度限制在 `max_depth ∈ [1, 3]`，并合理设置最小分裂样本占比（`min_samples_split`）与叶节点最小样本占比（`min_samples_leaf`）：
 
 ```python
+import sys
+from pathlib import Path
+import numpy as np
 import pandas as pd
 from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor, _tree
 
@@ -55,6 +57,25 @@ def fit_rule_tree(
     )
     estimator.fit(X, y)
     return estimator
+
+
+# 加载统一合成小微企业 ADS 宽表（n = 20,000，基准违约率 7.45%）
+sys.path.insert(0, str(Path("scripts").resolve()))
+import sme_end_to_end_demo as demo
+
+rng = np.random.default_rng(demo.SEED)
+ent_dev, acc_dev, loan_dev = demo.make_dwd(20_000, "2023-12-31", rng, drift=0.0, prefix="D")
+ent_oot, acc_oot, loan_oot = demo.make_dwd(8_000, "2024-06-30", rng, drift=0.25, prefix="O")
+ads_dev = demo.build_ads(demo.build_dws(ent_dev, acc_dev, loan_dev))
+
+rule_tree = fit_rule_tree(
+    ads_dev[demo.FEATURES],
+    ads_dev["target"].astype(int),
+    model_type="Regression",
+    max_depth=2,
+    min_samples_split=0.1,
+    min_samples_leaf=0.1,
+)
 ```
 
 核心超参数业务含义：
@@ -67,23 +88,32 @@ def fit_rule_tree(
 
 ### 2.2 决策树规则路径可视化
 
-对上述数据集拟合深度为 2 的回归决策树后，自动挖掘出以 `PAY_0`（最近一期还款延迟状态）和 `PAY_AMT2`（前两期还款金额）为核心分裂变量的三组客户分群及其对应违约率：
+对上述 `20,000` 户小微企业样本拟合深度为 2 的回归决策树（`min_samples_leaf = 0.1`）后，自动挖掘出以 **`tax_burden_12m`（近 12 个月综合税负率）** 和 **`income_level_12m`（收入负债杠杆率）** 为核心分裂变量的四组风险分群：
 
 ```mermaid
 flowchart TD
-    Root["根节点：PAY_0 <= 0.5 ?<br/>（最近一期是否无实质逾期）"]
-    Root -- "是（<= 0.5）" --> N1["PAY_AMT2 <= 1500.5 ?<br/>（前两期还款金额是否偏低）"]
-    Root -- "否（> 0.5）" --> Leaf3["高风险拒绝规则区<br/>预测违约率 ≈ 50.29%"]
+    Root["根节点：tax_burden_12m <= 0.0226 ?<br/>（全量 n = 20,000，基准违约率 7.45%）"]
+    Root -- "是（<= 0.0226）" --> N1["income_level_12m <= 0.1749 ?<br/>（n = 4,294，违约率 16.56%）"]
+    Root -- "否（> 0.0226）" --> N2["tax_burden_12m <= 0.0299 ?<br/>（n = 15,706，违约率 4.96%）"]
 
-    N1 -- "是（<= 1500.5）" --> Leaf1["中风险观察/关注区<br/>预测违约率 ≈ 19.48%"]
-    N1 -- "否（> 1500.5）" --> Leaf2["低风险优质通过区<br/>预测违约率 ≈ 10.93%"]
+    N1 -- "是（<= 0.1749）" --> Leaf1["中高风险人工复核区（含哨兵码）<br/>n = 2,020（10.1%），违约率 11.63%（Lift = 1.56×）"]
+    N1 -- "否（> 0.1749）" --> Leaf2["高风险拒绝规则区<br/>n = 2,274（11.4%），违约率 20.93%（Lift = 2.81×）"]
+
+    N2 -- "是（<= 0.0299）" --> Leaf3["中风险观察区<br/>n = 6,028（30.1%），违约率 8.05%（Lift = 1.08×）"]
+    N2 -- "否（> 0.0299）" --> Leaf4["低风险优质通过区<br/>n = 9,678（48.4%），违约率 3.04%（Lift = 0.41×）"]
 ```
 
 ### 2.3 自动将决策树转译为可执行规则代码
 
-通过递归遍历 `sklearn` 内部 `tree_` 对象，可直接将树结构导出为可读、可落地的规则函数（或改写为 SQL / Drools / 决策引擎表达式）：
+通过递归遍历 `sklearn` 内部 `tree_` 对象，可直接将树结构导出为可读、可落地的规则函数（或改写为 SQL / Drools / 决策引擎表达式）。注意比率型小微指标切点量级在 `0.01～0.30` 之间，导出阈值应保留 4 位小数（`{threshold:.4f}`），避免 `.1f` 截断导致切点失真：
 
 ```python
+import sys
+from pathlib import Path
+import numpy as np
+from sklearn.tree import DecisionTreeRegressor, _tree
+
+
 def tree_to_code(model, feature_names):
     """将拟合好的决策树模型转译为可执行 Python 规则函数。"""
     tree_ = model.tree_
@@ -99,9 +129,9 @@ def tree_to_code(model, feature_names):
         if tree_.feature[node] != _tree.TREE_UNDEFINED:
             name = used_features[node]
             threshold = tree_.threshold[node]
-            print(f"{indent}if {name} <= {threshold:.1f}:")
+            print(f"{indent}if {name} <= {threshold:.4f}:")
             recurse(tree_.children_left[node], depth + 1)
-            print(f"{indent}else:  # {name} > {threshold:.1f}")
+            print(f"{indent}else:  # {name} > {threshold:.4f}")
             recurse(tree_.children_right[node], depth + 1)
         else:
             raw = tree_.value[node].ravel()
@@ -110,32 +140,57 @@ def tree_to_code(model, feature_names):
             print(f"{indent}return {val:.4f}")
 
     recurse(0, 1)
+
+
+sys.path.insert(0, str(Path("scripts").resolve()))
+import sme_end_to_end_demo as demo
+
+rng = np.random.default_rng(demo.SEED)
+ent_dev, acc_dev, loan_dev = demo.make_dwd(20_000, "2023-12-31", rng, drift=0.0, prefix="D")
+ent_oot, acc_oot, loan_oot = demo.make_dwd(8_000, "2024-06-30", rng, drift=0.25, prefix="O")
+ads_dev = demo.build_ads(demo.build_dws(ent_dev, acc_dev, loan_dev))
+
+model = DecisionTreeRegressor(
+    random_state=0, splitter="best", max_depth=2, min_samples_split=0.1, min_samples_leaf=0.1
+).fit(ads_dev[demo.FEATURES], ads_dev["target"].astype(int))
+tree_to_code(model, demo.FEATURES)
 ```
 
-导出规则输出示例：
+导出规则实跑输出：
 
 ```python
-def credit_rule(PAY_0, PAY_AMT2):
-    if PAY_0 <= 0.5:
-        if PAY_AMT2 <= 1500.5:
-            return 0.1948
-        else:  # PAY_AMT2 > 1500.5
-            return 0.1093
-    else:  # PAY_0 > 0.5
-        return 0.5029
+def credit_rule(income_level_12m, tax_burden_12m):
+    if tax_burden_12m <= 0.0226:
+        if income_level_12m <= 0.1749:
+            return 0.1163
+        else:  # income_level_12m > 0.1749
+            return 0.2093
+    else:  # tax_burden_12m > 0.0226
+        if tax_burden_12m <= 0.0299:
+            return 0.0805
+        else:  # tax_burden_12m > 0.0299
+            return 0.0304
 ```
 
-**规则解读**：
+**叶节点统计汇总与规则解读（基准违约率 `7.45%`）：**
 
-1. **强拦截规则**：`PAY_0 > 0.5`（最近一期已发生逾期）客群违约率高达 **50.29%**，远超整体均值，适合作为硬性准入拒绝规则；
-2. **细分风险分层**：在近期无逾期客群（`PAY_0 <= 0.5`）中，还款金额较高者（`PAY_AMT2 > 1500.5`）违约率进一步降至 **10.93%**，而低还款额组违约率为 **19.48%**，可用于差异化授信额度或利率定价。
+| 叶节点分群 | 样本数 (`n`) | 占比 | 违约户数 | 实际违约率 | Lift（提升度） | 哨兵码混入情况 | 策略动作建议 |
+| :--- | ---: | ---: | ---: | ---: | ---: | :--- | :--- |
+| 低税负 + 高杠杆（`<= 0.0226` 且 `> 0.1749`） | 2,274 | 11.4% | 476 | **20.93%** | **2.81×** | 无哨兵码 | 强拦截拒绝规则候选 |
+| 低税负 + 中低杠杆（`<= 0.0226` 且 `<= 0.1749`） | 2,020 | 10.1% | 235 | 11.63% | 1.56× | `tax=-999` 785 户；`level<0` 1,521 户 | 拆出缺失分支后人工复核 |
+| 中低税负（`(0.0226, 0.0299]`） | 6,028 | 30.1% | 485 | 8.05% | 1.08× | `level<0` 1,884 户 | 观察定价 / 结合评分卡 |
+| 较高税负（`> 0.0299`） | 9,678 | 48.4% | 294 | **3.04%** | **0.41×** | `level<0` 4,290 户 | 优质准入通过 |
+
+1. **强拦截规则**：`tax_burden_12m <= 0.0226` 且 `income_level_12m > 0.1749`（低综合税负叠加上高收入负债杠杆）客群违约率高达 **20.93%**（Lift = `2.81×`），且完全不含哨兵码干扰，适合作为硬性准入拒绝或高风险降额规则；
+2. **哨兵码工程排坑**：`tax_burden_12m <= 0.0226` 且 `income_level_12m <= 0.1749` 叶节点混入了 `785` 户 `tax_burden_12m == -999`（无本行回款流水）企业与 `1,521` 户负哨兵码杠杆企业。在规则引擎上线前，必须显式先剥离 `-999 / -998 / -997` 哨兵码（或在建模时用 `.mask(X.isin(SPECIAL))` 还原为 `NaN` 交给支持缺失分支的树模型），防止数据缺失客户被误归为低税负/低杠杆。例如将哨兵码还原为 `NaN` 后重新拟合 `max_depth=2` 树，根节点切点收敛至 `tax_burden_12m <= 0.0216`（违约率 **`19.67%`**），其余两档为 `(0.0216, 0.0299]`（**`8.42%`**）与 `> 0.0299`（**`3.04%`**）；
+3. **细分风险分层**：高税负稳定经营客群（`tax_burden_12m > 0.0299`）占比近半（`48.4%`），违约率仅 **3.04%**，可给予自动化审批与差异化利率优惠。
 
 ## 3. 规则模型评估与监控要点
 
 ### 3.1 规则选取原则
 
 1. **业务经济含义明确**：入模规则变量必须具备清晰、可解释的风险逻辑；
-2. **阈值符合直觉且具备因果性**：尽量将算法切点取整为符合业务常识的整数阈值（例如 `PAY_0 >= 1`、`PAY_AMT2 <= 1500`），避免因统计巧合产生不可解释的脆弱切点。
+2. **阈值符合直觉且具备因果性**：上线时可将算法切点规整为便于业务沟通的阈值（例如综合税负率 `tax_burden_12m <= 0.023`、收入负债杠杆率 `income_level_12m > 0.17`），并核验规整前后的违约率与命中率变化，避免因统计巧合产生脆弱切点。
 
 ### 3.2 规则上线前必查分析
 
@@ -181,6 +236,5 @@ flowchart LR
 
 ## 参考资料
 
-1. [UCI Default of Credit Card Clients Data Set](https://archive.ics.uci.edu/ml/datasets/default+of+credit+card+clients)
-2. [决策树生成信贷规则（原专栏整理）](https://zhuanlan.zhihu.com/p/434094403)
-3. [决策树与 Jupyter 小部件的交互式可视化](https://blog.csdn.net/weixin_30241919/article/details/96558386)
+1. [决策树生成信贷规则（原专栏整理）](https://zhuanlan.zhihu.com/p/434094403)
+2. 仓库端到端合成小微企业面板数据演示：`scripts/sme_end_to_end_demo.py`
