@@ -5,6 +5,9 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  schedule:
+    # Weekly Monday 03:00 UTC (11:00 CST) external link audit
+    - cron: "0 3 * * 1"
 
 concurrency:
   group: docs-${{ github.ref }}
@@ -12,6 +15,7 @@ concurrency:
 
 jobs:
   build:
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -25,11 +29,160 @@ jobs:
       - name: Install documentation dependencies
         run: uv sync --group docs --no-install-project
 
+      - name: Verify Python code blocks and PNG image assets
+        run: |
+          uv run --no-project -- python - <<'PY'
+          import pathlib
+          import re
+          import sys
+          import textwrap
+
+          PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
+          docs_dir = pathlib.Path("docs")
+          img_dir = docs_dir / "img"
+          md_files = sorted(docs_dir.rglob("*.md"))
+          errors = []
+
+          fence_re = re.compile(r"^(?P<indent>[ \t]*)(?P<fence>`{3,}|~{3,}|:{3,})(?P<info>[^\n]*)$")
+          img_directive_re = re.compile(r"^\{(?P<kind>image|figure)\}[ \t]+(?P<target>\S+)$")
+          md_img_re = re.compile(r"!\[(?P<alt>[^\]]*)\]\((?P<target>[^)\s]+)")
+
+          def resolve_target(md_path: pathlib.Path, target: str) -> pathlib.Path:
+              if target.startswith("/"):
+                  return (docs_dir / target.lstrip("/")).resolve()
+              return (md_path.parent / target).resolve()
+
+          py_block_count = 0
+          directive_count = 0
+          referenced_with_alt = set()
+
+          for md_path in md_files:
+              lines = md_path.read_text(encoding="utf-8").splitlines()
+              open_containers = []
+              i = 0
+              while i < len(lines):
+                  m = fence_re.match(lines[i])
+                  if m:
+                      fence_char = m.group("fence")[0]
+                      fence_len = len(m.group("fence"))
+                      info = m.group("info").strip()
+
+                      # Closing fence for an open container directive (e.g. :::{note}, ::::{tab-item})
+                      if (
+                          not info
+                          and open_containers
+                          and open_containers[-1][0] == fence_char
+                          and fence_len >= open_containers[-1][1]
+                      ):
+                          open_containers.pop()
+                          i += 1
+                          continue
+
+                      # MyST {image} or {figure} directive
+                      im = img_directive_re.match(info) if fence_char in ("`", ":") else None
+                      if im:
+                          directive_count += 1
+                          start_line = i + 1
+                          kind = im.group("kind")
+                          target = im.group("target")
+                          close_re = re.compile(rf"^[ \t]*{re.escape(fence_char)}{{{fence_len},}}[ \t]*$")
+                          body = []
+                          i += 1
+                          while i < len(lines) and not close_re.match(lines[i]):
+                              body.append(lines[i])
+                              i += 1
+                          has_alt = any(re.match(r"^[ \t]*:alt:[ \t]*\S+", ln) for ln in body)
+                          if not has_alt:
+                              errors.append(f"Missing :alt: on {{{kind}}} {target} in {md_path}:{start_line}")
+                          if not re.match(r"^https?://", target):
+                              resolved = resolve_target(md_path, target)
+                              if not resolved.is_file():
+                                  errors.append(f"Broken image target {target} in {md_path}:{start_line}")
+                              elif has_alt:
+                                  referenced_with_alt.add(resolved)
+                          i += 1
+                          continue
+
+                      tokens = info.split()
+                      is_code_directive = (
+                          len(tokens) >= 2
+                          and tokens[0].lower() in ("{code-block}", "{code}")
+                          and fence_char in ("`", ":")
+                      )
+
+                      # Other MyST container directives (e.g. {note}, {admonition}, {tab-item})
+                      if info.startswith("{") and not is_code_directive and fence_char in ("`", ":"):
+                          open_containers.append((fence_char, fence_len))
+                          i += 1
+                          continue
+
+                      # Code block (fenced backticks/tildes or {code-block}/{code} directive)
+                      if fence_char in ("`", "~") or is_code_directive:
+                          start_line = i + 1
+                          close_re = re.compile(rf"^[ \t]*{re.escape(fence_char)}{{{fence_len},}}[ \t]*$")
+                          body = []
+                          i += 1
+                          while i < len(lines) and not close_re.match(lines[i]):
+                              body.append(lines[i])
+                              i += 1
+                          lang = (
+                              tokens[1].lower()
+                              if is_code_directive
+                              else (tokens[0].lower() if tokens else "")
+                          )
+                          if lang in ("python", "py", "python3"):
+                              if is_code_directive:
+                                  while body and re.match(r"^[ \t]*:[A-Za-z0-9_-]+:", body[0]):
+                                      body.pop(0)
+                                  while body and not body[0].strip():
+                                      body.pop(0)
+                              code = textwrap.dedent("\n".join(body))
+                              py_block_count += 1
+                              try:
+                                  compile(code, f"{md_path}:{start_line}", "exec")
+                              except SyntaxError as exc:
+                                  errors.append(f"Python syntax error in {md_path}:{start_line}: {exc}")
+                          i += 1
+                          continue
+
+                  # Guard against raw Markdown image refs into docs/img/ bypassing :alt: directives
+                  for mm in md_img_re.finditer(lines[i]):
+                      target = mm.group("target")
+                      if not re.match(r"^https?://", target):
+                          resolved = resolve_target(md_path, target)
+                          if img_dir.resolve() in resolved.parents:
+                              errors.append(
+                                  f"Use MyST {{figure}}/{{image}} with :alt: instead of Markdown image syntax for {target} in {md_path}:{i + 1}"
+                              )
+                  i += 1
+
+          if py_block_count == 0:
+              errors.append("No Python code blocks found in docs/**/*.md")
+
+          disk_images = sorted(p.resolve() for p in img_dir.rglob("*") if p.is_file())
+          for img_path in disk_images:
+              rel = img_path.relative_to(pathlib.Path.cwd())
+              if img_path.suffix.lower() != ".png" or img_path.read_bytes()[:8] != PNG_MAGIC:
+                  errors.append(f"Not a genuine PNG file: {rel}")
+              if img_path not in referenced_with_alt:
+                  errors.append(f"Image in docs/img/ not referenced with :alt: in any doc: {rel}")
+
+          if errors:
+              for err in errors:
+                  print(f"ERROR: {err}", file=sys.stderr)
+              sys.exit(1)
+
+          print(
+              f"OK: {py_block_count} Python code blocks syntax-checked; "
+              f"{len(disk_images)} genuine PNGs in docs/img/ verified across {directive_count} :alt:-annotated directives."
+          )
+          PY
+
       - name: Build HTML documentation (strict warnings-as-errors)
         run: uv run --no-project -- sphinx-build -W -b html docs docs/_build/html
 
       - name: Publish to gh-pages
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && github.event_name != 'schedule'
         working-directory: docs/_build/html
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -41,3 +194,22 @@ jobs:
           git add -A
           git commit -q -m "Publish documentation for ${GITHUB_SHA}"
           git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gh-pages
+
+  linkcheck:
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install documentation dependencies
+        run: uv sync --group docs --no-install-project
+
+      - name: Run Sphinx external linkcheck (non-blocking)
+        run: uv run --no-project -- sphinx-build -b linkcheck docs docs/_build/linkcheck

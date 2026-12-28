@@ -29,6 +29,8 @@ extensions = [
     "sphinx_copybutton",
     "sphinx_design",
     "sphinxcontrib.mermaid",
+    "sphinx_sitemap",
+    "sphinxext.opengraph",
 ]
 
 # MyST Markdown configuration
@@ -71,6 +73,13 @@ templates_path = ["_templates"]
 html_theme = "pydata_sphinx_theme"
 html_title = "kivi-book · 中文小微风控业务知识库"
 html_baseurl = "https://gchensy.github.io/kivi-book/"
+
+# SEO & OpenGraph configuration
+sitemap_url_scheme = "{link}"
+ogp_site_url = "https://gchensy.github.io/kivi-book/"
+ogp_site_name = "kivi-book · 中文小微风控业务知识库"
+ogp_description_length = 160
+ogp_social_cards = {"enable": False}
 html_static_path = ["_static"]
 html_css_files = ["custom.css"]
 html_favicon = "_static/kivi-mark.svg"

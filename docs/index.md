@@ -48,7 +48,7 @@ html_theme.sidebar_secondary.remove: true
 
 ## 知识体系全景
 
-全库按小微信贷业务与量化风控的自然演进链路划分为五大模块，共计 32 篇专题文档，支持按业务阶段循序精读或作为一线策略/建模手册随时检索。
+全库按小微信贷业务与量化风控的自然演进链路划分为五大模块，共计 33 篇专题文档，支持按业务阶段循序精读或作为一线策略/建模手册随时检索。
 
 ::::{grid} 1 1 2 3
 :gutter: 3
@@ -82,7 +82,7 @@ html_theme.sidebar_secondary.remove: true
 :::
 
 :::{grid-item-card} 评分卡与信用评级方法论
-掌握标准信用风险建模闭环：标签定义与表现期检验、评分卡分箱与逻辑回归、拒绝推断、长期 CT 概率校准与主标尺、IFRS 9 预期信用损失（ECL）。
+掌握标准信用风险建模闭环：标签定义与表现期检验、评分卡分箱与逻辑回归、拒绝推断、长期 CT 概率校准与主标尺、IFRS 9 预期信用损失（ECL）与巴塞尔 IRB 监管资本计量。
 
 ```{rst-class} kivi-guides
 ```
@@ -93,6 +93,7 @@ html_theme.sidebar_secondary.remove: true
 - {doc}`拒绝推断 <modeling/reject_inference>`
 - {doc}`概率校准与主标尺 <modeling/calibration_and_master_scale>`
 - {doc}`预期信用损失 ECL <modeling/ecl>`
+- {doc}`巴塞尔 IRB 与资本计量 <modeling/basel_irb_capital>`
 :::
 
 :::{grid-item-card} 策略、授信额度与反欺诈
@@ -149,7 +150,7 @@ html_theme.sidebar_secondary.remove: true
 :::
 
 :::{grid-item-card} 建模与信用评级方向
-按 {doc}`data/indicator_practice` → {doc}`modeling/sample_design` → {doc}`modeling/scorecard` → {doc}`modeling/gbdt_and_shap` → {doc}`modeling/reject_inference` → {doc}`modeling/calibration_and_master_scale` → {doc}`modeling/ecl` 串联全链路建模与评级闭环。
+按 {doc}`data/indicator_practice` → {doc}`modeling/sample_design` → {doc}`modeling/scorecard` → {doc}`modeling/gbdt_and_shap` → {doc}`modeling/reject_inference` → {doc}`modeling/calibration_and_master_scale` → {doc}`modeling/ecl` → {doc}`modeling/basel_irb_capital` 串联全链路建模、评级与资本计量闭环。
 :::
 
 :::{grid-item-card} 风控策略与反欺诈方向

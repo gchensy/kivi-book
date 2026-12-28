@@ -1,6 +1,6 @@
 # 评分卡与信用评级方法论
 
-系统覆盖信用风险建模全链路方法论：从样本空间构建与表现期检验，到逻辑回归评分卡分箱、WOE、共线性筛选与分数映射，再到拒绝推断、长期中心趋势（CT）概率校准、全行主标尺设计与 IFRS 9 预期信用损失（ECL）测算。
+系统覆盖信用风险建模全链路方法论：从样本空间构建与表现期检验，到逻辑回归评分卡分箱、WOE、共线性筛选与分数映射，再到拒绝推断、长期中心趋势（CT）概率校准、全行主标尺设计、IFRS 9 预期信用损失（ECL）测算与巴塞尔内部评级法（IRB）监管资本计量。
 
 ::::{grid} 1 1 2 2
 :gutter: 3
@@ -46,6 +46,13 @@ KGB / IGB / AGB 样本概念、硬截断法与模糊展开法（Fuzzy Augmentati
 
 违约概率（PD）、循环与非循环违约敞口（EAD/CCF）、现金流折现违约损失率（LGD）与 IFRS 9 预期信用损失公式。
 :::
+
+:::{grid-item-card} 巴塞尔 IRB 与资本计量
+:link: basel_irb_capital
+:link-type: doc
+
+Vasicek 单因子模型、资产相关性与小微规模调整、期限调整、非预期损失资本要求 K 与 RWA 计量，衔接 RAROC 风险定价。
+:::
 ::::
 
 :::{note}
@@ -62,4 +69,5 @@ gbdt_and_shap
 reject_inference
 calibration_and_master_scale
 ecl
+basel_irb_capital
 ```
