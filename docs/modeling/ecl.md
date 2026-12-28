@@ -6,13 +6,40 @@
 
 **预期损失（Expected Loss，EL / ECL）**指银行或金融机构在一定时期内因借款人违约而预期可能遭受的信用损失：
 
-:::{figure} ../img/bank/expected_loss.png
-:width: 780px
-:align: center
-:alt: 预期信用损失EL等于PD乘以EAD乘以LGD测算框架图
+```mermaid
+flowchart LR
+    subgraph PD_BOX["PD：违约概率（违约的先兆）"]
+        PD1["驱动因素<br/>(信用评分 / 现金流 / 负债 / 多头)"]
+        PD2["估计方法<br/>(评分卡 / 生存模型 / 迁移矩阵)"]
+        PD3["关键口径<br/>(12M vs Lifetime / PIT vs TTC)"]
+    end
 
-预期损失（EL = PD × EAD × LGD）测算框架
-:::
+    subgraph EAD_BOX["EAD：违约风险敞口（潜在最大损失）"]
+        EAD1["非循环授信<br/>(未偿本金 + 应付利息)"]
+        EAD2["循环授信<br/>(已用余额 + CCF × 未用额度)"]
+    end
+
+    subgraph LGD_BOX["LGD：违约损失率（损失的深度）"]
+        LGD1["现金流回收<br/>(催收 / 担保 / 抵质押变现)"]
+        LGD2["扣减回收成本<br/>(直接诉讼处置 + 间接运营成本)"]
+        LGD3["折现与审慎性<br/>(EIR 折现 / 衰退期 Downturn LGD)"]
+    end
+
+    EL["预期损失<br/>EL = PD × EAD × LGD"]
+
+    subgraph USE["核心管理应用"]
+        U1["风险定价底线"]
+        U2["IFRS 9 减值拨备<br/>(多期折现 ECL)"]
+        U3["巴塞尔 IRB 资本<br/>与经济资本管理"]
+    end
+
+    PD_BOX --> EL
+    EAD_BOX --> EL
+    LGD_BOX --> EL
+    EL --> U1
+    EL --> U2
+    EL --> U3
+```
 
 单期基础计算公式为：
 
