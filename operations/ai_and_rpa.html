@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+
+
+<html lang="zh-CN" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta property="og:title" content="AI 与 RPA 在票税贷中的应用" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://gchensy.github.io/kivi-book/operations/ai_and_rpa.html" />
+<meta property="og:site_name" content="kivi-book · 中文小微风控业务知识库" />
+<meta property="og:description" content="厘清小微票税贷场景中 RPA（机器人流程自动化）与 AI（机器学习、多模态文档理解及大语言模型）的能力边界、数据结构、合规演进路线及融合落地方向。 1. RPA 的演进阶段与票税贷定位:**RPA（Robotic Process Automation，机器人流程自动化）**本身属于规则驱动的流程自动化技术，并不等..." />
+<meta name="description" content="厘清小微票税贷场景中 RPA（机器人流程自动化）与 AI（机器学习、多模态文档理解及大语言模型）的能力边界、数据结构、合规演进路线及融合落地方向。 1. RPA 的演进阶段与票税贷定位:**RPA（Robotic Process Automation，机器人流程自动化）**本身属于规则驱动的流程自动化技术，并不等..." />
+
+    <title>AI 与 RPA 在票税贷中的应用 &#8212; kivi-book · 中文小微风控业务知识库</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=023eeabe" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
+
+    <script src="../_static/documentation_options.js?v=b5f389fc"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=fd10adb8"></script>
+    <script src="../_static/translations.js?v=540d3cec"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script type="module">import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.12.1/dist/mermaid.esm.min.mjs";
+
+
+
+
+
+const initStyles = () => {
+    const defaultStyle = document.createElement('style');
+    defaultStyle.textContent = "pre.mermaid {\n    /* Same as .mermaid-container > pre */\n    display: block;\n    width: 100%;\n}\n\npre.mermaid > svg {\n    /* Same as .mermaid-container > pre > svg */\n    height: 500px;\n    width: 100%;\n    max-width: 100% !important;\n}";
+    document.head.appendChild(defaultStyle);
+
+    const fullscreenStyle = document.createElement('style');
+    fullscreenStyle.textContent = ".mermaid-container {\n    position: relative;\n    display: flex;\n    flex-direction: row;\n    width: 100%;\n}\n\n.mermaid-container > pre {\n    display: block;\n    width: 100%;\n}\n\n.mermaid-container > pre > svg {\n    height: 500px;\n    width: 100%;\n    max-width: 100% !important;\n}\n\n.mermaid-fullscreen-btn {\n    position: absolute;\n    width: 28px;\n    height: 28px;\n    background: rgba(255, 255, 255, 0.95);\n    border: 1px solid rgba(0, 0, 0, 0.3);\n    border-radius: 4px;\n    cursor: pointer;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    transition: all 0.2s;\n    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);\n    font-size: 14px;\n    line-height: 1;\n    padding: 0;\n    color: #333;\n}\n\n.mermaid-fullscreen-btn:hover {\n    opacity: 100% !important;\n    background: rgba(255, 255, 255, 1);\n    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);\n    transform: scale(1.1);\n}\n\n.mermaid-fullscreen-btn.dark-theme {\n    background: rgba(50, 50, 50, 0.95);\n    border: 1px solid rgba(255, 255, 255, 0.3);\n    color: #e0e0e0;\n}\n\n.mermaid-fullscreen-btn.dark-theme:hover {\n    background: rgba(60, 60, 60, 1);\n    box-shadow: 0 3px 10px rgba(255, 255, 255, 0.2);\n}\n\n.mermaid-fullscreen-modal {\n    display: none;\n    position: fixed !important;\n    top: 0 !important;\n    left: 0 !important;\n    width: 95vw;\n    height: 100vh;\n    background: rgba(255, 255, 255, 0.98);\n    z-index: 9999;\n    padding: 20px;\n    overflow: auto;\n}\n\n.mermaid-fullscreen-modal.dark-theme {\n    background: rgba(0, 0, 0, 0.98);\n}\n\n.mermaid-fullscreen-modal.active {\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen {\n    position: relative;\n    width: 95vw;\n    height: 90vh;\n    max-width: 95vw;\n    max-height: 90vh;\n    background: white;\n    border-radius: 8px;\n    padding: 20px;\n    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);\n    overflow: auto;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen.dark-theme {\n    background: #1a1a1a;\n    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);\n}\n\n.mermaid-container-fullscreen pre.mermaid {\n    width: 100%;\n    height: 100%;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen .mermaid svg {\n    height: 100% !important;\n    width: 100% !important;\n    cursor: grab;\n}\n\n.mermaid-fullscreen-close {\n    position: fixed !important;\n    top: 20px !important;\n    right: 20px !important;\n    width: 40px;\n    height: 40px;\n    background: rgba(255, 255, 255, 0.95);\n    border: 1px solid rgba(0, 0, 0, 0.2);\n    border-radius: 50%;\n    cursor: pointer;\n    z-index: 10000;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);\n    transition: all 0.2s;\n    font-size: 24px;\n    line-height: 1;\n    color: #333;\n}\n\n.mermaid-fullscreen-close:hover {\n    background: white;\n    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);\n    transform: scale(1.1);\n}\n\n.mermaid-fullscreen-close.dark-theme {\n    background: rgba(50, 50, 50, 0.95);\n    border: 1px solid rgba(255, 255, 255, 0.2);\n    color: #e0e0e0;\n}\n\n.mermaid-fullscreen-close.dark-theme:hover {\n    background: rgba(60, 60, 60, 1);\n    box-shadow: 0 6px 16px rgba(255, 255, 255, 0.2);\n}\n\n.mermaid-fullscreen-modal .mermaid-fullscreen-btn {\n    display: none !important;\n}";
+    document.head.appendChild(fullscreenStyle);
+}
+
+// Detect if page has dark background
+const isDarkTheme = () => {
+    // We use a set of heuristics:
+    // 1. Check for common dark mode classes or attributes
+    // 2. Check computed background color brightness
+    if (document.documentElement.classList.contains('dark') ||
+        document.documentElement.getAttribute('data-theme') === 'dark' ||
+        document.body.classList.contains('dark') ||
+        document.body.getAttribute('data-theme') === 'dark') {
+        // console.log("Dark theme detected via class/attribute");
+        return true;
+    }
+    if (document.documentElement.classList.contains('light') ||
+        document.documentElement.getAttribute('data-theme') === 'light' ||
+        document.body.classList.contains('light') ||
+        document.body.getAttribute('data-theme') === 'light') {
+        // console.log("Light theme detected via class/attribute");
+        return false;
+    }
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        // console.log("Dark theme detected via prefers-color-scheme");
+        return true;
+    }
+    const bgColor = window.getComputedStyle(document.body).backgroundColor;
+    const match = bgColor.match(/rgb\((\d+),\s*(\d+),\s*(\d+)/);
+    if (match) {
+        const r = parseInt(match[1]);
+        const g = parseInt(match[2]);
+        const b = parseInt(match[3]);
+        const brightness = (r * 299 + g * 587 + b * 114) / 1000;
+        // console.log("Background color brightness:", brightness);
+        return brightness < 128;
+    }
+    // console.log("No dark or light theme detected, defaulting to light theme");
+    return false;
+};
+
+let darkTheme = isDarkTheme();
+let modal = null;
+let modalContent = null;
+let previousScrollOffset = [window.scrollX, window.scrollY];
+let _lazyObserver = null;
+let _renderQueue = Promise.resolve();
+let closeModal = () => {};
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal?.classList.contains('active')) {
+        closeModal();
+    }
+});
+
+// Apply d3 zoom to each SVG. Idempotent: an SVG already wrapped is skipped,
+// so this is safe to call both for the initial batch and for diagrams that
+// render lazily once they become visible.
+const addZoomToSvgs = (svgs) => {
+    svgs.each(function() {
+        if (this.getAttribute('data-zoom-applied') === 'true') return;
+        var svg = d3.select(this);
+        svg.html("<g class='wrapper'>" + svg.html() + "</g>");
+        var inner = svg.select("g");
+        var zoom = d3.zoom().on("zoom", function(event) {
+            inner.attr("transform", event.transform);
+        });
+        svg.call(zoom);
+        this.setAttribute('data-zoom-applied', 'true');
+    });
+};
+
+const runMermaid = async (rerun) => {
+    console.log("Running mermaid diagrams, rerun =", rerun);
+    // clear all existing mermaid charts
+    let all_mermaids = document.querySelectorAll(".mermaid");
+
+    if (rerun) {
+        // Disconnect any previous lazy rendering observer
+        if (_lazyObserver) {
+            _lazyObserver.disconnect();
+            _lazyObserver = null;
+        }
+
+        all_mermaids.forEach((el) => {
+            el.removeAttribute('data-mermaid-deferred');
+            el.removeAttribute('data-mermaid-render-failed');
+            if(!el.hasAttribute("data-original-code")) {
+                // store original code
+                // console.log(`Storing original code for first run: `, el.innerHTML);
+                el.setAttribute('data-original-code', el.innerHTML);
+            }
+            if(el.getAttribute("data-processed") === "true") {
+                // remove and restore original
+                el.removeAttribute("data-processed");
+                // console.log(`Restoring original code for re-run: `, el.getAttribute('data-original-code'));
+                el.innerHTML = el.getAttribute('data-original-code');
+            } else {
+                // store original code
+                // console.log(`Storing original code for re-run: `, el.innerHTML);
+                el.setAttribute('data-original-code', el.innerHTML);
+            }
+        });
+
+        // Separate visible and hidden elements. Mermaid's layout engine measures
+        // text dimensions via the DOM, which fails for elements hidden by a parent
+        // (e.g., Reveal.js non-active slides, sphinx-design unopened tabs),
+        // producing broken SVGs. Render visible elements now, defer hidden ones.
+        const visible = [];
+        const hidden = [];
+        all_mermaids.forEach((el) => {
+            // offsetParent is null for display:none ancestors.
+            // getClientRects().length > 0 catches position:fixed elements
+            // (which also have null offsetParent but are still visible).
+            if (el.offsetParent !== null || el.getClientRects().length > 0) {
+                visible.push(el);
+            } else {
+                hidden.push(el);
+                el.setAttribute('data-mermaid-deferred', 'true');
+            }
+        });
+
+        if (visible.length > 0) {
+            try {
+                await mermaid.run({ nodes: visible });
+            } catch (e) {
+                console.error("Mermaid rendering failed:", e);
+            }
+        }
+
+        // Lazily render hidden elements when they become visible.
+        // Uses a promise chain (_renderQueue) to serialize rendering,
+        // since IntersectionObserver may report multiple entries at once
+        // and mermaid.run() is not safe to call concurrently.
+        if (hidden.length > 0) {
+            if (typeof IntersectionObserver === 'undefined') {
+                console.warn("IntersectionObserver not available; hidden mermaid diagrams will not render.");
+            } else {
+                _renderQueue = Promise.resolve();
+                _lazyObserver = new IntersectionObserver((entries) => {
+                    for (const entry of entries) {
+                        if (entry.isIntersecting && entry.target.getAttribute("data-processed") !== "true") {
+                            _lazyObserver.unobserve(entry.target);
+                            const el = entry.target;
+                            _renderQueue = _renderQueue.then(async () => {
+                                try {
+                                    await mermaid.run({ nodes: [el] });
+                                    el.removeAttribute('data-mermaid-deferred');
+                                    // Apply zoom to the now-rendered diagram, matching
+                                    // the decoration visible diagrams receive.
+                                    if (false) {
+                                        addZoomToSvgs(d3.selectAll("").select(function() {
+                                            return this.querySelector("svg");
+                                        }));
+                                    }
+                                } catch (e) {
+                                    console.error("Mermaid deferred rendering failed:", e);
+                                    el.removeAttribute('data-mermaid-deferred');
+                                    el.setAttribute('data-mermaid-render-failed', 'true');
+                                }
+                            });
+                        }
+                    }
+                });
+                hidden.forEach((el) => _lazyObserver.observe(el));
+            }
+        }
+    }
+
+    all_mermaids = document.querySelectorAll(".mermaid");
+    // Exclude deferred (hidden) and render-failed elements from completion checks
+    const mermaids_active = document.querySelectorAll(".mermaid:not([data-mermaid-deferred]):not([data-mermaid-render-failed])");
+    const mermaids_processed = document.querySelectorAll(".mermaid:not([data-mermaid-deferred]):not([data-mermaid-render-failed])[data-processed='true']");
+
+    if (false) {
+        const mermaids_to_add_zoom = 0 === -1 ? mermaids_active.length : 0;
+        if(mermaids_to_add_zoom > 0) {
+            var svgs = d3.selectAll("").select(function() {
+                return this.querySelector("svg");
+            });
+            // Wait until every active (visible) diagram has rendered. Deferred
+            // diagrams are excluded, so a fixed d3_node_count that counts a
+            // hidden diagram no longer loops forever waiting for its SVG.
+            if(mermaids_active.length !== mermaids_processed.length) {
+                setTimeout(() => runMermaid(false), 200);
+                return;
+            }
+            addZoomToSvgs(svgs);
+        }
+    } else if(mermaids_active.length !== mermaids_processed.length) {
+        // Wait for mermaid to process all diagrams
+        setTimeout(() => runMermaid(false), 200);
+        return;
+    }
+
+    // Stop here if not adding fullscreen capability
+    if (!true) return;
+
+    if (modal !== null ) {
+        // Destroy existing modal
+        modal.remove();
+        modal = null;
+        modalContent = null;
+    }
+
+    modal = document.createElement('div');
+    modal.className = 'mermaid-fullscreen-modal' + (darkTheme ? ' dark-theme' : '');
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-label', 'Fullscreen diagram viewer');
+    modal.innerHTML = `
+        <button class="mermaid-fullscreen-close${darkTheme ? ' dark-theme' : ''}" aria-label="Close fullscreen">✕</button>
+        <div class="mermaid-container-fullscreen${darkTheme ? ' dark-theme' : ''}"></div>
+    `;
+    document.body.appendChild(modal);
+
+    modalContent = modal.querySelector('.mermaid-container-fullscreen');
+    const closeBtn = modal.querySelector('.mermaid-fullscreen-close');
+
+    closeModal = () => {
+        modal.classList.remove('active');
+        modalContent.innerHTML = '';
+        document.body.style.overflow = ''
+        window.scrollTo({left: previousScrollOffset[0], top: previousScrollOffset[1], behavior: 'instant'});
+    };
+
+    closeBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+    });
+    document.querySelectorAll('.mermaid').forEach((mermaidDiv) => {
+        if (mermaidDiv.parentNode.classList.contains('mermaid-container') ||
+            mermaidDiv.closest('.mermaid-fullscreen-modal')) {
+            // Already processed, adjust button class if needed
+            const existingBtn = mermaidDiv.parentNode.querySelector('.mermaid-fullscreen-btn');
+            if (existingBtn) {
+                existingBtn.className = 'mermaid-fullscreen-btn' + (darkTheme ? ' dark-theme' : '');
+            }
+            return;
+        }
+
+        const container = document.createElement('div');
+        container.className = 'mermaid-container';
+        mermaidDiv.parentNode.insertBefore(container, mermaidDiv);
+        container.appendChild(mermaidDiv);
+
+        const fullscreenBtn = document.createElement('button');
+        fullscreenBtn.className = 'mermaid-fullscreen-btn' + (darkTheme ? ' dark-theme' : '');
+        fullscreenBtn.setAttribute('aria-label', 'View diagram in fullscreen');
+        fullscreenBtn.textContent = "\u26f6";
+        fullscreenBtn.style.opacity = "50%";
+
+        // Calculate dynamic position based on diagram's margin and padding
+        const diagramStyle = window.getComputedStyle(mermaidDiv);
+        const marginTop = parseFloat(diagramStyle.marginTop) || 0;
+        const marginRight = parseFloat(diagramStyle.marginRight) || 0;
+        const paddingTop = parseFloat(diagramStyle.paddingTop) || 0;
+        const paddingRight = parseFloat(diagramStyle.paddingRight) || 0;
+        fullscreenBtn.style.top = `${marginTop + paddingTop + 4}px`;
+        fullscreenBtn.style.right = `${marginRight + paddingRight + 4}px`;
+
+        fullscreenBtn.addEventListener('click', () => {
+            previousScrollOffset = [window.scrollX, window.scrollY];
+            const clone = mermaidDiv.cloneNode(true);
+            modalContent.innerHTML = '';
+            modalContent.appendChild(clone);
+
+            const svg = clone.querySelector('svg');
+            if (svg) {
+                svg.removeAttribute('width');
+                svg.removeAttribute('height');
+                svg.style.width = '100%';
+                svg.style.height = 'auto';
+                svg.style.maxWidth = '100%';
+                svg.style.display = 'block';
+
+                if (false) {
+                    setTimeout(() => {
+                        const g = svg.querySelector('g');
+                        if (g) {
+                            var svgD3 = d3.select(svg);
+                            svgD3.html("<g class='wrapper'>" + svgD3.html() + "</g>");
+                            var inner = svgD3.select("g");
+                            var zoom = d3.zoom().on("zoom", function(event) {
+                                inner.attr("transform", event.transform);
+                            });
+                            svgD3.call(zoom);
+                        }
+                    }, 100);
+                }
+            }
+
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        });
+        container.appendChild(fullscreenBtn);
+    });
+};
+
+
+
+const load = async () => {
+    initStyles();
+
+
+    await runMermaid(true);
+
+    const reRunIfThemeChanges = async () => {
+        const newDarkTheme = isDarkTheme();
+        if (newDarkTheme !== darkTheme) {
+            darkTheme = newDarkTheme;
+            console.log("Theme change detected, re-running mermaid with", darkTheme ? "dark" : "default", "theme");
+            await mermaid.initialize(
+                {...{"startOnLoad": false},
+                ...{ darkMode: darkTheme, theme: darkTheme ? "dark" : "default" },
+                }
+            );
+            await runMermaid(true);
+        }
+    };
+
+    // Update theme classes when theme changes
+    const themeObserver = new MutationObserver(reRunIfThemeChanges);
+    themeObserver.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['class', 'style', 'data-theme']
+    });
+    themeObserver.observe(document.body, {
+        attributes: true,
+        attributeFilter: ['class', 'style', 'data-theme']
+    });
+};
+
+
+
+
+
+console.log("Initializing mermaid with", darkTheme ? "dark" : "default", "theme");
+mermaid.initialize(
+    {...{"startOnLoad": false},
+    ...{ darkMode: darkTheme, theme: darkTheme ? "dark" : "default" },
+    }
+);
+
+window.addEventListener("load", load);
+window.runMermaid = runMermaid;</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'operations/ai_and_rpa';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="canonical" href="https://gchensy.github.io/kivi-book/operations/ai_and_rpa.html" />
+    <link rel="icon" href="../_static/kivi-mark.svg"/>
+    <link rel="index" title="索引" href="../genindex.html" />
+    <link rel="search" title="搜索" href="../search.html" />
+    <link rel="next" title="隐私计算、数据合成与小微风控新场景" href="new_scenarios.html" />
+    <link rel="prev" title="信贷产品盈利分析" href="profitability_analysis.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="zh-CN"/>
+  <meta name="docsearch:version" content="0.1.0" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">跳转至主要内容</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>回到顶部</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="版本警告"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="网页导航" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class=" navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../_static/kivi-mark.svg" class="logo__image only-light" alt="kivi-book · 中文小微风控业务知识库"/>
+    <img src="../_static/kivi-mark.svg" class="logo__image only-dark pst-js-only" alt="kivi-book · 中文小微风控业务知识库"/>
+  
+  
+    <p class="title logo__title">kivi-book</p>
+  
+</a></div>
+    
+      <div class="navbar-item"><span class="kivi-version" title="kivi-book · 中文小微风控业务知识库 v0.1.0">v0.1.0</span></div>
+    
+  </div>
+  
+  <div class=" navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../intro/index.html">
+    入门与业务全景
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../data/index.html">
+    数据源与小微指标体系
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../modeling/index.html">
+    评分卡与信用评级方法论
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../strategy/index.html">
+    策略、授信额度与反欺诈
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    贷后、监控与盈利分析
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="搜索" aria-label="搜索" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">搜索</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="亮色"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="暗色"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>亮色</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>暗色</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi-book" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi" title="kivi 工具包" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-cube fa-lg" aria-hidden="true"></i><span class="visually-hidden">kivi 工具包</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="搜索" aria-label="搜索" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">搜索</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="当前页面" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../intro/index.html">
+    入门与业务全景
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../data/index.html">
+    数据源与小微指标体系
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../modeling/index.html">
+    评分卡与信用评级方法论
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../strategy/index.html">
+    策略、授信额度与反欺诈
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    贷后、监控与盈利分析
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="亮色"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="暗色"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>亮色</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>暗色</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi-book" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi" title="kivi 工具包" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-cube fa-lg" aria-hidden="true"></i><span class="visually-hidden">kivi 工具包</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="章节导航">
+  <p class="bd-links__title" role="heading" aria-level="1">章节导航</p>
+  <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="post_loan_collection.html">贷后催收策略与 C 卡</a></li>
+<li class="toctree-l1"><a class="reference internal" href="model_monitoring.html">评分卡模型监控与主标尺检验</a></li>
+<li class="toctree-l1"><a class="reference internal" href="monitoring_reports.html">风控监控报表体系（15 套核心报表）</a></li>
+<li class="toctree-l1"><a class="reference internal" href="profitability_analysis.html">信贷产品盈利分析</a></li>
+<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">AI 与 RPA 在票税贷中的应用</a></li>
+<li class="toctree-l1"><a class="reference internal" href="new_scenarios.html">隐私计算、数据合成与小微风控新场景</a></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../index.html" class="nav-link" aria-label="初始页面">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="index.html" class="nav-link">贷后、监控与盈利分析</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">AI 与 RPA 在票税贷中的应用</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="ai-rpa">
+<span id="ai-与-rpa-在票税贷中的应用"></span><h1>AI 与 RPA 在票税贷中的应用<a class="headerlink" href="#ai-rpa" title="链接到此标题。">#</a></h1>
+<blockquote>
+<div><p>厘清小微票税贷场景中 RPA（机器人流程自动化）与 AI（机器学习、多模态文档理解及大语言模型）的能力边界、数据结构、合规演进路线及融合落地方向。</p>
+</div></blockquote>
+<section id="rpa">
+<span id="1-rpa-的演进阶段与票税贷定位"></span><h2>1. RPA 的演进阶段与票税贷定位<a class="headerlink" href="#rpa" title="链接到此标题。">#</a></h2>
+<p>**RPA（Robotic Process Automation，机器人流程自动化）**本身属于规则驱动的流程自动化技术，并不等同于 AI。回顾其发展历程，可分为四个演进阶段：</p>
+<section id="rpa-1-0">
+<span id="rpa-10单点桌面业务自动化"></span><h3>RPA 1.0：单点桌面业务自动化<a class="headerlink" href="#rpa-1-0" title="链接到此标题。">#</a></h3>
+<p>覆盖单岗位桌面软件的机械重复操作，但难以串联多部门形成端到端闭环。</p>
+</section>
+<section id="rpa-2-0">
+<span id="rpa-20跨部门端到端自动化"></span><h3>RPA 2.0：跨部门端到端自动化<a class="headerlink" href="#rpa-2-0" title="链接到此标题。">#</a></h3>
+<p>部署于虚拟机（VM）集群，支持 7×24 小时编排调度与集中监控，但仍依赖人工维护既定流程规则。</p>
+</section>
+<section id="rpa-3-0-rpa">
+<span id="rpa-30rpa上云"></span><h3>RPA 3.0：RPA「上云」<a class="headerlink" href="#rpa-3-0-rpa" title="链接到此标题。">#</a></h3>
+<p>以云服务与 SaaS 形态交付，具备动态负载均衡与标准化工作流能力；但在面对非结构化文档与页面结构突变时依然脆弱。</p>
+</section>
+<section id="rpa-4-0-ai-rpa">
+<span id="rpa-40ai--rpa智能自动化"></span><h3>RPA 4.0：AI + RPA（智能自动化）<a class="headerlink" href="#rpa-4-0-ai-rpa" title="链接到此标题。">#</a></h3>
+<p>深度融合 OCR、NLP、机器学习与大模型，具备非结构化单据理解、异常自动修复与辅助风控决策能力。</p>
+<p>早期小微票税贷中的 RPA 采数多处于 2.0～3.0 阶段，典型执行链路为：<code class="docutils literal notranslate"><span class="pre">客户强授权</span> <span class="pre">→</span> <span class="pre">自动登录</span> <span class="pre">→</span> <span class="pre">数据采集</span> <span class="pre">→</span> <span class="pre">报文/页面解析</span> <span class="pre">→</span> <span class="pre">结构化落库</span></code>。由于全国 36 个省市税务局系统页面与报文格式不定期升级，纯 RPA 方案需持续投入后台运维以修复解析脚本，否则极易引发特征空值与模型漂移。</p>
+<pre  class="mermaid">
+        flowchart LR
+    subgraph AUTH[&quot;1. 合规授权与接入&quot;]
+        A1[&quot;主体强授权&lt;br/&gt;(法人核验 / 电子签章)&quot;]
+        A2[&quot;银税直连 API / 持牌征信通道&lt;br/&gt;(替代高脆弱纯 RPA 抓屏)&quot;]
+    end
+
+    subgraph DATA[&quot;2. 结构化与非结构化采集&quot;]
+        D1[&quot;结构化数据&lt;br/&gt;(增值税 / 发票 / 财报三表)&quot;]
+        D2[&quot;非结构化单据&lt;br/&gt;(流水 PDF / 合同 / 舆情司法文本)&quot;]
+    end
+
+    subgraph AI[&quot;3. RPA 4.0（AI + RPA 智能融合）&quot;]
+        I1[&quot;RPA 规则编排与自动落库&lt;br/&gt;(格式校验 / 跨表入仓)&quot;]
+        I2[&quot;多模态 OCR / NLP / LLM&lt;br/&gt;(表格抽取 / 风险疑点摘要)&quot;]
+    end
+
+    subgraph APP[&quot;4. 风控应用闭环&quot;]
+        O1[&quot;税-票-财三表勾稽核验&quot;]
+        O2[&quot;特征衍生与信用评分&lt;br/&gt;(A / B 卡与反欺诈)&quot;]
+        O3[&quot;智能尽调初稿与催收质检&quot;]
+    end
+
+    A1 --&gt; A2
+    A2 --&gt; D1
+    A2 --&gt; D2
+    D1 --&gt; I1
+    D2 --&gt; I2
+    I1 --&gt; O1
+    I2 --&gt; O1
+    O1 --&gt; O2
+    I2 --&gt; O3
+    </pre></section>
+</section>
+<section id="id1">
+<span id="2-票税贷采集的核心数据结构"></span><h2>2. 票税贷采集的核心数据结构<a class="headerlink" href="#id1" title="链接到此标题。">#</a></h2>
+<p>结构化落库的财税票数据主要涵盖<strong>税务、发票、财务</strong>三大模块：</p>
+<section id="id2">
+<span id="21-税务数据"></span><h3>2.1 税务数据<a class="headerlink" href="#id2" title="链接到此标题。">#</a></h3>
+<ul class="simple">
+<li><p><strong>纳税基本信息</strong>：公司登记信息、纳税信用等级（A/B/M/C/D）、税务登记变更记录、投资与股东信息；</p></li>
+<li><p><strong>申报缴款信息</strong>：一般纳税人增值税申报表明细、小规模纳税人增值税申报表明细、企业所得税月（季）度及年度申报表、社保申报表、完税证明及历史申报修改记录；</p></li>
+<li><p><strong>纳税风险信息</strong>：欠税公告、税务稽查文书、税收违法违章记录。</p></li>
+</ul>
+<p>以最核心的《增值税及附加税费申报表（一般纳税人适用）》主表为例，下表列出按「<strong>4 大税法类别 × 一般项目/即征即退项目</strong>」构成的<strong>八大项销售额</strong>核心结构（同时包含本月数与本年累计数，合计构成当期应税销售额，详见 <a class="reference internal" href="../data/tax_data.html"><span class="doc">税务数据与应用</span></a>）：</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-center"><p>主表栏次</p></th>
+<th class="head text-left"><p>销售额大类</p></th>
+<th class="head text-center"><p>一般项目（本月 / 累计）</p></th>
+<th class="head text-center"><p>即征即退项目（本月 / 累计）</p></th>
+<th class="head text-left"><p>核心风控校验要点</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-center"><p><strong>1</strong></p></td>
+<td class="text-left"><p><strong>按适用税率计税销售额</strong>（含 2 应税货物、3 应税劳务、4 纳税检查调整）</p></td>
+<td class="text-center"><p>第 1 项</p></td>
+<td class="text-center"><p>第 5 项</p></td>
+<td class="text-left"><p>主营业务核心口径；核对与同期有效销项专票/普票匹配度</p></td>
+</tr>
+<tr class="row-odd"><td class="text-center"><p><strong>5</strong></p></td>
+<td class="text-left"><p><strong>按简易计税办法计算的销售额</strong>（含 6 纳税检查调整）</p></td>
+<td class="text-center"><p>第 2 项</p></td>
+<td class="text-center"><p>第 6 项</p></td>
+<td class="text-left"><p>核查是否符合建筑、交通、租赁等法定简易计税适用范围</p></td>
+</tr>
+<tr class="row-even"><td class="text-center"><p><strong>7</strong></p></td>
+<td class="text-left"><p><strong>免、抵、退办法出口销售额</strong></p></td>
+<td class="text-center"><p>第 3 项</p></td>
+<td class="text-center"><p>第 7 项</p></td>
+<td class="text-left"><p>须具备进出口经营范围与备案资质，防无资质虚报出口</p></td>
+</tr>
+<tr class="row-odd"><td class="text-center"><p><strong>8</strong></p></td>
+<td class="text-left"><p><strong>免税销售额</strong>（含 9 免税货物、10 免税劳务）</p></td>
+<td class="text-center"><p>第 4 项</p></td>
+<td class="text-center"><p>第 8 项</p></td>
+<td class="text-left"><p>免税收入对应进项不可抵扣，需与税收优惠备案及行业核对</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>结构化入仓时需同时保存<strong>税款所属期起止日、申报日期、更正申报标识</strong>以及上表各栏次的「本月数」与「本年累计数」，以便验证跨月累计单调性及排查申贷当日突击补报行为。</p>
+</div>
+</section>
+<section id="id3">
+<span id="22-发票数据"></span><h3>2.2 发票数据<a class="headerlink" href="#id3" title="链接到此标题。">#</a></h3>
+<p>涵盖销项发票、进项发票及机动车销售发票的<strong>开票明细表</strong>与<strong>商品明细表</strong>，完整记录每笔交易的时间、金额、税率、状态及交易对手，是分析上下游供应链稳定性与关联对倒风险的基础（详见 <a class="reference internal" href="../data/invoice_data.html"><span class="doc">发票数据与风控应用</span></a>）：</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>所属明细表</p></th>
+<th class="head text-left"><p>核心字段</p></th>
+<th class="head text-left"><p>数据类型示例</p></th>
+<th class="head text-left"><p>风控衍生与用途</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><strong>开票明细表</strong></p></td>
+<td class="text-left"><p>发票代码 / 20 位唯一发票号码（数电票）</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">VARCHAR</span></code></p></td>
+<td class="text-left"><p>发票验真、去重与唯一主键关联</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>开票明细表</strong></p></td>
+<td class="text-left"><p>发票方向（销项/进项）、发票种类（专票/普票/机动车等）</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">ENUM</span></code></p></td>
+<td class="text-left"><p>区分营收端与采购端、评估抵扣链条完整性</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>开票明细表</strong></p></td>
+<td class="text-left"><p>开票日期、开票月份</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">DATE</span></code></p></td>
+<td class="text-left"><p>构建月度开票趋势、季节性波动与近 N 月断票特征</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>开票明细表</strong></p></td>
+<td class="text-left"><p>购买方/销售方名称、纳税人识别号</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">VARCHAR</span></code></p></td>
+<td class="text-left"><p>上下游集中度、关联企业识别、黑灰名单与回流对倒检测</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>开票明细表</strong></p></td>
+<td class="text-left"><p>不含税金额、税额、价税合计</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">DECIMAL</span></code></p></td>
+<td class="text-left"><p>还原真实经营体量，与增值税主表及利润表交叉勾稽</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>开票明细表</strong></p></td>
+<td class="text-left"><p>发票状态（正常 / 作废 / 红冲 / 失控）</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">ENUM</span></code></p></td>
+<td class="text-left"><p>剔除无效票据，监测异常冲红率与虚开风险</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>商品明细表</strong></p></td>
+<td class="text-left"><p>税收分类编码、货物或应税劳务名称、规格型号</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">VARCHAR</span></code></p></td>
+<td class="text-left"><p>核对主营商品与工商经营范围一致度，识别跨行业异常走票</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>商品明细表</strong></p></td>
+<td class="text-left"><p>单位、数量、单价、明细金额、税率/征收率</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">DECIMAL</span></code></p></td>
+<td class="text-left"><p>识别单价畸高/畸低、零数量异常票与虚开拆分痕迹</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="id4">
+<span id="23-财务三大表数据"></span><h3>2.3 财务三大表数据<a class="headerlink" href="#id4" title="链接到此标题。">#</a></h3>
+<p>包括资产负债表、利润表与现金流量表。尽管小微企业自报财报质量参差不齐，但通过将财报科目与增值税申报额、开票汇总额执行**「税-票-财」三表交叉勾稽**，可高效识别虚增营收与粉饰报表行为。</p>
+<p><strong>① 资产负债表核心科目与勾稽字段结构</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>科目区块</p></th>
+<th class="head text-left"><p>关键采集字段（期初数 / 期末数）</p></th>
+<th class="head text-left"><p>核心勾稽与风控含义</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><strong>流动资产</strong></p></td>
+<td class="text-left"><p>货币资金、应收票据/应收账款、预付账款、存货、其他应收款</p></td>
+<td class="text-left"><p>衡量短期流动性；<strong>其他应收款</strong>畸高常暗示实控人抽逃资金或关联占用</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>非流动资产</strong></p></td>
+<td class="text-left"><p>固定资产原值/净值、在建工程、无形资产、长期待摊费用</p></td>
+<td class="text-left"><p>反映企业重资产属性与第二还款来源缓冲垫</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>流动负债</strong></p></td>
+<td class="text-left"><p>短期借款、应付票据/应付账款、预收账款、应交税费、其他应付款</p></td>
+<td class="text-left"><p>核查短期偿债压力；短期借款须与企业征信在贷余额核对</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>非流动负债</strong></p></td>
+<td class="text-left"><p>长期借款、应付债券、长期应付款</p></td>
+<td class="text-left"><p>评估中长期财务杠杆与资本结构稳定性</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>所有者权益</strong></p></td>
+<td class="text-left"><p>实收资本（股本）、资本公积、盈余公积、未分配利润</p></td>
+<td class="text-left"><p><strong>恒等勾稽</strong>：<code class="docutils literal notranslate"><span class="pre">资产总计</span> <span class="pre">=</span> <span class="pre">负债合计</span> <span class="pre">+</span> <span class="pre">所有者权益合计</span></code>；观察持续盈利积累或连续亏损</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>② 利润表核心科目与勾稽字段结构</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>科目层级</p></th>
+<th class="head text-left"><p>关键采集字段（本期数 / 本年累计数）</p></th>
+<th class="head text-left"><p>核心勾稽与风控含义</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><strong>收入与成本</strong></p></td>
+<td class="text-left"><p>营业收入、营业成本、税金及附加</p></td>
+<td class="text-left"><p><strong>税-票-财勾稽</strong>：营业收入与增值税年累计销售额、销项开票额交叉验证；营业成本与进项采购核对</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>期间费用</strong></p></td>
+<td class="text-left"><p>销售费用、管理费用、研发费用、财务费用</p></td>
+<td class="text-left"><p>评估经营效率；财务费用（利息支出）反推表外高息负债线索</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>营业与税前利润</strong></p></td>
+<td class="text-left"><p>营业利润、营业外收支、利润总额</p></td>
+<td class="text-left"><p>反映真实主营盈利能力，识别依赖偶发补贴或关联交易粉饰利润</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>净利润</strong></p></td>
+<td class="text-left"><p>所得税费用、<strong>净利润</strong></p></td>
+<td class="text-left"><p>企业第一还款来源基数；<strong>跨表勾稽</strong>：与资产负债表「未分配利润」变动及现金流量表「净利润」核对</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>③ 现金流量表核心科目与勾稽字段结构</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>活动分类</p></th>
+<th class="head text-left"><p>关键采集字段（本期数 / 本年累计数）</p></th>
+<th class="head text-left"><p>核心勾稽与风控含义</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><strong>经营活动现金流</strong></p></td>
+<td class="text-left"><p>销售商品收到的现金、购买商品支付的现金、支付给职工及税费、<strong>经营活动现金流净额</strong></p></td>
+<td class="text-left"><p>衡量造血能力与收入含金量（净现比 / 收现比），防范「账面盈利但现金枯竭」</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>投资活动现金流</strong></p></td>
+<td class="text-left"><p>购建固定资产/无形资产支付的现金、收回投资/投资收益现金</p></td>
+<td class="text-left"><p>识别扩产投入周期或资金外流风险</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>筹资活动现金流</strong></p></td>
+<td class="text-left"><p>取得借款收到的现金、偿还债务支付的现金、分配股利/利息支付的现金</p></td>
+<td class="text-left"><p>核验银行贷款流入/还本付息节奏，与对公流水与征信贷款发放记录匹配</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>现金净变动</strong></p></td>
+<td class="text-left"><p><strong>现金及现金等价物净增加额</strong>、期末现金余额</p></td>
+<td class="text-left"><p><strong>跨表勾稽</strong>：<code class="docutils literal notranslate"><span class="pre">期末现金及等价物</span> <span class="pre">≈</span> <span class="pre">资产负债表「货币资金」</span></code>（剔除受限资金后）</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</section>
+<section id="id5">
+<span id="3-财税票采数的合规边界与演进方向"></span><h2>3. 财税票采数的合规边界与演进方向<a class="headerlink" href="#id5" title="链接到此标题。">#</a></h2>
+<div class="admonition warning">
+<p class="admonition-title">警告</p>
+<p><strong>数据安全与合规提示</strong>：企业涉税申报与进销项发票明细属于受《数据安全法》《税收征管法》与《征信业务管理办法》严格保护的<strong>非公开企业经营与涉税商业秘密</strong>（并非「半公开数据」）。早期依赖企业账号密码模拟登录的纯 RPA 屏幕抓取方式，面临税局多因子登录拦截（App 扫码/短信动态码）与较高的合规审计风险。</p>
+</div>
+<p>当前合规落地必须严格守住三条底线并顺应行业演进：</p>
+<ol class="arabic simple">
+<li><p><strong>主体明示强授权与最小必要原则</strong>：须经企业及法定代表人身份核验与书面/电子明示授权，限定数据仅用于本笔授信审批及合规贷后管理，严禁超范围留存或挪作他用；</p></li>
+<li><p><strong>持牌通道流转</strong>：依据《征信业务管理办法》，信用信息采集、整理、保存与加工须通过具备央行备案资质的<strong>持牌企业征信机构</strong>通道合规传输；</p></li>
+<li><p><strong>从 RPA 向官方直连 API 演进</strong>：伴随全国统一电子税务局、数电票与税务总局「银税互动 / 乐企」接口的普及，金融机构正逐步以权威稳定的<strong>银税直连 API</strong> 替代脆弱的模拟登录 RPA。</p></li>
+</ol>
+</section>
+<section id="ai">
+<span id="4-ai-与大模型在小微风控中的真实结合点"></span><h2>4. AI 与大模型在小微风控中的真实结合点<a class="headerlink" href="#ai" title="链接到此标题。">#</a></h2>
+<p>RPA 解决的是「结构化流程执行」，而现代 AI（机器学习、多模态文档解析与大语言模型 LLM）解决的是「非结构化语义理解与复杂模式识别」，二者在小微信贷全链路中的典型融合场景包括：</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>业务环节</p></th>
+<th class="head text-left"><p>AI / 多模态 / LLM 核心赋能场景</p></th>
+<th class="head text-left"><p>与传统 RPA / 规则的互补价值</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><strong>贷前单据解析</strong></p></td>
+<td class="text-left"><p>银行对公流水 PDF/图片、审计财报、购销合同、抵质押权证的多模态 OCR 与表格结构化抽取</p></td>
+<td class="text-left"><p>突破固定模板限制，替代人工逐行录入非标单据</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>反欺诈与勾稽解释</strong></p></td>
+<td class="text-left"><p>自动比对工商经营范围、开票商品明细与财税申报逻辑，生成自然语言风险疑点摘要</p></td>
+<td class="text-left"><p>辅助审贷员快速定位隐蔽虚开与「税-票-财」背离</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>舆情与司法挖掘</strong></p></td>
+<td class="text-left"><p>对裁判文书、招投标公告、行业新闻执行实体关系抽取与情绪/风险事件打标</p></td>
+<td class="text-left"><p>将海量非结构化文本转化为结构化预警信号</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>智能尽调与审批助手</strong></p></td>
+<td class="text-left"><p>聚合征信、财税、关联图谱数据自动撰写小微授信尽调初稿与风控复核清单</p></td>
+<td class="text-left"><p>显著压缩大额小微贷人工复审耗时，沉淀标准化审查口径</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>贷后质检与合规监控</strong></p></td>
+<td class="text-left"><p>基于语音转写（ASR）与大模型对催收外呼录音 100% 自动合规质检，识别违规话术与客户投诉苗头</p></td>
+<td class="text-left"><p>替代低覆盖率人工抽检，守牢催收合规底线</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="id6">
+<span id="延伸阅读"></span><h2>延伸阅读<a class="headerlink" href="#id6" title="链接到此标题。">#</a></h2>
+<ul class="simple">
+<li><p>增值税八大项销售额口径与财税造假案例：参见 <a class="reference internal" href="../data/tax_data.html"><span class="doc">税务数据与应用</span></a></p></li>
+<li><p>进销项发票风控策略与数据获取方式对比：参见 <a class="reference internal" href="../data/invoice_data.html"><span class="doc">发票数据与风控应用</span></a></p></li>
+<li><p>隐私计算、数据合成与小微风控前沿场景：参见 <a class="reference internal" href="new_scenarios.html"><span class="doc">隐私计算、数据合成与小微风控新场景</span></a></p></li>
+</ul>
+</section>
+<hr class="docutils" />
+<section id="id7">
+<span id="参考资料"></span><h2>参考资料<a class="headerlink" href="#id7" title="链接到此标题。">#</a></h2>
+<ul class="simple">
+<li><p><a class="reference external" href="https://mp.weixin.qq.com/s?__biz=MzkwODQ0NDMwNg==&amp;mid=2247483671&amp;idx=1&amp;sn=46c72aaa9e15eb7219632d8121fef35f&amp;chksm=c0c896eaf7bf1ffc55b093a821180a3059e025cf515309894184820242709c6a1002e9f107a6&amp;cur_album_id=3422701629458382855&amp;scene=189#wechat_redirect">小微票税贷场景里的RPA是不是AI？</a></p></li>
+</ul>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="profitability_analysis.html"
+       title="上一页">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">上一页</p>
+        <p class="prev-next-title">信贷产品盈利分析</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="new_scenarios.html"
+       title="下一页">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">下一页</p>
+        <p class="prev-next-title">隐私计算、数据合成与小微风控新场景</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> 当前页面
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#rpa">1. RPA 的演进阶段与票税贷定位</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#rpa-1-0">RPA 1.0：单点桌面业务自动化</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#rpa-2-0">RPA 2.0：跨部门端到端自动化</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#rpa-3-0-rpa">RPA 3.0：RPA「上云」</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#rpa-4-0-ai-rpa">RPA 4.0：AI + RPA（智能自动化）</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">2. 票税贷采集的核心数据结构</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">2.1 税务数据</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">2.2 发票数据</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">2.3 财务三大表数据</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">3. 财税票采数的合规边界与演进方向</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ai">4. AI 与大模型在小微风控中的真实结合点</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">延伸阅读</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">参考资料</a></li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+
+  
+  <div class="tocsection editthispage">
+    <a href="https://github.com/gchensy/kivi-book/edit/main/docs/operations/ai_and_rpa.md">
+      <i class="fa-solid fa-pencil"></i>
+      
+      
+        
+          由 GitHub 编辑
+        
+      
+    </a>
+  </div>
+</div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2024-2026, Chensy.
+      <br/>
+    
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    由 <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.1创建。
+  </p>
+</div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

@@ -1,0 +1,4018 @@
+<!DOCTYPE html>
+
+
+<html lang="zh-CN" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta property="og:title" content="风控监控报表体系（15 套核心报表）" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://gchensy.github.io/kivi-book/operations/monitoring_reports.html" />
+<meta property="og:site_name" content="kivi-book · 中文小微风控业务知识库" />
+<meta property="og:description" content="系统梳理信贷风控日常运营与资产质量管理中最核心的 15 套监控报表模板与指标计算口径，覆盖资产经营总览、贷前批核与拒绝分析、首逾率、贷中逾期、贷后入催与回款、Vintage、风险迁徙率、规则/模型监控及渠道质量监测。本文所有报表均采用原生 Markdown 表格与 Mermaid 流程图呈现，表中数值均为 小微经..." />
+<meta name="description" content="系统梳理信贷风控日常运营与资产质量管理中最核心的 15 套监控报表模板与指标计算口径，覆盖资产经营总览、贷前批核与拒绝分析、首逾率、贷中逾期、贷后入催与回款、Vintage、风险迁徙率、规则/模型监控及渠道质量监测。本文所有报表均采用原生 Markdown 表格与 Mermaid 流程图呈现，表中数值均为 小微经..." />
+
+    <title>风控监控报表体系（15 套核心报表） &#8212; kivi-book · 中文小微风控业务知识库</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=023eeabe" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
+
+    <script src="../_static/documentation_options.js?v=b5f389fc"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=fd10adb8"></script>
+    <script src="../_static/translations.js?v=540d3cec"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script type="module">import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.12.1/dist/mermaid.esm.min.mjs";
+
+
+
+
+
+const initStyles = () => {
+    const defaultStyle = document.createElement('style');
+    defaultStyle.textContent = "pre.mermaid {\n    /* Same as .mermaid-container > pre */\n    display: block;\n    width: 100%;\n}\n\npre.mermaid > svg {\n    /* Same as .mermaid-container > pre > svg */\n    height: 500px;\n    width: 100%;\n    max-width: 100% !important;\n}";
+    document.head.appendChild(defaultStyle);
+
+    const fullscreenStyle = document.createElement('style');
+    fullscreenStyle.textContent = ".mermaid-container {\n    position: relative;\n    display: flex;\n    flex-direction: row;\n    width: 100%;\n}\n\n.mermaid-container > pre {\n    display: block;\n    width: 100%;\n}\n\n.mermaid-container > pre > svg {\n    height: 500px;\n    width: 100%;\n    max-width: 100% !important;\n}\n\n.mermaid-fullscreen-btn {\n    position: absolute;\n    width: 28px;\n    height: 28px;\n    background: rgba(255, 255, 255, 0.95);\n    border: 1px solid rgba(0, 0, 0, 0.3);\n    border-radius: 4px;\n    cursor: pointer;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    transition: all 0.2s;\n    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);\n    font-size: 14px;\n    line-height: 1;\n    padding: 0;\n    color: #333;\n}\n\n.mermaid-fullscreen-btn:hover {\n    opacity: 100% !important;\n    background: rgba(255, 255, 255, 1);\n    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);\n    transform: scale(1.1);\n}\n\n.mermaid-fullscreen-btn.dark-theme {\n    background: rgba(50, 50, 50, 0.95);\n    border: 1px solid rgba(255, 255, 255, 0.3);\n    color: #e0e0e0;\n}\n\n.mermaid-fullscreen-btn.dark-theme:hover {\n    background: rgba(60, 60, 60, 1);\n    box-shadow: 0 3px 10px rgba(255, 255, 255, 0.2);\n}\n\n.mermaid-fullscreen-modal {\n    display: none;\n    position: fixed !important;\n    top: 0 !important;\n    left: 0 !important;\n    width: 95vw;\n    height: 100vh;\n    background: rgba(255, 255, 255, 0.98);\n    z-index: 9999;\n    padding: 20px;\n    overflow: auto;\n}\n\n.mermaid-fullscreen-modal.dark-theme {\n    background: rgba(0, 0, 0, 0.98);\n}\n\n.mermaid-fullscreen-modal.active {\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen {\n    position: relative;\n    width: 95vw;\n    height: 90vh;\n    max-width: 95vw;\n    max-height: 90vh;\n    background: white;\n    border-radius: 8px;\n    padding: 20px;\n    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);\n    overflow: auto;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen.dark-theme {\n    background: #1a1a1a;\n    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);\n}\n\n.mermaid-container-fullscreen pre.mermaid {\n    width: 100%;\n    height: 100%;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen .mermaid svg {\n    height: 100% !important;\n    width: 100% !important;\n    cursor: grab;\n}\n\n.mermaid-fullscreen-close {\n    position: fixed !important;\n    top: 20px !important;\n    right: 20px !important;\n    width: 40px;\n    height: 40px;\n    background: rgba(255, 255, 255, 0.95);\n    border: 1px solid rgba(0, 0, 0, 0.2);\n    border-radius: 50%;\n    cursor: pointer;\n    z-index: 10000;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);\n    transition: all 0.2s;\n    font-size: 24px;\n    line-height: 1;\n    color: #333;\n}\n\n.mermaid-fullscreen-close:hover {\n    background: white;\n    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);\n    transform: scale(1.1);\n}\n\n.mermaid-fullscreen-close.dark-theme {\n    background: rgba(50, 50, 50, 0.95);\n    border: 1px solid rgba(255, 255, 255, 0.2);\n    color: #e0e0e0;\n}\n\n.mermaid-fullscreen-close.dark-theme:hover {\n    background: rgba(60, 60, 60, 1);\n    box-shadow: 0 6px 16px rgba(255, 255, 255, 0.2);\n}\n\n.mermaid-fullscreen-modal .mermaid-fullscreen-btn {\n    display: none !important;\n}";
+    document.head.appendChild(fullscreenStyle);
+}
+
+// Detect if page has dark background
+const isDarkTheme = () => {
+    // We use a set of heuristics:
+    // 1. Check for common dark mode classes or attributes
+    // 2. Check computed background color brightness
+    if (document.documentElement.classList.contains('dark') ||
+        document.documentElement.getAttribute('data-theme') === 'dark' ||
+        document.body.classList.contains('dark') ||
+        document.body.getAttribute('data-theme') === 'dark') {
+        // console.log("Dark theme detected via class/attribute");
+        return true;
+    }
+    if (document.documentElement.classList.contains('light') ||
+        document.documentElement.getAttribute('data-theme') === 'light' ||
+        document.body.classList.contains('light') ||
+        document.body.getAttribute('data-theme') === 'light') {
+        // console.log("Light theme detected via class/attribute");
+        return false;
+    }
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        // console.log("Dark theme detected via prefers-color-scheme");
+        return true;
+    }
+    const bgColor = window.getComputedStyle(document.body).backgroundColor;
+    const match = bgColor.match(/rgb\((\d+),\s*(\d+),\s*(\d+)/);
+    if (match) {
+        const r = parseInt(match[1]);
+        const g = parseInt(match[2]);
+        const b = parseInt(match[3]);
+        const brightness = (r * 299 + g * 587 + b * 114) / 1000;
+        // console.log("Background color brightness:", brightness);
+        return brightness < 128;
+    }
+    // console.log("No dark or light theme detected, defaulting to light theme");
+    return false;
+};
+
+let darkTheme = isDarkTheme();
+let modal = null;
+let modalContent = null;
+let previousScrollOffset = [window.scrollX, window.scrollY];
+let _lazyObserver = null;
+let _renderQueue = Promise.resolve();
+let closeModal = () => {};
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal?.classList.contains('active')) {
+        closeModal();
+    }
+});
+
+// Apply d3 zoom to each SVG. Idempotent: an SVG already wrapped is skipped,
+// so this is safe to call both for the initial batch and for diagrams that
+// render lazily once they become visible.
+const addZoomToSvgs = (svgs) => {
+    svgs.each(function() {
+        if (this.getAttribute('data-zoom-applied') === 'true') return;
+        var svg = d3.select(this);
+        svg.html("<g class='wrapper'>" + svg.html() + "</g>");
+        var inner = svg.select("g");
+        var zoom = d3.zoom().on("zoom", function(event) {
+            inner.attr("transform", event.transform);
+        });
+        svg.call(zoom);
+        this.setAttribute('data-zoom-applied', 'true');
+    });
+};
+
+const runMermaid = async (rerun) => {
+    console.log("Running mermaid diagrams, rerun =", rerun);
+    // clear all existing mermaid charts
+    let all_mermaids = document.querySelectorAll(".mermaid");
+
+    if (rerun) {
+        // Disconnect any previous lazy rendering observer
+        if (_lazyObserver) {
+            _lazyObserver.disconnect();
+            _lazyObserver = null;
+        }
+
+        all_mermaids.forEach((el) => {
+            el.removeAttribute('data-mermaid-deferred');
+            el.removeAttribute('data-mermaid-render-failed');
+            if(!el.hasAttribute("data-original-code")) {
+                // store original code
+                // console.log(`Storing original code for first run: `, el.innerHTML);
+                el.setAttribute('data-original-code', el.innerHTML);
+            }
+            if(el.getAttribute("data-processed") === "true") {
+                // remove and restore original
+                el.removeAttribute("data-processed");
+                // console.log(`Restoring original code for re-run: `, el.getAttribute('data-original-code'));
+                el.innerHTML = el.getAttribute('data-original-code');
+            } else {
+                // store original code
+                // console.log(`Storing original code for re-run: `, el.innerHTML);
+                el.setAttribute('data-original-code', el.innerHTML);
+            }
+        });
+
+        // Separate visible and hidden elements. Mermaid's layout engine measures
+        // text dimensions via the DOM, which fails for elements hidden by a parent
+        // (e.g., Reveal.js non-active slides, sphinx-design unopened tabs),
+        // producing broken SVGs. Render visible elements now, defer hidden ones.
+        const visible = [];
+        const hidden = [];
+        all_mermaids.forEach((el) => {
+            // offsetParent is null for display:none ancestors.
+            // getClientRects().length > 0 catches position:fixed elements
+            // (which also have null offsetParent but are still visible).
+            if (el.offsetParent !== null || el.getClientRects().length > 0) {
+                visible.push(el);
+            } else {
+                hidden.push(el);
+                el.setAttribute('data-mermaid-deferred', 'true');
+            }
+        });
+
+        if (visible.length > 0) {
+            try {
+                await mermaid.run({ nodes: visible });
+            } catch (e) {
+                console.error("Mermaid rendering failed:", e);
+            }
+        }
+
+        // Lazily render hidden elements when they become visible.
+        // Uses a promise chain (_renderQueue) to serialize rendering,
+        // since IntersectionObserver may report multiple entries at once
+        // and mermaid.run() is not safe to call concurrently.
+        if (hidden.length > 0) {
+            if (typeof IntersectionObserver === 'undefined') {
+                console.warn("IntersectionObserver not available; hidden mermaid diagrams will not render.");
+            } else {
+                _renderQueue = Promise.resolve();
+                _lazyObserver = new IntersectionObserver((entries) => {
+                    for (const entry of entries) {
+                        if (entry.isIntersecting && entry.target.getAttribute("data-processed") !== "true") {
+                            _lazyObserver.unobserve(entry.target);
+                            const el = entry.target;
+                            _renderQueue = _renderQueue.then(async () => {
+                                try {
+                                    await mermaid.run({ nodes: [el] });
+                                    el.removeAttribute('data-mermaid-deferred');
+                                    // Apply zoom to the now-rendered diagram, matching
+                                    // the decoration visible diagrams receive.
+                                    if (false) {
+                                        addZoomToSvgs(d3.selectAll("").select(function() {
+                                            return this.querySelector("svg");
+                                        }));
+                                    }
+                                } catch (e) {
+                                    console.error("Mermaid deferred rendering failed:", e);
+                                    el.removeAttribute('data-mermaid-deferred');
+                                    el.setAttribute('data-mermaid-render-failed', 'true');
+                                }
+                            });
+                        }
+                    }
+                });
+                hidden.forEach((el) => _lazyObserver.observe(el));
+            }
+        }
+    }
+
+    all_mermaids = document.querySelectorAll(".mermaid");
+    // Exclude deferred (hidden) and render-failed elements from completion checks
+    const mermaids_active = document.querySelectorAll(".mermaid:not([data-mermaid-deferred]):not([data-mermaid-render-failed])");
+    const mermaids_processed = document.querySelectorAll(".mermaid:not([data-mermaid-deferred]):not([data-mermaid-render-failed])[data-processed='true']");
+
+    if (false) {
+        const mermaids_to_add_zoom = 0 === -1 ? mermaids_active.length : 0;
+        if(mermaids_to_add_zoom > 0) {
+            var svgs = d3.selectAll("").select(function() {
+                return this.querySelector("svg");
+            });
+            // Wait until every active (visible) diagram has rendered. Deferred
+            // diagrams are excluded, so a fixed d3_node_count that counts a
+            // hidden diagram no longer loops forever waiting for its SVG.
+            if(mermaids_active.length !== mermaids_processed.length) {
+                setTimeout(() => runMermaid(false), 200);
+                return;
+            }
+            addZoomToSvgs(svgs);
+        }
+    } else if(mermaids_active.length !== mermaids_processed.length) {
+        // Wait for mermaid to process all diagrams
+        setTimeout(() => runMermaid(false), 200);
+        return;
+    }
+
+    // Stop here if not adding fullscreen capability
+    if (!true) return;
+
+    if (modal !== null ) {
+        // Destroy existing modal
+        modal.remove();
+        modal = null;
+        modalContent = null;
+    }
+
+    modal = document.createElement('div');
+    modal.className = 'mermaid-fullscreen-modal' + (darkTheme ? ' dark-theme' : '');
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-label', 'Fullscreen diagram viewer');
+    modal.innerHTML = `
+        <button class="mermaid-fullscreen-close${darkTheme ? ' dark-theme' : ''}" aria-label="Close fullscreen">✕</button>
+        <div class="mermaid-container-fullscreen${darkTheme ? ' dark-theme' : ''}"></div>
+    `;
+    document.body.appendChild(modal);
+
+    modalContent = modal.querySelector('.mermaid-container-fullscreen');
+    const closeBtn = modal.querySelector('.mermaid-fullscreen-close');
+
+    closeModal = () => {
+        modal.classList.remove('active');
+        modalContent.innerHTML = '';
+        document.body.style.overflow = ''
+        window.scrollTo({left: previousScrollOffset[0], top: previousScrollOffset[1], behavior: 'instant'});
+    };
+
+    closeBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+    });
+    document.querySelectorAll('.mermaid').forEach((mermaidDiv) => {
+        if (mermaidDiv.parentNode.classList.contains('mermaid-container') ||
+            mermaidDiv.closest('.mermaid-fullscreen-modal')) {
+            // Already processed, adjust button class if needed
+            const existingBtn = mermaidDiv.parentNode.querySelector('.mermaid-fullscreen-btn');
+            if (existingBtn) {
+                existingBtn.className = 'mermaid-fullscreen-btn' + (darkTheme ? ' dark-theme' : '');
+            }
+            return;
+        }
+
+        const container = document.createElement('div');
+        container.className = 'mermaid-container';
+        mermaidDiv.parentNode.insertBefore(container, mermaidDiv);
+        container.appendChild(mermaidDiv);
+
+        const fullscreenBtn = document.createElement('button');
+        fullscreenBtn.className = 'mermaid-fullscreen-btn' + (darkTheme ? ' dark-theme' : '');
+        fullscreenBtn.setAttribute('aria-label', 'View diagram in fullscreen');
+        fullscreenBtn.textContent = "\u26f6";
+        fullscreenBtn.style.opacity = "50%";
+
+        // Calculate dynamic position based on diagram's margin and padding
+        const diagramStyle = window.getComputedStyle(mermaidDiv);
+        const marginTop = parseFloat(diagramStyle.marginTop) || 0;
+        const marginRight = parseFloat(diagramStyle.marginRight) || 0;
+        const paddingTop = parseFloat(diagramStyle.paddingTop) || 0;
+        const paddingRight = parseFloat(diagramStyle.paddingRight) || 0;
+        fullscreenBtn.style.top = `${marginTop + paddingTop + 4}px`;
+        fullscreenBtn.style.right = `${marginRight + paddingRight + 4}px`;
+
+        fullscreenBtn.addEventListener('click', () => {
+            previousScrollOffset = [window.scrollX, window.scrollY];
+            const clone = mermaidDiv.cloneNode(true);
+            modalContent.innerHTML = '';
+            modalContent.appendChild(clone);
+
+            const svg = clone.querySelector('svg');
+            if (svg) {
+                svg.removeAttribute('width');
+                svg.removeAttribute('height');
+                svg.style.width = '100%';
+                svg.style.height = 'auto';
+                svg.style.maxWidth = '100%';
+                svg.style.display = 'block';
+
+                if (false) {
+                    setTimeout(() => {
+                        const g = svg.querySelector('g');
+                        if (g) {
+                            var svgD3 = d3.select(svg);
+                            svgD3.html("<g class='wrapper'>" + svgD3.html() + "</g>");
+                            var inner = svgD3.select("g");
+                            var zoom = d3.zoom().on("zoom", function(event) {
+                                inner.attr("transform", event.transform);
+                            });
+                            svgD3.call(zoom);
+                        }
+                    }, 100);
+                }
+            }
+
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        });
+        container.appendChild(fullscreenBtn);
+    });
+};
+
+
+
+const load = async () => {
+    initStyles();
+
+
+    await runMermaid(true);
+
+    const reRunIfThemeChanges = async () => {
+        const newDarkTheme = isDarkTheme();
+        if (newDarkTheme !== darkTheme) {
+            darkTheme = newDarkTheme;
+            console.log("Theme change detected, re-running mermaid with", darkTheme ? "dark" : "default", "theme");
+            await mermaid.initialize(
+                {...{"startOnLoad": false},
+                ...{ darkMode: darkTheme, theme: darkTheme ? "dark" : "default" },
+                }
+            );
+            await runMermaid(true);
+        }
+    };
+
+    // Update theme classes when theme changes
+    const themeObserver = new MutationObserver(reRunIfThemeChanges);
+    themeObserver.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['class', 'style', 'data-theme']
+    });
+    themeObserver.observe(document.body, {
+        attributes: true,
+        attributeFilter: ['class', 'style', 'data-theme']
+    });
+};
+
+
+
+
+
+console.log("Initializing mermaid with", darkTheme ? "dark" : "default", "theme");
+mermaid.initialize(
+    {...{"startOnLoad": false},
+    ...{ darkMode: darkTheme, theme: darkTheme ? "dark" : "default" },
+    }
+);
+
+window.addEventListener("load", load);
+window.runMermaid = runMermaid;</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'operations/monitoring_reports';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="canonical" href="https://gchensy.github.io/kivi-book/operations/monitoring_reports.html" />
+    <link rel="icon" href="../_static/kivi-mark.svg"/>
+    <link rel="index" title="索引" href="../genindex.html" />
+    <link rel="search" title="搜索" href="../search.html" />
+    <link rel="next" title="信贷产品盈利分析" href="profitability_analysis.html" />
+    <link rel="prev" title="评分卡模型监控与主标尺检验" href="model_monitoring.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="zh-CN"/>
+  <meta name="docsearch:version" content="0.1.0" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">跳转至主要内容</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>回到顶部</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="版本警告"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="网页导航" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class=" navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../_static/kivi-mark.svg" class="logo__image only-light" alt="kivi-book · 中文小微风控业务知识库"/>
+    <img src="../_static/kivi-mark.svg" class="logo__image only-dark pst-js-only" alt="kivi-book · 中文小微风控业务知识库"/>
+  
+  
+    <p class="title logo__title">kivi-book</p>
+  
+</a></div>
+    
+      <div class="navbar-item"><span class="kivi-version" title="kivi-book · 中文小微风控业务知识库 v0.1.0">v0.1.0</span></div>
+    
+  </div>
+  
+  <div class=" navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../intro/index.html">
+    入门与业务全景
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../data/index.html">
+    数据源与小微指标体系
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../modeling/index.html">
+    评分卡与信用评级方法论
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../strategy/index.html">
+    策略、授信额度与反欺诈
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    贷后、监控与盈利分析
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="搜索" aria-label="搜索" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">搜索</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="亮色"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="暗色"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>亮色</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>暗色</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi-book" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi" title="kivi 工具包" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-cube fa-lg" aria-hidden="true"></i><span class="visually-hidden">kivi 工具包</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="搜索" aria-label="搜索" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">搜索</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="当前页面" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../intro/index.html">
+    入门与业务全景
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../data/index.html">
+    数据源与小微指标体系
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../modeling/index.html">
+    评分卡与信用评级方法论
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../strategy/index.html">
+    策略、授信额度与反欺诈
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    贷后、监控与盈利分析
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="亮色"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="暗色"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>亮色</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>暗色</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi-book" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi" title="kivi 工具包" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-cube fa-lg" aria-hidden="true"></i><span class="visually-hidden">kivi 工具包</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="章节导航">
+  <p class="bd-links__title" role="heading" aria-level="1">章节导航</p>
+  <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="post_loan_collection.html">贷后催收策略与 C 卡</a></li>
+<li class="toctree-l1"><a class="reference internal" href="model_monitoring.html">评分卡模型监控与主标尺检验</a></li>
+<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">风控监控报表体系（15 套核心报表）</a></li>
+<li class="toctree-l1"><a class="reference internal" href="profitability_analysis.html">信贷产品盈利分析</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ai_and_rpa.html">AI 与 RPA 在票税贷中的应用</a></li>
+<li class="toctree-l1"><a class="reference internal" href="new_scenarios.html">隐私计算、数据合成与小微风控新场景</a></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../index.html" class="nav-link" aria-label="初始页面">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="index.html" class="nav-link">贷后、监控与盈利分析</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">风控监控报表体系（15 套核心报表）</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="id1">
+<span id="风控监控报表体系15-套核心报表"></span><h1>风控监控报表体系（15 套核心报表）<a class="headerlink" href="#id1" title="链接到此标题。">#</a></h1>
+<blockquote>
+<div><p>系统梳理信贷风控日常运营与资产质量管理中最核心的 15 套监控报表模板与指标计算口径，覆盖资产经营总览、贷前批核与拒绝分析、首逾率、贷中逾期、贷后入催与回款、Vintage、风险迁徙率、规则/模型监控及渠道质量监测。本文所有报表均采用原生 Markdown 表格与 Mermaid 流程图呈现，表中数值均为<strong>小微经营贷场景的模拟示例数据</strong>（仅供口径与模板结构参考）。</p>
+</div></blockquote>
+<section id="id2">
+<span id="报表监控体系框架"></span><h2>报表监控体系框架<a class="headerlink" href="#id2" title="链接到此标题。">#</a></h2>
+<p>风控报表体系按核心监控对象划分为两大支柱：</p>
+<ol class="arabic simple">
+<li><p><strong>资产类报表（按周/月追踪，覆盖早/中/长期）</strong>：聚焦 <code class="docutils literal notranslate"><span class="pre">FPD</span> <span class="pre">/</span> <span class="pre">FSTQPD</span> <span class="pre">/</span> <span class="pre">Vintage</span> <span class="pre">/</span> <span class="pre">C、M1、M2…</span> <span class="pre">/</span> <span class="pre">迁徙率</span> <span class="pre">/</span> <span class="pre">滚动率</span> <span class="pre">/</span> <span class="pre">回收率</span> <span class="pre">/</span> <span class="pre">逾期分布</span> <span class="pre">/</span> <span class="pre">在贷余额</span></code> 等风险量化指标，力求提前识别风险拐点并采取干预措施：</p>
+<ul class="simple">
+<li><p>通过连续截面数据观察逾期率波动究竟源于真实资产恶化，还是受放款萎缩/放量造成的分母（在贷余额）稀释影响；</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">FSTQPD</span></code>（前四期逾期）：首逾偏高重点排查恶意欺诈与渠道包装；后几期明显抬升则重点排查多头共债与贷中现金流恶化；</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">C</span> <span class="pre">→</span> <span class="pre">M2</span></code> 迁徙率衡量正常资产在经历约 30 天催收后仍无法回流而进入实质恶化的比例，是评价整体风控能力的核心抓手。</p></li>
+</ul>
+</li>
+<li><p><strong>运营类报表（按日乃至实时监控）</strong>：聚焦 <code class="docutils literal notranslate"><span class="pre">进件量</span> <span class="pre">/</span> <span class="pre">审批量</span> <span class="pre">/</span> <span class="pre">通过率</span> <span class="pre">/</span> <span class="pre">审批时效</span> <span class="pre">/</span> <span class="pre">批核件均</span> <span class="pre">/</span> <span class="pre">批核金额</span> <span class="pre">/</span> <span class="pre">放款件均</span> <span class="pre">/</span> <span class="pre">放款金额</span></code> 等漏斗指标，快速发现前端异常：</p>
+<ul class="simple">
+<li><p>进件量大幅波动时及时联动前端渠道与业务部门核查流量变化；</p></li>
+<li><p>审批通过率异动时复核策略规则发布记录并抽查进件明细；</p></li>
+<li><p>批核金额与放款金额差距拉大时排查提款体验断点、定价竞争力或系统放款异常。</p></li>
+</ul>
+</li>
+</ol>
+<section id="id3">
+<span id="15-套报表全景架构图"></span><h3>15 套报表全景架构图<a class="headerlink" href="#id3" title="链接到此标题。">#</a></h3>
+<pre  class="mermaid">
+        flowchart TD
+    ROOT[&quot;信贷风控 15 套核心监控报表体系&quot;]
+    ROOT --&gt; G1[&quot;资产类（日/周/月）&quot;]
+    ROOT --&gt; G2[&quot;审批类（日/周/月）&quot;]
+    ROOT --&gt; G3[&quot;风险表现（日/周/月）&quot;]
+    ROOT --&gt; G4[&quot;风险及用户行为监控（日/周/月）&quot;]
+
+    G1 --&gt; R1[&quot;1. 整体资产经营报表&quot;]
+    G2 --&gt; R2[&quot;2. 贷前申请批核报表（含拒绝原因）&quot;]
+
+    G3 --&gt; R3[&quot;3. 首逾率报表（FPD%）&quot;]
+    G3 --&gt; R4[&quot;4. 贷中监测报表（存量客群）&quot;]
+    G3 --&gt; R5[&quot;5. 贷后入催报表&quot;]
+    G3 --&gt; R6[&quot;6. 贷后存量回款率报表&quot;]
+    G3 --&gt; R7[&quot;7. 贷后 M1 流转率报表&quot;]
+    G3 --&gt; R8[&quot;8. 催收运营报表&quot;]
+    G3 --&gt; R9[&quot;9. Vintage（账龄分析）报表&quot;]
+    G3 --&gt; R10[&quot;10. 风险转期率（Flow Rate）报表&quot;]
+
+    G4 --&gt; R11[&quot;11. 风险规则监控报表&quot;]
+    G4 --&gt; R12[&quot;12. 评分卡监控报表（PSI/CSI/KS/单变量）&quot;]
+    G4 --&gt; R13[&quot;13. 客户流转报表（全链路漏斗）&quot;]
+    G4 --&gt; R14[&quot;14. 外部数据调用监控表&quot;]
+    G4 --&gt; R15[&quot;15. 渠道质量监控报表&quot;]
+    </pre></section>
+</section>
+<section id="id4">
+<span id="1-整体资产经营报表"></span><h2>1. 整体资产经营报表<a class="headerlink" href="#id4" title="链接到此标题。">#</a></h2>
+<p>整体资产经营报表用于检视各产品线当月获客、批核放款、在贷余额、户数与逾期损失情况，统筹评估贷后资产质量及未来授信投放策略。</p>
+<section id="id5">
+<span id="报表模板与模拟示例"></span><h3>报表模板与模拟示例<a class="headerlink" href="#id5" title="链接到此标题。">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>产品</p></th>
+<th class="head text-right"><p>合同金额（万元）</p></th>
+<th class="head text-right"><p>放款金额（万元）</p></th>
+<th class="head text-right"><p>合同余额（万元）</p></th>
+<th class="head text-right"><p>余额占比%</p></th>
+<th class="head text-right"><p>户数占比%</p></th>
+<th class="head text-right"><p><span class="math notranslate nohighlight">\(\text{M1+}_{\text{lagged}}\%\)</span></p></th>
+<th class="head text-right"><p><span class="math notranslate nohighlight">\(\text{WO}_{\text{lagged}}\%\)</span>（年化）</p></th>
+<th class="head text-right"><p><span class="math notranslate nohighlight">\(\text{NCL}_{\text{lagged}}\%\)</span>（年化）</p></th>
+<th class="head text-right"><p>案件核准率%</p></th>
+<th class="head text-right"><p>金额核准率%</p></th>
+<th class="head text-right"><p>进件占比%</p></th>
+<th class="head text-right"><p>案件核拨率%</p></th>
+<th class="head text-right"><p>金额核拨率%</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p>循环贷（经营贷额度）</p></td>
+<td class="text-right"><p>82,000</p></td>
+<td class="text-right"><p>61,500</p></td>
+<td class="text-right"><p>48,600</p></td>
+<td class="text-right"><p>40.5%</p></td>
+<td class="text-right"><p>30.7%</p></td>
+<td class="text-right"><p>2.35%</p></td>
+<td class="text-right"><p>1.44%</p></td>
+<td class="text-right"><p>1.08%</p></td>
+<td class="text-right"><p>40.0%</p></td>
+<td class="text-right"><p>40.0%</p></td>
+<td class="text-right"><p>33.3%</p></td>
+<td class="text-right"><p>34.0%</p></td>
+<td class="text-right"><p>52.1%</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>非循环贷（一次性经营贷）</p></td>
+<td class="text-right"><p>54,000</p></td>
+<td class="text-right"><p>51,200</p></td>
+<td class="text-right"><p>39,200</p></td>
+<td class="text-right"><p>32.7%</p></td>
+<td class="text-right"><p>24.0%</p></td>
+<td class="text-right"><p>2.68%</p></td>
+<td class="text-right"><p>1.68%</p></td>
+<td class="text-right"><p>1.24%</p></td>
+<td class="text-right"><p>38.0%</p></td>
+<td class="text-right"><p>38.0%</p></td>
+<td class="text-right"><p>25.0%</p></td>
+<td class="text-right"><p>34.2%</p></td>
+<td class="text-right"><p>59.5%</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>税票/订单额度产品</p></td>
+<td class="text-right"><p>28,500</p></td>
+<td class="text-right"><p>22,800</p></td>
+<td class="text-right"><p>18,400</p></td>
+<td class="text-right"><p>15.3%</p></td>
+<td class="text-right"><p>11.7%</p></td>
+<td class="text-right"><p>1.92%</p></td>
+<td class="text-right"><p>1.20%</p></td>
+<td class="text-right"><p>0.92%</p></td>
+<td class="text-right"><p>38.0%</p></td>
+<td class="text-right"><p>38.0%</p></td>
+<td class="text-right"><p>13.5%</p></td>
+<td class="text-right"><p>33.4%</p></td>
+<td class="text-right"><p>49.0%</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>企业商务贷记卡</p></td>
+<td class="text-right"><p>16,000</p></td>
+<td class="text-right"><p>9,600</p></td>
+<td class="text-right"><p>6,800</p></td>
+<td class="text-right"><p>5.7%</p></td>
+<td class="text-right"><p>20.7%</p></td>
+<td class="text-right"><p>1.75%</p></td>
+<td class="text-right"><p>1.08%</p></td>
+<td class="text-right"><p>0.80%</p></td>
+<td class="text-right"><p>46.0%</p></td>
+<td class="text-right"><p>46.0%</p></td>
+<td class="text-right"><p>16.7%</p></td>
+<td class="text-right"><p>40.0%</p></td>
+<td class="text-right"><p>40.0%</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>准贷记卡/周转卡</p></td>
+<td class="text-right"><p>7,500</p></td>
+<td class="text-right"><p>5,200</p></td>
+<td class="text-right"><p>3,800</p></td>
+<td class="text-right"><p>3.2%</p></td>
+<td class="text-right"><p>8.9%</p></td>
+<td class="text-right"><p>2.10%</p></td>
+<td class="text-right"><p>1.32%</p></td>
+<td class="text-right"><p>0.96%</p></td>
+<td class="text-right"><p>41.0%</p></td>
+<td class="text-right"><p>41.0%</p></td>
+<td class="text-right"><p>7.1%</p></td>
+<td class="text-right"><p>34.9%</p></td>
+<td class="text-right"><p>45.2%</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>其他小微产品</p></td>
+<td class="text-right"><p>6,200</p></td>
+<td class="text-right"><p>4,800</p></td>
+<td class="text-right"><p>3,200</p></td>
+<td class="text-right"><p>2.7%</p></td>
+<td class="text-right"><p>4.0%</p></td>
+<td class="text-right"><p>3.05%</p></td>
+<td class="text-right"><p>1.92%</p></td>
+<td class="text-right"><p>1.44%</p></td>
+<td class="text-right"><p>34.0%</p></td>
+<td class="text-right"><p>34.0%</p></td>
+<td class="text-right"><p>4.5%</p></td>
+<td class="text-right"><p>28.9%</p></td>
+<td class="text-right"><p>50.5%</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>合计</strong></p></td>
+<td class="text-right"><p><strong>194,200</strong></p></td>
+<td class="text-right"><p><strong>155,100</strong></p></td>
+<td class="text-right"><p><strong>120,000</strong></p></td>
+<td class="text-right"><p><strong>100.0%</strong></p></td>
+<td class="text-right"><p><strong>100.0%</strong></p></td>
+<td class="text-right"><p><strong>2.37%</strong></p></td>
+<td class="text-right"><p><strong>1.47%</strong></p></td>
+<td class="text-right"><p><strong>1.10%</strong></p></td>
+<td class="text-right"><p><strong>40.0%</strong></p></td>
+<td class="text-right"><p><strong>39.4%</strong></p></td>
+<td class="text-right"><p><strong>100.0%</strong></p></td>
+<td class="text-right"><p><strong>34.8%</strong></p></td>
+<td class="text-right"><p><strong>52.5%</strong></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>说明：</p>
+<ol class="arabic simple">
+<li><p>可按产品线、合同期限及线上/线下维度拆解制作；占比列合计可能因四舍五入存在 <code class="docutils literal notranslate"><span class="pre">0.1%</span></code> 尾差；</p></li>
+<li><p><span class="math notranslate nohighlight">\(\text{WO}_{\text{lagged}}\%\)</span> 与 <span class="math notranslate nohighlight">\(\text{NCL}_{\text{lagged}}\%\)</span> 常执行年化处理（如乘以 12 或取 12 个月滚动均值），平滑单月波动并便于直接与产品年化收益率对标；</p></li>
+<li><p>核心指标计算口径：</p></li>
+</ol>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>指标</p></th>
+<th class="head text-left"><p>计算口径</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><strong>余额占比%</strong></p></td>
+<td class="text-left"><p>该产品在贷余额 / 全平台总在贷余额</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>户数占比%</strong></p></td>
+<td class="text-left"><p>该产品在贷账户数 / 全平台总在贷账户数</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong><span class="math notranslate nohighlight">\(\text{M1+}_{\text{lagged}}\%\)</span>（延滞逾期率）</strong></p></td>
+<td class="text-left"><p>当月 <code class="docutils literal notranslate"><span class="pre">M1+</span></code>（逾期 1 期及以上）贷款余额 / 1 个月前（<code class="docutils literal notranslate"><span class="pre">t-1</span></code>）总在贷余额（同理 <code class="docutils literal notranslate"><span class="pre">M2+lagged%</span></code> 分母前推 2 个月，<code class="docutils literal notranslate"><span class="pre">M3+lagged%</span></code> 前推 3 个月，以剔除近期新增放款稀释效应）</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong><span class="math notranslate nohighlight">\(\text{WO}_{\text{lagged}}\%\)</span>（转呆账率，可年化）</strong></p></td>
+<td class="text-left"><p>当月转入核销/呆账（如 <code class="docutils literal notranslate"><span class="pre">M7+</span></code>）余额 / 7 个月前总应收贷款余额</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong><span class="math notranslate nohighlight">\(\text{NCL}_{\text{lagged}}\%\)</span>（净信用损失率，可年化）</strong></p></td>
+<td class="text-left"><p>（当期转呆账金额 − 当期呆账回收金额） / 7 个月前总应收贷款余额</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>案件核准率%</strong></p></td>
+<td class="text-left"><p>该产品核准件数 / 该产品总审批件数</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>金额核准率%</strong></p></td>
+<td class="text-left"><p>该产品核准金额 / 该产品总审批申请金额</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>进件占比%</strong></p></td>
+<td class="text-left"><p>该产品进件数 / 全平台总进件数</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>案件核拨率%</strong></p></td>
+<td class="text-left"><p>案件核准率 × 案件拨款率（即最终放款件数 / 总审批件数）</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>金额核拨率%</strong></p></td>
+<td class="text-left"><p>金额核准率 × 金额拨款率（即最终放款金额 / 总审批申请金额）</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</section>
+<section id="id6">
+<span id="2-贷前申请批核报表"></span><h2>2. 贷前申请批核报表<a class="headerlink" href="#id6" title="链接到此标题。">#</a></h2>
+<p>由<strong>贷前申请批核总览</strong>与<strong>贷前拒绝原因分析</strong>两部分组成（拒绝原因通常归类为信用风险类、反欺诈类、决策引擎前置排除类及第三方外部数据异常类）。</p>
+<section id="id7">
+<span id="21-贷前申请批核总览模拟示例"></span><h3>2.1 贷前申请批核总览（模拟示例）<a class="headerlink" href="#id7" title="链接到此标题。">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>审批日期</p></th>
+<th class="head text-right"><p>进件量</p></th>
+<th class="head text-right"><p>审批量</p></th>
+<th class="head text-right"><p>通过量</p></th>
+<th class="head text-right"><p>放款量</p></th>
+<th class="head text-right"><p>审批通过率%</p></th>
+<th class="head text-right"><p>批核金额（万元）</p></th>
+<th class="head text-right"><p>批核件均（万元）</p></th>
+<th class="head text-right"><p>放款金额（万元）</p></th>
+<th class="head text-right"><p>放款件均（万元）</p></th>
+<th class="head text-right"><p>平均通过率%</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p>2026/03/01</p></td>
+<td class="text-right"><p>620</p></td>
+<td class="text-right"><p>580</p></td>
+<td class="text-right"><p>226</p></td>
+<td class="text-right"><p>192</p></td>
+<td class="text-right"><p>39.0%</p></td>
+<td class="text-right"><p>5,424.0</p></td>
+<td class="text-right"><p>24.00</p></td>
+<td class="text-right"><p>4,416.0</p></td>
+<td class="text-right"><p>23.00</p></td>
+<td class="text-right"><p>39.4%</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>2026/03/02</p></td>
+<td class="text-right"><p>685</p></td>
+<td class="text-right"><p>640</p></td>
+<td class="text-right"><p>256</p></td>
+<td class="text-right"><p>215</p></td>
+<td class="text-right"><p>40.0%</p></td>
+<td class="text-right"><p>6,195.2</p></td>
+<td class="text-right"><p>24.20</p></td>
+<td class="text-right"><p>4,988.0</p></td>
+<td class="text-right"><p>23.20</p></td>
+<td class="text-right"><p>39.4%</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>2026/03/03</p></td>
+<td class="text-right"><p>710</p></td>
+<td class="text-right"><p>665</p></td>
+<td class="text-right"><p>260</p></td>
+<td class="text-right"><p>224</p></td>
+<td class="text-right"><p>39.1%</p></td>
+<td class="text-right"><p>6,240.0</p></td>
+<td class="text-right"><p>24.00</p></td>
+<td class="text-right"><p>5,196.8</p></td>
+<td class="text-right"><p>23.20</p></td>
+<td class="text-right"><p>39.4%</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>2026/03/04</p></td>
+<td class="text-right"><p>650</p></td>
+<td class="text-right"><p>610</p></td>
+<td class="text-right"><p>238</p></td>
+<td class="text-right"><p>200</p></td>
+<td class="text-right"><p>39.0%</p></td>
+<td class="text-right"><p>5,783.4</p></td>
+<td class="text-right"><p>24.30</p></td>
+<td class="text-right"><p>4,680.0</p></td>
+<td class="text-right"><p>23.40</p></td>
+<td class="text-right"><p>39.4%</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>2026/03/05</p></td>
+<td class="text-right"><p>695</p></td>
+<td class="text-right"><p>655</p></td>
+<td class="text-right"><p>262</p></td>
+<td class="text-right"><p>220</p></td>
+<td class="text-right"><p>40.0%</p></td>
+<td class="text-right"><p>6,392.8</p></td>
+<td class="text-right"><p>24.40</p></td>
+<td class="text-right"><p>5,126.0</p></td>
+<td class="text-right"><p>23.30</p></td>
+<td class="text-right"><p>39.4%</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>总计</strong></p></td>
+<td class="text-right"><p><strong>3,360</strong></p></td>
+<td class="text-right"><p><strong>3,150</strong></p></td>
+<td class="text-right"><p><strong>1,242</strong></p></td>
+<td class="text-right"><p><strong>1,051</strong></p></td>
+<td class="text-right"><p><strong>39.4%</strong></p></td>
+<td class="text-right"><p><strong>30,035.4</strong></p></td>
+<td class="text-right"><p><strong>24.18</strong></p></td>
+<td class="text-right"><p><strong>24,406.8</strong></p></td>
+<td class="text-right"><p><strong>23.22</strong></p></td>
+<td class="text-right"><p><strong>39.4%</strong></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="id8">
+<span id="22-贷前拒绝原因分析模拟示例"></span><h3>2.2 贷前拒绝原因分析（模拟示例）<a class="headerlink" href="#id8" title="链接到此标题。">#</a></h3>
+<p>实务报表宽表包含「审批结果」「审批结果占比」「三方拒绝细分」「信审拒绝细分」四个分组，为便于查阅与检索，此处拆分为三张同主键（<code class="docutils literal notranslate"><span class="pre">决策日期</span> <span class="pre">+</span> <span class="pre">产品</span></code>）子表。</p>
+<section id="id9">
+<h4>（1）审批结果与占比<a class="headerlink" href="#id9" title="链接到此标题。">#</a></h4>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>决策日期</p></th>
+<th class="head text-left"><p>产品</p></th>
+<th class="head text-right"><p>总处理</p></th>
+<th class="head text-right"><p>通过数</p></th>
+<th class="head text-right"><p>信审拒绝</p></th>
+<th class="head text-right"><p>反欺诈/NS拒绝</p></th>
+<th class="head text-right"><p>决策引擎预排除拒绝</p></th>
+<th class="head text-right"><p>三方拒绝</p></th>
+<th class="head text-right"><p>通过%</p></th>
+<th class="head text-right"><p>信审拒绝%</p></th>
+<th class="head text-right"><p>反欺诈/NS拒绝%</p></th>
+<th class="head text-right"><p>决策引擎预排除%</p></th>
+<th class="head text-right"><p>三方拒绝%</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p>2026/03/01</p></td>
+<td class="text-left"><p>循环贷（经营贷额度）</p></td>
+<td class="text-right"><p>1,200</p></td>
+<td class="text-right"><p>480</p></td>
+<td class="text-right"><p>216</p></td>
+<td class="text-right"><p>60</p></td>
+<td class="text-right"><p>276</p></td>
+<td class="text-right"><p>168</p></td>
+<td class="text-right"><p>40.0%</p></td>
+<td class="text-right"><p>18.0%</p></td>
+<td class="text-right"><p>5.0%</p></td>
+<td class="text-right"><p>23.0%</p></td>
+<td class="text-right"><p>14.0%</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>2026/03/01</p></td>
+<td class="text-left"><p>非循环贷（一次性经营贷）</p></td>
+<td class="text-right"><p>950</p></td>
+<td class="text-right"><p>361</p></td>
+<td class="text-right"><p>171</p></td>
+<td class="text-right"><p>57</p></td>
+<td class="text-right"><p>228</p></td>
+<td class="text-right"><p>133</p></td>
+<td class="text-right"><p>38.0%</p></td>
+<td class="text-right"><p>18.0%</p></td>
+<td class="text-right"><p>6.0%</p></td>
+<td class="text-right"><p>24.0%</p></td>
+<td class="text-right"><p>14.0%</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>2026/03/01</p></td>
+<td class="text-left"><p>税票/订单额度产品</p></td>
+<td class="text-right"><p>600</p></td>
+<td class="text-right"><p>228</p></td>
+<td class="text-right"><p>96</p></td>
+<td class="text-right"><p>30</p></td>
+<td class="text-right"><p>150</p></td>
+<td class="text-right"><p>96</p></td>
+<td class="text-right"><p>38.0%</p></td>
+<td class="text-right"><p>16.0%</p></td>
+<td class="text-right"><p>5.0%</p></td>
+<td class="text-right"><p>25.0%</p></td>
+<td class="text-right"><p>16.0%</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>2026/03/01</p></td>
+<td class="text-left"><p>企业商务贷记卡</p></td>
+<td class="text-right"><p>800</p></td>
+<td class="text-right"><p>368</p></td>
+<td class="text-right"><p>128</p></td>
+<td class="text-right"><p>40</p></td>
+<td class="text-right"><p>168</p></td>
+<td class="text-right"><p>96</p></td>
+<td class="text-right"><p>46.0%</p></td>
+<td class="text-right"><p>16.0%</p></td>
+<td class="text-right"><p>5.0%</p></td>
+<td class="text-right"><p>21.0%</p></td>
+<td class="text-right"><p>12.0%</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>2026/03/01</p></td>
+<td class="text-left"><p>准贷记卡/周转卡</p></td>
+<td class="text-right"><p>400</p></td>
+<td class="text-right"><p>164</p></td>
+<td class="text-right"><p>64</p></td>
+<td class="text-right"><p>20</p></td>
+<td class="text-right"><p>96</p></td>
+<td class="text-right"><p>56</p></td>
+<td class="text-right"><p>41.0%</p></td>
+<td class="text-right"><p>16.0%</p></td>
+<td class="text-right"><p>5.0%</p></td>
+<td class="text-right"><p>24.0%</p></td>
+<td class="text-right"><p>14.0%</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>2026/03/01</p></td>
+<td class="text-left"><p>其他小微产品</p></td>
+<td class="text-right"><p>200</p></td>
+<td class="text-right"><p>68</p></td>
+<td class="text-right"><p>40</p></td>
+<td class="text-right"><p>12</p></td>
+<td class="text-right"><p>52</p></td>
+<td class="text-right"><p>28</p></td>
+<td class="text-right"><p>34.0%</p></td>
+<td class="text-right"><p>20.0%</p></td>
+<td class="text-right"><p>6.0%</p></td>
+<td class="text-right"><p>26.0%</p></td>
+<td class="text-right"><p>14.0%</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="id10">
+<h4>（2）外部三方拒绝细分（占总处理%）<a class="headerlink" href="#id10" title="链接到此标题。">#</a></h4>
+<blockquote>
+<div><p>按小微业务通用外部风险维度脱敏归类，实际部署时可映射至具体三方数据源或供应商代码。</p>
+</div></blockquote>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>产品</p></th>
+<th class="head text-right"><p>外部黑名单%</p></th>
+<th class="head text-right"><p>多头共债%</p></th>
+<th class="head text-right"><p>反欺诈评分%</p></th>
+<th class="head text-right"><p>司法涉诉/执行%</p></th>
+<th class="head text-right"><p>工商异常%</p></th>
+<th class="head text-right"><p>税票核验异常%</p></th>
+<th class="head text-right"><p>通讯/运营商异常%</p></th>
+<th class="head text-right"><p>小计（三方拒绝%）</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p>循环贷（经营贷额度）</p></td>
+<td class="text-right"><p>0.8%</p></td>
+<td class="text-right"><p>5.4%</p></td>
+<td class="text-right"><p>2.6%</p></td>
+<td class="text-right"><p>1.9%</p></td>
+<td class="text-right"><p>1.2%</p></td>
+<td class="text-right"><p>1.5%</p></td>
+<td class="text-right"><p>0.6%</p></td>
+<td class="text-right"><p><strong>14.0%</strong></p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>非循环贷（一次性经营贷）</p></td>
+<td class="text-right"><p>0.9%</p></td>
+<td class="text-right"><p>5.2%</p></td>
+<td class="text-right"><p>2.4%</p></td>
+<td class="text-right"><p>2.1%</p></td>
+<td class="text-right"><p>1.4%</p></td>
+<td class="text-right"><p>1.4%</p></td>
+<td class="text-right"><p>0.6%</p></td>
+<td class="text-right"><p><strong>14.0%</strong></p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>税票/订单额度产品</p></td>
+<td class="text-right"><p>0.5%</p></td>
+<td class="text-right"><p>4.8%</p></td>
+<td class="text-right"><p>2.2%</p></td>
+<td class="text-right"><p>1.8%</p></td>
+<td class="text-right"><p>1.5%</p></td>
+<td class="text-right"><p>4.7%</p></td>
+<td class="text-right"><p>0.5%</p></td>
+<td class="text-right"><p><strong>16.0%</strong></p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>企业商务贷记卡</p></td>
+<td class="text-right"><p>0.7%</p></td>
+<td class="text-right"><p>4.9%</p></td>
+<td class="text-right"><p>2.3%</p></td>
+<td class="text-right"><p>1.4%</p></td>
+<td class="text-right"><p>1.1%</p></td>
+<td class="text-right"><p>0.9%</p></td>
+<td class="text-right"><p>0.7%</p></td>
+<td class="text-right"><p><strong>12.0%</strong></p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>准贷记卡/周转卡</p></td>
+<td class="text-right"><p>0.8%</p></td>
+<td class="text-right"><p>5.6%</p></td>
+<td class="text-right"><p>2.5%</p></td>
+<td class="text-right"><p>1.8%</p></td>
+<td class="text-right"><p>1.3%</p></td>
+<td class="text-right"><p>1.2%</p></td>
+<td class="text-right"><p>0.8%</p></td>
+<td class="text-right"><p><strong>14.0%</strong></p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>其他小微产品</p></td>
+<td class="text-right"><p>1.0%</p></td>
+<td class="text-right"><p>5.0%</p></td>
+<td class="text-right"><p>2.8%</p></td>
+<td class="text-right"><p>2.2%</p></td>
+<td class="text-right"><p>1.4%</p></td>
+<td class="text-right"><p>1.0%</p></td>
+<td class="text-right"><p>0.6%</p></td>
+<td class="text-right"><p><strong>14.0%</strong></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="id11">
+<h4>（3）信审拒绝细分（占总处理%）<a class="headerlink" href="#id11" title="链接到此标题。">#</a></h4>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>产品</p></th>
+<th class="head text-right"><p>欺诈嫌疑%</p></th>
+<th class="head text-right"><p>提供虚假资料%</p></th>
+<th class="head text-right"><p>不良信用记录%</p></th>
+<th class="head text-right"><p>信息不真实%</p></th>
+<th class="head text-right"><p>负面信息%</p></th>
+<th class="head text-right"><p>信息无法核实%</p></th>
+<th class="head text-right"><p>无法联络申请人/企业%</p></th>
+<th class="head text-right"><p>资料不完整%</p></th>
+<th class="head text-right"><p>偿债能力不足%</p></th>
+<th class="head text-right"><p>经营主体异常/注销%</p></th>
+<th class="head text-right"><p>不符合进件要求%</p></th>
+<th class="head text-right"><p>非目标客群%</p></th>
+<th class="head text-right"><p>其他%</p></th>
+<th class="head text-right"><p>小计（信审拒绝%）</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p>循环贷（经营贷额度）</p></td>
+<td class="text-right"><p>0.2%</p></td>
+<td class="text-right"><p>0.3%</p></td>
+<td class="text-right"><p>2.4%</p></td>
+<td class="text-right"><p>3.1%</p></td>
+<td class="text-right"><p>2.8%</p></td>
+<td class="text-right"><p>1.5%</p></td>
+<td class="text-right"><p>0.9%</p></td>
+<td class="text-right"><p>0.7%</p></td>
+<td class="text-right"><p>2.1%</p></td>
+<td class="text-right"><p>0.4%</p></td>
+<td class="text-right"><p>1.8%</p></td>
+<td class="text-right"><p>0.9%</p></td>
+<td class="text-right"><p>0.9%</p></td>
+<td class="text-right"><p><strong>18.0%</strong></p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>非循环贷（一次性经营贷）</p></td>
+<td class="text-right"><p>0.2%</p></td>
+<td class="text-right"><p>0.2%</p></td>
+<td class="text-right"><p>2.6%</p></td>
+<td class="text-right"><p>2.9%</p></td>
+<td class="text-right"><p>3.0%</p></td>
+<td class="text-right"><p>1.4%</p></td>
+<td class="text-right"><p>0.8%</p></td>
+<td class="text-right"><p>0.8%</p></td>
+<td class="text-right"><p>2.3%</p></td>
+<td class="text-right"><p>0.5%</p></td>
+<td class="text-right"><p>1.6%</p></td>
+<td class="text-right"><p>0.8%</p></td>
+<td class="text-right"><p>0.9%</p></td>
+<td class="text-right"><p><strong>18.0%</strong></p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>税票/订单额度产品</p></td>
+<td class="text-right"><p>0.1%</p></td>
+<td class="text-right"><p>0.2%</p></td>
+<td class="text-right"><p>2.0%</p></td>
+<td class="text-right"><p>2.4%</p></td>
+<td class="text-right"><p>2.6%</p></td>
+<td class="text-right"><p>1.2%</p></td>
+<td class="text-right"><p>0.6%</p></td>
+<td class="text-right"><p>0.9%</p></td>
+<td class="text-right"><p>2.2%</p></td>
+<td class="text-right"><p>0.6%</p></td>
+<td class="text-right"><p>1.7%</p></td>
+<td class="text-right"><p>0.7%</p></td>
+<td class="text-right"><p>0.8%</p></td>
+<td class="text-right"><p><strong>16.0%</strong></p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>企业商务贷记卡</p></td>
+<td class="text-right"><p>0.1%</p></td>
+<td class="text-right"><p>0.2%</p></td>
+<td class="text-right"><p>2.1%</p></td>
+<td class="text-right"><p>2.5%</p></td>
+<td class="text-right"><p>2.3%</p></td>
+<td class="text-right"><p>1.3%</p></td>
+<td class="text-right"><p>0.7%</p></td>
+<td class="text-right"><p>0.6%</p></td>
+<td class="text-right"><p>1.9%</p></td>
+<td class="text-right"><p>0.3%</p></td>
+<td class="text-right"><p>2.1%</p></td>
+<td class="text-right"><p>0.9%</p></td>
+<td class="text-right"><p>1.0%</p></td>
+<td class="text-right"><p><strong>16.0%</strong></p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>准贷记卡/周转卡</p></td>
+<td class="text-right"><p>0.2%</p></td>
+<td class="text-right"><p>0.3%</p></td>
+<td class="text-right"><p>2.2%</p></td>
+<td class="text-right"><p>2.4%</p></td>
+<td class="text-right"><p>2.5%</p></td>
+<td class="text-right"><p>1.2%</p></td>
+<td class="text-right"><p>0.8%</p></td>
+<td class="text-right"><p>0.5%</p></td>
+<td class="text-right"><p>2.0%</p></td>
+<td class="text-right"><p>0.4%</p></td>
+<td class="text-right"><p>1.9%</p></td>
+<td class="text-right"><p>0.8%</p></td>
+<td class="text-right"><p>0.8%</p></td>
+<td class="text-right"><p><strong>16.0%</strong></p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>其他小微产品</p></td>
+<td class="text-right"><p>0.3%</p></td>
+<td class="text-right"><p>0.4%</p></td>
+<td class="text-right"><p>2.8%</p></td>
+<td class="text-right"><p>3.2%</p></td>
+<td class="text-right"><p>3.1%</p></td>
+<td class="text-right"><p>1.6%</p></td>
+<td class="text-right"><p>1.0%</p></td>
+<td class="text-right"><p>0.9%</p></td>
+<td class="text-right"><p>2.4%</p></td>
+<td class="text-right"><p>0.6%</p></td>
+<td class="text-right"><p>2.0%</p></td>
+<td class="text-right"><p>0.8%</p></td>
+<td class="text-right"><p>0.9%</p></td>
+<td class="text-right"><p><strong>20.0%</strong></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</section>
+<section id="id12">
+<span id="核心指标计算口径"></span><h3>核心指标计算口径<a class="headerlink" href="#id12" title="链接到此标题。">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>指标</p></th>
+<th class="head text-left"><p>计算口径</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><strong>审批通过率%</strong></p></td>
+<td class="text-left"><p>审批通过量 / 总审批量</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>批核金额（万元）</strong></p></td>
+<td class="text-left"><p>审批通过案件对应的核定授信金额汇总</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>批核件均（万元）</strong></p></td>
+<td class="text-left"><p>批核总金额 / 审批通过量</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>放款金额（万元）</strong></p></td>
+<td class="text-left"><p>实际放款案件对应的放款本金汇总</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>放款件均（万元）</strong></p></td>
+<td class="text-left"><p>放款总金额 / 实际放款量</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>平均通过率%</strong></p></td>
+<td class="text-left"><p>观察期内总计通过量 / 总计审批量（用于与当日通过率对标监测策略稳定性）</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</section>
+<section id="id13">
+<span id="3-首逾率报表"></span><h2>3. 首逾率报表<a class="headerlink" href="#id13" title="链接到此标题。">#</a></h2>
+<p>从客户、产品、区域或渠道维度监测首个还款日到期客群的逾期表现，是前置识别欺诈渗透与渠道劣化的核心指标。</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>指标</p></th>
+<th class="head text-left"><p>计算口径</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><strong>首期未按时还款件数</strong></p></td>
+<td class="text-left"><p>统计期内首个还款日到期、且未按时足额还款的案件数</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>首期逾期率（FPD%）</strong></p></td>
+<td class="text-left"><p>首期未按时还款件数 / <strong>首期到期应还总件数</strong>（注意分母不可误用未到首期的全部放款件数）</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<section id="id14">
+<span id="31-客户贷款逾期概览明细层模拟示例"></span><h3>3.1 客户贷款逾期概览（明细层模拟示例）<a class="headerlink" href="#id14" title="链接到此标题。">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>放款日期</p></th>
+<th class="head text-left"><p>借款企业（脱敏）</p></th>
+<th class="head text-right"><p>期限（期）</p></th>
+<th class="head text-right"><p>放款金额（万元）</p></th>
+<th class="head text-left"><p>计划还款日</p></th>
+<th class="head text-left"><p>实际还款日</p></th>
+<th class="head text-right"><p>计划还款金额（万元）</p></th>
+<th class="head text-right"><p>实际还款金额（万元）</p></th>
+<th class="head text-right"><p>当前逾期天数</p></th>
+<th class="head text-left"><p>逾期状态</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p>2026/02/01</p></td>
+<td class="text-left"><p>华东某五金商贸行</p></td>
+<td class="text-right"><p>12</p></td>
+<td class="text-right"><p>30.00</p></td>
+<td class="text-left"><p>2026/03/01</p></td>
+<td class="text-left"><p>2026/03/01</p></td>
+<td class="text-right"><p>2.66</p></td>
+<td class="text-right"><p>2.66</p></td>
+<td class="text-right"><p>0</p></td>
+<td class="text-left"><p>C（正常）</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>2026/02/02</p></td>
+<td class="text-left"><p>华南某建材经营部</p></td>
+<td class="text-right"><p>12</p></td>
+<td class="text-right"><p>50.00</p></td>
+<td class="text-left"><p>2026/03/02</p></td>
+<td class="text-left"><p>—</p></td>
+<td class="text-right"><p>4.44</p></td>
+<td class="text-right"><p>0.00</p></td>
+<td class="text-right"><p>14</p></td>
+<td class="text-left"><p>M1</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>2026/02/03</p></td>
+<td class="text-left"><p>华北某汽配有限公司</p></td>
+<td class="text-right"><p>24</p></td>
+<td class="text-right"><p>40.00</p></td>
+<td class="text-left"><p>2026/03/03</p></td>
+<td class="text-left"><p>2026/03/03</p></td>
+<td class="text-right"><p>1.85</p></td>
+<td class="text-right"><p>1.85</p></td>
+<td class="text-right"><p>0</p></td>
+<td class="text-left"><p>C（正常）</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>2026/02/04</p></td>
+<td class="text-left"><p>西南某食品批发部</p></td>
+<td class="text-right"><p>6</p></td>
+<td class="text-right"><p>15.00</p></td>
+<td class="text-left"><p>2026/03/04</p></td>
+<td class="text-left"><p>2026/03/07</p></td>
+<td class="text-right"><p>2.58</p></td>
+<td class="text-right"><p>2.58</p></td>
+<td class="text-right"><p>0</p></td>
+<td class="text-left"><p>已结清（历史逾期 3 天）</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>2026/02/05</p></td>
+<td class="text-left"><p>华中某包装印刷厂</p></td>
+<td class="text-right"><p>12</p></td>
+<td class="text-right"><p>25.00</p></td>
+<td class="text-left"><p>2026/03/05</p></td>
+<td class="text-left"><p>—</p></td>
+<td class="text-right"><p>2.22</p></td>
+<td class="text-right"><p>0.00</p></td>
+<td class="text-right"><p>11</p></td>
+<td class="text-left"><p>M1</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="id15">
+<span id="32-产品维度首逾率总览汇总层模拟示例"></span><h3>3.2 产品维度首逾率总览（汇总层模拟示例）<a class="headerlink" href="#id15" title="链接到此标题。">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>产品</p></th>
+<th class="head text-left"><p>期限</p></th>
+<th class="head text-right"><p>放款金额（万元）</p></th>
+<th class="head text-right"><p>放款件数</p></th>
+<th class="head text-right"><p>首期到期应还件数</p></th>
+<th class="head text-right"><p>未按时还款件数</p></th>
+<th class="head text-right"><p>首期逾期率（FPD%）</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p>循环贷（经营贷额度）</p></td>
+<td class="text-left"><p>12 个月</p></td>
+<td class="text-right"><p>18,600</p></td>
+<td class="text-right"><p>760</p></td>
+<td class="text-right"><p>680</p></td>
+<td class="text-right"><p>14</p></td>
+<td class="text-right"><p>2.06%</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>非循环贷（一次性经营贷）</p></td>
+<td class="text-left"><p>12 个月</p></td>
+<td class="text-right"><p>14,200</p></td>
+<td class="text-right"><p>510</p></td>
+<td class="text-right"><p>450</p></td>
+<td class="text-right"><p>11</p></td>
+<td class="text-right"><p>2.44%</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>税票/订单额度产品</p></td>
+<td class="text-left"><p>12 个月</p></td>
+<td class="text-right"><p>8,800</p></td>
+<td class="text-right"><p>380</p></td>
+<td class="text-right"><p>340</p></td>
+<td class="text-right"><p>5</p></td>
+<td class="text-right"><p>1.47%</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>企业商务贷记卡</p></td>
+<td class="text-left"><p>12 个月</p></td>
+<td class="text-right"><p>5,400</p></td>
+<td class="text-right"><p>460</p></td>
+<td class="text-right"><p>420</p></td>
+<td class="text-right"><p>6</p></td>
+<td class="text-right"><p>1.43%</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>准贷记卡/周转卡</p></td>
+<td class="text-left"><p>6 个月</p></td>
+<td class="text-right"><p>2,800</p></td>
+<td class="text-right"><p>220</p></td>
+<td class="text-right"><p>200</p></td>
+<td class="text-right"><p>4</p></td>
+<td class="text-right"><p>2.00%</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>其他小微产品</p></td>
+<td class="text-left"><p>12 个月</p></td>
+<td class="text-right"><p>1,900</p></td>
+<td class="text-right"><p>95</p></td>
+<td class="text-right"><p>85</p></td>
+<td class="text-right"><p>3</p></td>
+<td class="text-right"><p>3.53%</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>合计</strong></p></td>
+<td class="text-left"><p>—</p></td>
+<td class="text-right"><p><strong>51,700</strong></p></td>
+<td class="text-right"><p><strong>2,425</strong></p></td>
+<td class="text-right"><p><strong>2,175</strong></p></td>
+<td class="text-right"><p><strong>43</strong></p></td>
+<td class="text-right"><p><strong>1.98%</strong></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</section>
+<section id="id16">
+<span id="4-贷中监测报表"></span><h2>4. 贷中监测报表<a class="headerlink" href="#id16" title="链接到此标题。">#</a></h2>
+<p>按合同期限或重点客群截面，监测不同存量客群的在贷余额及分阶段逾期率。存量客群通常划分为两大类：</p>
+<ul class="simple">
+<li><p><strong>可经营户</strong>：</p>
+<ul>
+<li><p><em>结清复贷户</em>：曾在本机构借贷并结清后再次申请；</p></li>
+<li><p><em>未结清加贷户</em>：尚未结清存量贷款且再次新增用信；</p></li>
+<li><p><em>未结清无加贷户</em>：存量在贷且无新增借贷。</p></li>
+</ul>
+</li>
+<li><p><strong>可挖掘户</strong>：</p>
+<ul>
+<li><p><em>注册断点户</em>：注册或进件中途流失未完成申请；</p></li>
+<li><p><em>申请未动支户</em>：已获批授信额度但尚未提款；</p></li>
+<li><p><em>休眠客户</em>：曾有动支记录但近期长期无用信与登录活跃行为。</p></li>
+</ul>
+</li>
+</ul>
+<section id="id17">
+<span id="核心指标计算口径-1"></span><h3>核心指标计算口径<a class="headerlink" href="#id17" title="链接到此标题。">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>指标</p></th>
+<th class="head text-left"><p>计算口径</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><strong>放款合同数</strong></p></td>
+<td class="text-left"><p>结清账户数 + 在贷账户数</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>结清账户数 / 在贷账户数</strong></p></td>
+<td class="text-left"><p>截至统计日已结清 / 尚未结清的账户数</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>可观测账户数</strong></p></td>
+<td class="text-left"><p>截至统计日已过第一期应还款日、具备逾期观测条件的账户数</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>放款金额 / 已还本金 / 在贷剩余本金</strong></p></td>
+<td class="text-left"><p>放款本金总额 / 已收回本金总额 / 当前在贷未还本金余额</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>金额逾期（M1 / M2 / M3+）</strong></p></td>
+<td class="text-left"><p>对应合同期限中，当前处于 <code class="docutils literal notranslate"><span class="pre">M1</span></code>（1–30 天）、<code class="docutils literal notranslate"><span class="pre">M2</span></code>（31–60 天）、<code class="docutils literal notranslate"><span class="pre">M3+</span></code>（61 天及以上，其中 <code class="docutils literal notranslate"><span class="pre">M3</span></code> 为 61–90 天、<code class="docutils literal notranslate"><span class="pre">M4+</span></code> 为 91 天及以上）的逾期剩余本金</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>金额逾期率（M1 / M2 / M3+）</strong></p></td>
+<td class="text-left"><p>对应阶段金额逾期 / <strong>对应合同期限的全部在贷剩余本金</strong></p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>账户逾期（M1 / M2 / M3+）</strong></p></td>
+<td class="text-left"><p>对应合同期限中，当前处于 <code class="docutils literal notranslate"><span class="pre">M1</span></code>、<code class="docutils literal notranslate"><span class="pre">M2</span></code>、<code class="docutils literal notranslate"><span class="pre">M3+</span></code> 逾期状态的在贷账户数</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>账户逾期率（M1 / M2 / M3+）</strong></p></td>
+<td class="text-left"><p>对应阶段账户逾期数 / <strong>对应合同期限的全部在贷账户数</strong></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="id18">
+<span id="41-存量客群规模与余额概览模拟示例"></span><h3>4.1 存量客群规模与余额概览（模拟示例）<a class="headerlink" href="#id18" title="链接到此标题。">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>存量客群</p></th>
+<th class="head text-left"><p>统计日期</p></th>
+<th class="head text-left"><p>合同期限</p></th>
+<th class="head text-right"><p>放款合同数</p></th>
+<th class="head text-right"><p>结清账户数</p></th>
+<th class="head text-right"><p>在贷账户数</p></th>
+<th class="head text-right"><p>可观测账户数</p></th>
+<th class="head text-right"><p>放款金额（万元）</p></th>
+<th class="head text-right"><p>已还本金（万元）</p></th>
+<th class="head text-right"><p>在贷剩余本金（万元）</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p>结清复贷户</p></td>
+<td class="text-left"><p>2026/03/01</p></td>
+<td class="text-left"><p>12 个月</p></td>
+<td class="text-right"><p>1,200</p></td>
+<td class="text-right"><p>420</p></td>
+<td class="text-right"><p>780</p></td>
+<td class="text-right"><p>720</p></td>
+<td class="text-right"><p>28,800</p></td>
+<td class="text-right"><p>11,800</p></td>
+<td class="text-right"><p>17,000</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>未结清加贷户</p></td>
+<td class="text-left"><p>2026/03/01</p></td>
+<td class="text-left"><p>12 个月</p></td>
+<td class="text-right"><p>860</p></td>
+<td class="text-right"><p>110</p></td>
+<td class="text-right"><p>750</p></td>
+<td class="text-right"><p>690</p></td>
+<td class="text-right"><p>25,800</p></td>
+<td class="text-right"><p>7,400</p></td>
+<td class="text-right"><p>18,400</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>未结清无加贷户</p></td>
+<td class="text-left"><p>2026/03/01</p></td>
+<td class="text-left"><p>12 个月</p></td>
+<td class="text-right"><p>2,140</p></td>
+<td class="text-right"><p>640</p></td>
+<td class="text-right"><p>1,500</p></td>
+<td class="text-right"><p>1,420</p></td>
+<td class="text-right"><p>49,200</p></td>
+<td class="text-right"><p>19,800</p></td>
+<td class="text-right"><p>29,400</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>结清复贷户</p></td>
+<td class="text-left"><p>2026/03/01</p></td>
+<td class="text-left"><p>24 个月</p></td>
+<td class="text-right"><p>680</p></td>
+<td class="text-right"><p>180</p></td>
+<td class="text-right"><p>500</p></td>
+<td class="text-right"><p>470</p></td>
+<td class="text-right"><p>24,500</p></td>
+<td class="text-right"><p>8,900</p></td>
+<td class="text-right"><p>15,600</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="id19">
+<span id="42-存量客群分阶段逾期表现金额与账户模拟示例"></span><h3>4.2 存量客群分阶段逾期表现（金额与账户模拟示例）<a class="headerlink" href="#id19" title="链接到此标题。">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>存量客群</p></th>
+<th class="head text-left"><p>合同期限</p></th>
+<th class="head text-right"><p>金额逾期_M1（万元）</p></th>
+<th class="head text-right"><p>金额逾期率_M1</p></th>
+<th class="head text-right"><p>金额逾期_M2（万元）</p></th>
+<th class="head text-right"><p>金额逾期率_M2</p></th>
+<th class="head text-right"><p>金额逾期_M3+（万元）</p></th>
+<th class="head text-right"><p>金额逾期率_M3+</p></th>
+<th class="head text-right"><p>账户逾期_M1</p></th>
+<th class="head text-right"><p>账户逾期率_M1</p></th>
+<th class="head text-right"><p>账户逾期_M2</p></th>
+<th class="head text-right"><p>账户逾期率_M2</p></th>
+<th class="head text-right"><p>账户逾期_M3+</p></th>
+<th class="head text-right"><p>账户逾期率_M3+</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p>结清复贷户</p></td>
+<td class="text-left"><p>12 个月</p></td>
+<td class="text-right"><p>306.0</p></td>
+<td class="text-right"><p>1.80%</p></td>
+<td class="text-right"><p>153.0</p></td>
+<td class="text-right"><p>0.90%</p></td>
+<td class="text-right"><p>102.0</p></td>
+<td class="text-right"><p>0.60%</p></td>
+<td class="text-right"><p>16</p></td>
+<td class="text-right"><p>2.05%</p></td>
+<td class="text-right"><p>8</p></td>
+<td class="text-right"><p>1.03%</p></td>
+<td class="text-right"><p>5</p></td>
+<td class="text-right"><p>0.64%</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>未结清加贷户</p></td>
+<td class="text-left"><p>12 个月</p></td>
+<td class="text-right"><p>441.6</p></td>
+<td class="text-right"><p>2.40%</p></td>
+<td class="text-right"><p>220.8</p></td>
+<td class="text-right"><p>1.20%</p></td>
+<td class="text-right"><p>147.2</p></td>
+<td class="text-right"><p>0.80%</p></td>
+<td class="text-right"><p>20</p></td>
+<td class="text-right"><p>2.67%</p></td>
+<td class="text-right"><p>10</p></td>
+<td class="text-right"><p>1.33%</p></td>
+<td class="text-right"><p>7</p></td>
+<td class="text-right"><p>0.93%</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>未结清无加贷户</p></td>
+<td class="text-left"><p>12 个月</p></td>
+<td class="text-right"><p>823.2</p></td>
+<td class="text-right"><p>2.80%</p></td>
+<td class="text-right"><p>411.6</p></td>
+<td class="text-right"><p>1.40%</p></td>
+<td class="text-right"><p>294.0</p></td>
+<td class="text-right"><p>1.00%</p></td>
+<td class="text-right"><p>46</p></td>
+<td class="text-right"><p>3.07%</p></td>
+<td class="text-right"><p>24</p></td>
+<td class="text-right"><p>1.60%</p></td>
+<td class="text-right"><p>17</p></td>
+<td class="text-right"><p>1.13%</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>结清复贷户</p></td>
+<td class="text-left"><p>24 个月</p></td>
+<td class="text-right"><p>312.0</p></td>
+<td class="text-right"><p>2.00%</p></td>
+<td class="text-right"><p>156.0</p></td>
+<td class="text-right"><p>1.00%</p></td>
+<td class="text-right"><p>109.2</p></td>
+<td class="text-right"><p>0.70%</p></td>
+<td class="text-right"><p>11</p></td>
+<td class="text-right"><p>2.20%</p></td>
+<td class="text-right"><p>6</p></td>
+<td class="text-right"><p>1.20%</p></td>
+<td class="text-right"><p>4</p></td>
+<td class="text-right"><p>0.80%</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</section>
+<section id="id20">
+<span id="5-贷后入催报表"></span><h2>5. 贷后入催报表<a class="headerlink" href="#id20" title="链接到此标题。">#</a></h2>
+<p>按存量客群分层（可经营户 / 可挖掘户定义同第 4 节）及产品期限，从金额与合同数双维度监控每月到期转入逾期催收的比例：</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>指标</p></th>
+<th class="head text-left"><p>计算口径</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><strong>入催率%（金额）</strong></p></td>
+<td class="text-left"><p>当月应还但未还（逾期）合同剩余本金 / 当月应还合同总剩余本金</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>入催率%（合同数）</strong></p></td>
+<td class="text-left"><p>当月应还但未还（逾期）合同数 / 当月应还总合同数</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<section id="id21">
+<span id="报表模板与模拟示例-1"></span><h3>报表模板与模拟示例<a class="headerlink" href="#id21" title="链接到此标题。">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>存量客群</p></th>
+<th class="head text-left"><p>产品类型</p></th>
+<th class="head text-left"><p>贷款期限</p></th>
+<th class="head text-right"><p>放款合同数</p></th>
+<th class="head text-left"><p>放款日期</p></th>
+<th class="head text-left"><p>还款日期</p></th>
+<th class="head text-left"><p>入催日期</p></th>
+<th class="head text-right"><p>当月应还剩余本金（万元）</p></th>
+<th class="head text-right"><p>当月未还剩余本金（万元）</p></th>
+<th class="head text-right"><p>当月应还合同数</p></th>
+<th class="head text-right"><p>当月逾期合同数</p></th>
+<th class="head text-left"><p>逾期状态</p></th>
+<th class="head text-right"><p>入催率%（金额）</p></th>
+<th class="head text-right"><p>入催率%（合同数）</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p>结清复贷户</p></td>
+<td class="text-left"><p>循环贷（经营贷额度）</p></td>
+<td class="text-left"><p>12 个月</p></td>
+<td class="text-right"><p>1,200</p></td>
+<td class="text-left"><p>2025/09/01</p></td>
+<td class="text-left"><p>2026/03/01</p></td>
+<td class="text-left"><p>2026/03/02</p></td>
+<td class="text-right"><p>4,800.0</p></td>
+<td class="text-right"><p>91.2</p></td>
+<td class="text-right"><p>420</p></td>
+<td class="text-right"><p>9</p></td>
+<td class="text-left"><p>M1</p></td>
+<td class="text-right"><p>1.90%</p></td>
+<td class="text-right"><p>2.14%</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>未结清加贷户</p></td>
+<td class="text-left"><p>非循环贷（一次性经营贷）</p></td>
+<td class="text-left"><p>12 个月</p></td>
+<td class="text-right"><p>860</p></td>
+<td class="text-left"><p>2025/09/01</p></td>
+<td class="text-left"><p>2026/03/01</p></td>
+<td class="text-left"><p>2026/03/02</p></td>
+<td class="text-right"><p>5,200.0</p></td>
+<td class="text-right"><p>145.6</p></td>
+<td class="text-right"><p>360</p></td>
+<td class="text-right"><p>11</p></td>
+<td class="text-left"><p>M1</p></td>
+<td class="text-right"><p>2.80%</p></td>
+<td class="text-right"><p>3.06%</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>未结清无加贷户</p></td>
+<td class="text-left"><p>税票/订单额度产品</p></td>
+<td class="text-left"><p>12 个月</p></td>
+<td class="text-right"><p>1,500</p></td>
+<td class="text-left"><p>2025/09/01</p></td>
+<td class="text-left"><p>2026/03/01</p></td>
+<td class="text-left"><p>2026/03/02</p></td>
+<td class="text-right"><p>6,100.0</p></td>
+<td class="text-right"><p>195.2</p></td>
+<td class="text-right"><p>580</p></td>
+<td class="text-right"><p>20</p></td>
+<td class="text-left"><p>M1</p></td>
+<td class="text-right"><p>3.20%</p></td>
+<td class="text-right"><p>3.45%</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</section>
+<section id="id22">
+<span id="6-贷后存量回款率报表"></span><h2>6. 贷后存量回款率报表<a class="headerlink" href="#id22" title="链接到此标题。">#</a></h2>
+<p>追踪不同逾期阶段（<code class="docutils literal notranslate"><span class="pre">M1</span></code>：1–30 天、<code class="docutils literal notranslate"><span class="pre">M2</span></code>：31–60 天、<code class="docutils literal notranslate"><span class="pre">M3</span></code>：61–90 天、<code class="docutils literal notranslate"><span class="pre">M4+</span></code>：91 天及以上；<code class="docutils literal notranslate"><span class="pre">M3+</span></code> 即 61 天及以上）客户在后续各统计周期的回款金额与回款率，可按产品、催收队列及线上/线下拆解；下钻至客户明细时补充 <code class="docutils literal notranslate"><span class="pre">客户</span></code>、<code class="docutils literal notranslate"><span class="pre">计划回款日</span></code> 与 <code class="docutils literal notranslate"><span class="pre">实际回款日</span></code> 字段。</p>
+<section id="id23">
+<span id="报表模板与模拟示例统计日期20260301"></span><h3>报表模板与模拟示例（统计日期：2026/03/01）<a class="headerlink" href="#id23" title="链接到此标题。">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>逾期阶段</p></th>
+<th class="head text-left"><p>产品</p></th>
+<th class="head text-left"><p>合同期限</p></th>
+<th class="head text-left"><p>还款方式</p></th>
+<th class="head text-right"><p>放款金额（万元）</p></th>
+<th class="head text-right"><p>计划回款金额（万元）</p></th>
+<th class="head text-right"><p>实际回款金额（万元）</p></th>
+<th class="head text-right"><p>在贷未还本金（万元）</p></th>
+<th class="head text-right"><p>回款率%</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p>M1</p></td>
+<td class="text-left"><p>循环贷（经营贷额度）</p></td>
+<td class="text-left"><p>12 个月</p></td>
+<td class="text-left"><p>等额本息</p></td>
+<td class="text-right"><p>3,200</p></td>
+<td class="text-right"><p>420.0</p></td>
+<td class="text-right"><p>315.0</p></td>
+<td class="text-right"><p>105.0</p></td>
+<td class="text-right"><p>75.0%</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>M1</p></td>
+<td class="text-left"><p>非循环贷（一次性经营贷）</p></td>
+<td class="text-left"><p>12 个月</p></td>
+<td class="text-left"><p>先息后本</p></td>
+<td class="text-right"><p>2,400</p></td>
+<td class="text-right"><p>280.0</p></td>
+<td class="text-right"><p>196.0</p></td>
+<td class="text-right"><p>84.0</p></td>
+<td class="text-right"><p>70.0%</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>M1</p></td>
+<td class="text-left"><p>税票/订单额度产品</p></td>
+<td class="text-left"><p>12 个月</p></td>
+<td class="text-left"><p>等额本息</p></td>
+<td class="text-right"><p>1,500</p></td>
+<td class="text-right"><p>180.0</p></td>
+<td class="text-right"><p>140.4</p></td>
+<td class="text-right"><p>39.6</p></td>
+<td class="text-right"><p>78.0%</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>M1 小计</strong></p></td>
+<td class="text-left"><p>—</p></td>
+<td class="text-left"><p>—</p></td>
+<td class="text-left"><p>—</p></td>
+<td class="text-right"><p><strong>7,100</strong></p></td>
+<td class="text-right"><p><strong>880.0</strong></p></td>
+<td class="text-right"><p><strong>651.4</strong></p></td>
+<td class="text-right"><p><strong>228.6</strong></p></td>
+<td class="text-right"><p><strong>74.0%</strong></p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>M2</p></td>
+<td class="text-left"><p>循环贷（经营贷额度）</p></td>
+<td class="text-left"><p>12 个月</p></td>
+<td class="text-left"><p>等额本息</p></td>
+<td class="text-right"><p>1,400</p></td>
+<td class="text-right"><p>190.0</p></td>
+<td class="text-right"><p>95.0</p></td>
+<td class="text-right"><p>95.0</p></td>
+<td class="text-right"><p>50.0%</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>M2</p></td>
+<td class="text-left"><p>非循环贷（一次性经营贷）</p></td>
+<td class="text-left"><p>12 个月</p></td>
+<td class="text-left"><p>先息后本</p></td>
+<td class="text-right"><p>1,100</p></td>
+<td class="text-right"><p>145.0</p></td>
+<td class="text-right"><p>65.3</p></td>
+<td class="text-right"><p>79.7</p></td>
+<td class="text-right"><p>45.0%</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>M2 小计</strong></p></td>
+<td class="text-left"><p>—</p></td>
+<td class="text-left"><p>—</p></td>
+<td class="text-left"><p>—</p></td>
+<td class="text-right"><p><strong>2,500</strong></p></td>
+<td class="text-right"><p><strong>335.0</strong></p></td>
+<td class="text-right"><p><strong>160.3</strong></p></td>
+<td class="text-right"><p><strong>174.7</strong></p></td>
+<td class="text-right"><p><strong>47.9%</strong></p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>M3+</p></td>
+<td class="text-left"><p>循环贷（经营贷额度）</p></td>
+<td class="text-left"><p>12 个月</p></td>
+<td class="text-left"><p>等额本息</p></td>
+<td class="text-right"><p>920</p></td>
+<td class="text-right"><p>160.0</p></td>
+<td class="text-right"><p>40.0</p></td>
+<td class="text-right"><p>120.0</p></td>
+<td class="text-right"><p>25.0%</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>M3+</p></td>
+<td class="text-left"><p>非循环贷（一次性经营贷）</p></td>
+<td class="text-left"><p>24 个月</p></td>
+<td class="text-left"><p>等额本金</p></td>
+<td class="text-right"><p>680</p></td>
+<td class="text-right"><p>120.0</p></td>
+<td class="text-right"><p>24.0</p></td>
+<td class="text-right"><p>96.0</p></td>
+<td class="text-right"><p>20.0%</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>M3+ 小计</strong></p></td>
+<td class="text-left"><p>—</p></td>
+<td class="text-left"><p>—</p></td>
+<td class="text-left"><p>—</p></td>
+<td class="text-right"><p><strong>1,600</strong></p></td>
+<td class="text-right"><p><strong>280.0</strong></p></td>
+<td class="text-right"><p><strong>64.0</strong></p></td>
+<td class="text-right"><p><strong>216.0</strong></p></td>
+<td class="text-right"><p><strong>22.9%</strong></p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>合计</strong></p></td>
+<td class="text-left"><p>—</p></td>
+<td class="text-left"><p>—</p></td>
+<td class="text-left"><p>—</p></td>
+<td class="text-right"><p><strong>11,200</strong></p></td>
+<td class="text-right"><p><strong>1,495.0</strong></p></td>
+<td class="text-right"><p><strong>875.7</strong></p></td>
+<td class="text-right"><p><strong>619.3</strong></p></td>
+<td class="text-right"><p><strong>58.6%</strong></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<blockquote>
+<div><p>说明：回款率% = <code class="docutils literal notranslate"><span class="pre">实际回款金额</span> <span class="pre">/</span> <span class="pre">计划回款金额</span></code>。</p>
+</div></blockquote>
+</section>
+</section>
+<section id="m1">
+<span id="7-贷后-m1-流转率报表"></span><h2>7. 贷后 M1 流转率报表<a class="headerlink" href="#m1" title="链接到此标题。">#</a></h2>
+<p>专项监测 <code class="docutils literal notranslate"><span class="pre">M1</span></code> 阶段入催客户/金额累计 30 天的回收与出催表现：</p>
+<div class="math notranslate nohighlight">
+\[\text{M1 回款率} = \frac{\text{M1 上月未还本金} - \text{M1 本月未还本金}}{\text{M1 上月未还本金}}\]</div>
+<section id="id24">
+<span id="71-产品明细回款跟踪模拟示例"></span><h3>7.1 产品明细回款跟踪（模拟示例）<a class="headerlink" href="#id24" title="链接到此标题。">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>日期</p></th>
+<th class="head text-left"><p>产品</p></th>
+<th class="head text-left"><p>合同期限</p></th>
+<th class="head text-right"><p>放款金额（万元）</p></th>
+<th class="head text-right"><p>计划回款金额（万元）</p></th>
+<th class="head text-right"><p>实际回款金额（万元）</p></th>
+<th class="head text-right"><p>在贷未还本金（万元）</p></th>
+<th class="head text-right"><p>当期回款率%</p></th>
+<th class="head text-left"><p>还款方式</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p>2026/03/01</p></td>
+<td class="text-left"><p>循环贷（经营贷额度）</p></td>
+<td class="text-left"><p>12 个月</p></td>
+<td class="text-right"><p>3,600</p></td>
+<td class="text-right"><p>480.0</p></td>
+<td class="text-right"><p>360.0</p></td>
+<td class="text-right"><p>120.0</p></td>
+<td class="text-right"><p>75.0%</p></td>
+<td class="text-left"><p>等额本息</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>2026/03/01</p></td>
+<td class="text-left"><p>非循环贷（一次性经营贷）</p></td>
+<td class="text-left"><p>12 个月</p></td>
+<td class="text-right"><p>2,800</p></td>
+<td class="text-right"><p>350.0</p></td>
+<td class="text-right"><p>245.0</p></td>
+<td class="text-right"><p>105.0</p></td>
+<td class="text-right"><p>70.0%</p></td>
+<td class="text-left"><p>先息后本</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>2026/03/01</p></td>
+<td class="text-left"><p>税票/订单额度产品</p></td>
+<td class="text-left"><p>12 个月</p></td>
+<td class="text-right"><p>1,600</p></td>
+<td class="text-right"><p>210.0</p></td>
+<td class="text-right"><p>163.8</p></td>
+<td class="text-right"><p>46.2</p></td>
+<td class="text-right"><p>78.0%</p></td>
+<td class="text-left"><p>等额本息</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>2026/03/01</p></td>
+<td class="text-left"><p>企业商务贷记卡</p></td>
+<td class="text-left"><p>12 个月</p></td>
+<td class="text-right"><p>900</p></td>
+<td class="text-right"><p>115.0</p></td>
+<td class="text-right"><p>89.7</p></td>
+<td class="text-right"><p>25.3</p></td>
+<td class="text-right"><p>78.0%</p></td>
+<td class="text-left"><p>分期还款</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>2026/03/01</p></td>
+<td class="text-left"><p>准贷记卡/周转卡</p></td>
+<td class="text-left"><p>6 个月</p></td>
+<td class="text-right"><p>550</p></td>
+<td class="text-right"><p>70.0</p></td>
+<td class="text-right"><p>51.1</p></td>
+<td class="text-right"><p>18.9</p></td>
+<td class="text-right"><p>73.0%</p></td>
+<td class="text-left"><p>随借随还</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>2026/03/01</p></td>
+<td class="text-left"><p>其他小微产品</p></td>
+<td class="text-left"><p>12 个月</p></td>
+<td class="text-right"><p>450</p></td>
+<td class="text-right"><p>55.0</p></td>
+<td class="text-right"><p>37.4</p></td>
+<td class="text-right"><p>17.6</p></td>
+<td class="text-right"><p>68.0%</p></td>
+<td class="text-left"><p>等额本金</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>合计</strong></p></td>
+<td class="text-left"><p>—</p></td>
+<td class="text-left"><p>—</p></td>
+<td class="text-right"><p><strong>9,900</strong></p></td>
+<td class="text-right"><p><strong>1,280.0</strong></p></td>
+<td class="text-right"><p><strong>947.0</strong></p></td>
+<td class="text-right"><p><strong>333.0</strong></p></td>
+<td class="text-right"><p><strong>74.0%</strong></p></td>
+<td class="text-left"><p>—</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="m1-30">
+<span id="72-m1-队列-30-天汇总模拟示例"></span><h3>7.2 M1 队列 30 天汇总（模拟示例）<a class="headerlink" href="#m1-30" title="链接到此标题。">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>观察队列</p></th>
+<th class="head text-right"><p>M1 上月未还本金（万元）</p></th>
+<th class="head text-right"><p>M1 本月未还本金（万元）</p></th>
+<th class="head text-right"><p>M1 回款率%</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p>2026 年 3 月 M1 汇总</p></td>
+<td class="text-right"><p>1,280.0</p></td>
+<td class="text-right"><p>333.0</p></td>
+<td class="text-right"><p>74.0%</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</section>
+<section id="id25">
+<span id="8-催收运营报表"></span><h2>8. 催收运营报表<a class="headerlink" href="#id25" title="链接到此标题。">#</a></h2>
+<p>追踪各产品、分期期数下的逾期分布与催收运营表现（例如第 3 期处于 <code class="docutils literal notranslate"><span class="pre">M1</span></code> 的金额逾期率 = 对应逾期金额 / 第 3 期全部在贷剩余本金；账户逾期率分母为对应全部在贷账户数）。</p>
+<section id="id26">
+<span id="81-逾期还款追踪明细模拟示例"></span><h3>8.1 逾期还款追踪明细（模拟示例）<a class="headerlink" href="#id26" title="链接到此标题。">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>放款日期</p></th>
+<th class="head text-left"><p>产品</p></th>
+<th class="head text-left"><p>客户（脱敏）</p></th>
+<th class="head text-left"><p>合同期限</p></th>
+<th class="head text-right"><p>放款金额（万元）</p></th>
+<th class="head text-left"><p>计划还款日</p></th>
+<th class="head text-left"><p>实际还款日</p></th>
+<th class="head text-right"><p>计划还款（万元）</p></th>
+<th class="head text-right"><p>实际还款（万元）</p></th>
+<th class="head text-right"><p>逾期天数</p></th>
+<th class="head text-left"><p>逾期状态</p></th>
+<th class="head text-right"><p>在贷未还本金（万元）</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p>2025/12/01</p></td>
+<td class="text-left"><p>循环贷（经营贷额度）</p></td>
+<td class="text-left"><p>某电子配件商行</p></td>
+<td class="text-left"><p>12 个月</p></td>
+<td class="text-right"><p>36.0</p></td>
+<td class="text-left"><p>2026/03/01</p></td>
+<td class="text-left"><p>—</p></td>
+<td class="text-right"><p>3.20</p></td>
+<td class="text-right"><p>0.00</p></td>
+<td class="text-right"><p>12</p></td>
+<td class="text-left"><p>M1</p></td>
+<td class="text-right"><p>30.2</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>2025/11/01</p></td>
+<td class="text-left"><p>非循环贷（一次性经营贷）</p></td>
+<td class="text-left"><p>某物流运输公司</p></td>
+<td class="text-left"><p>12 个月</p></td>
+<td class="text-right"><p>60.0</p></td>
+<td class="text-left"><p>2026/02/01</p></td>
+<td class="text-left"><p>—</p></td>
+<td class="text-right"><p>5.33</p></td>
+<td class="text-right"><p>0.00</p></td>
+<td class="text-right"><p>42</p></td>
+<td class="text-left"><p>M2</p></td>
+<td class="text-right"><p>50.8</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>2025/10/01</p></td>
+<td class="text-left"><p>税票/订单额度产品</p></td>
+<td class="text-left"><p>某机电设备厂</p></td>
+<td class="text-left"><p>12 个月</p></td>
+<td class="text-right"><p>48.0</p></td>
+<td class="text-left"><p>2026/01/01</p></td>
+<td class="text-left"><p>—</p></td>
+<td class="text-right"><p>4.26</p></td>
+<td class="text-right"><p>0.00</p></td>
+<td class="text-right"><p>73</p></td>
+<td class="text-left"><p>M3</p></td>
+<td class="text-right"><p>36.5</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>2025/09/01</p></td>
+<td class="text-left"><p>企业商务贷记卡</p></td>
+<td class="text-left"><p>某餐饮管理部</p></td>
+<td class="text-left"><p>12 个月</p></td>
+<td class="text-right"><p>18.0</p></td>
+<td class="text-left"><p>2025/12/01</p></td>
+<td class="text-left"><p>2026/03/02</p></td>
+<td class="text-right"><p>1.60</p></td>
+<td class="text-right"><p>0.80</p></td>
+<td class="text-right"><p>102</p></td>
+<td class="text-left"><p>M4+</p></td>
+<td class="text-right"><p>12.1</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="id27">
+<span id="82-分产品分期逾期率汇总模拟示例"></span><h3>8.2 分产品/分期逾期率汇总（模拟示例）<a class="headerlink" href="#id27" title="链接到此标题。">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>产品</p></th>
+<th class="head text-left"><p>分期期数</p></th>
+<th class="head text-right"><p>在贷剩余本金（万元）</p></th>
+<th class="head text-right"><p>逾期_M1（万元）</p></th>
+<th class="head text-right"><p>逾期率_M1</p></th>
+<th class="head text-right"><p>逾期_M2（万元）</p></th>
+<th class="head text-right"><p>逾期率_M2</p></th>
+<th class="head text-right"><p>逾期_M3（万元）</p></th>
+<th class="head text-right"><p>逾期率_M3</p></th>
+<th class="head text-right"><p>逾期_M4+（万元）</p></th>
+<th class="head text-right"><p>逾期率_M4+</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p>循环贷（经营贷额度）</p></td>
+<td class="text-left"><p>第 3 期</p></td>
+<td class="text-right"><p>14,500</p></td>
+<td class="text-right"><p>319.0</p></td>
+<td class="text-right"><p>2.20%</p></td>
+<td class="text-right"><p>145.0</p></td>
+<td class="text-right"><p>1.00%</p></td>
+<td class="text-right"><p>72.5</p></td>
+<td class="text-right"><p>0.50%</p></td>
+<td class="text-right"><p>43.5</p></td>
+<td class="text-right"><p>0.30%</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>非循环贷（一次性经营贷）</p></td>
+<td class="text-left"><p>第 3 期</p></td>
+<td class="text-right"><p>11,200</p></td>
+<td class="text-right"><p>280.0</p></td>
+<td class="text-right"><p>2.50%</p></td>
+<td class="text-right"><p>134.4</p></td>
+<td class="text-right"><p>1.20%</p></td>
+<td class="text-right"><p>67.2</p></td>
+<td class="text-right"><p>0.60%</p></td>
+<td class="text-right"><p>44.8</p></td>
+<td class="text-right"><p>0.40%</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>税票/订单额度产品</p></td>
+<td class="text-left"><p>第 6 期</p></td>
+<td class="text-right"><p>6,400</p></td>
+<td class="text-right"><p>115.2</p></td>
+<td class="text-right"><p>1.80%</p></td>
+<td class="text-right"><p>57.6</p></td>
+<td class="text-right"><p>0.90%</p></td>
+<td class="text-right"><p>32.0</p></td>
+<td class="text-right"><p>0.50%</p></td>
+<td class="text-right"><p>19.2</p></td>
+<td class="text-right"><p>0.30%</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>企业商务贷记卡</p></td>
+<td class="text-left"><p>第 6 期</p></td>
+<td class="text-right"><p>3,800</p></td>
+<td class="text-right"><p>64.6</p></td>
+<td class="text-right"><p>1.70%</p></td>
+<td class="text-right"><p>30.4</p></td>
+<td class="text-right"><p>0.80%</p></td>
+<td class="text-right"><p>15.2</p></td>
+<td class="text-right"><p>0.40%</p></td>
+<td class="text-right"><p>11.4</p></td>
+<td class="text-right"><p>0.30%</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>合计</strong></p></td>
+<td class="text-left"><p>—</p></td>
+<td class="text-right"><p><strong>35,900</strong></p></td>
+<td class="text-right"><p><strong>778.8</strong></p></td>
+<td class="text-right"><p><strong>2.17%</strong></p></td>
+<td class="text-right"><p><strong>367.4</strong></p></td>
+<td class="text-right"><p><strong>1.02%</strong></p></td>
+<td class="text-right"><p><strong>186.9</strong></p></td>
+<td class="text-right"><p><strong>0.52%</strong></p></td>
+<td class="text-right"><p><strong>118.9</strong></p></td>
+<td class="text-right"><p><strong>0.33%</strong></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</section>
+<section id="vintage">
+<span id="9-vintage账龄分析报表"></span><h2>9. Vintage（账龄分析）报表<a class="headerlink" href="#vintage" title="链接到此标题。">#</a></h2>
+<p>以放款月份（Cohort）为行、账龄（<code class="docutils literal notranslate"><span class="pre">MOB1,</span> <span class="pre">MOB2,</span> <span class="pre">…,</span> <span class="pre">MOB18</span></code>）为列，追踪不同放款批次在相同账龄下的累计不良/逾期率走势，是剥离规模增速干扰、客观对比历史策略迭代效果的黄金报表。</p>
+<section id="vintage-m1">
+<span id="91-产品批次-vintage-矩阵m1-累计逾期率模拟示例循环贷经营贷额度"></span><h3>9.1 产品批次 Vintage 矩阵（M1+ 累计逾期率%，模拟示例：循环贷经营贷额度）<a class="headerlink" href="#vintage-m1" title="链接到此标题。">#</a></h3>
+<blockquote>
+<div><p>未到达对应账龄的单元格标记为 <code class="docutils literal notranslate"><span class="pre">—</span></code>。</p>
+</div></blockquote>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>放款月份</p></th>
+<th class="head text-right"><p>MOB1</p></th>
+<th class="head text-right"><p>MOB2</p></th>
+<th class="head text-right"><p>MOB3</p></th>
+<th class="head text-right"><p>MOB4</p></th>
+<th class="head text-right"><p>MOB5</p></th>
+<th class="head text-right"><p>MOB6</p></th>
+<th class="head text-right"><p>MOB7</p></th>
+<th class="head text-right"><p>MOB8</p></th>
+<th class="head text-right"><p>MOB9</p></th>
+<th class="head text-right"><p>MOB10</p></th>
+<th class="head text-right"><p>MOB11</p></th>
+<th class="head text-right"><p>MOB12</p></th>
+<th class="head text-right"><p>MOB13</p></th>
+<th class="head text-right"><p>MOB14</p></th>
+<th class="head text-right"><p>MOB15</p></th>
+<th class="head text-right"><p>MOB16</p></th>
+<th class="head text-right"><p>MOB17</p></th>
+<th class="head text-right"><p>MOB18</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p>2024/09</p></td>
+<td class="text-right"><p>0.4%</p></td>
+<td class="text-right"><p>0.9%</p></td>
+<td class="text-right"><p>1.4%</p></td>
+<td class="text-right"><p>1.8%</p></td>
+<td class="text-right"><p>2.1%</p></td>
+<td class="text-right"><p>2.4%</p></td>
+<td class="text-right"><p>2.6%</p></td>
+<td class="text-right"><p>2.8%</p></td>
+<td class="text-right"><p>2.9%</p></td>
+<td class="text-right"><p>3.0%</p></td>
+<td class="text-right"><p>3.1%</p></td>
+<td class="text-right"><p>3.2%</p></td>
+<td class="text-right"><p>3.2%</p></td>
+<td class="text-right"><p>3.3%</p></td>
+<td class="text-right"><p>3.3%</p></td>
+<td class="text-right"><p>3.4%</p></td>
+<td class="text-right"><p>3.4%</p></td>
+<td class="text-right"><p>3.4%</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>2024/12</p></td>
+<td class="text-right"><p>0.5%</p></td>
+<td class="text-right"><p>1.0%</p></td>
+<td class="text-right"><p>1.5%</p></td>
+<td class="text-right"><p>1.9%</p></td>
+<td class="text-right"><p>2.3%</p></td>
+<td class="text-right"><p>2.6%</p></td>
+<td class="text-right"><p>2.8%</p></td>
+<td class="text-right"><p>3.0%</p></td>
+<td class="text-right"><p>3.1%</p></td>
+<td class="text-right"><p>3.2%</p></td>
+<td class="text-right"><p>3.3%</p></td>
+<td class="text-right"><p>3.4%</p></td>
+<td class="text-right"><p>3.5%</p></td>
+<td class="text-right"><p>3.5%</p></td>
+<td class="text-right"><p>3.6%</p></td>
+<td class="text-right"><p>—</p></td>
+<td class="text-right"><p>—</p></td>
+<td class="text-right"><p>—</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>2025/03</p></td>
+<td class="text-right"><p>0.4%</p></td>
+<td class="text-right"><p>0.8%</p></td>
+<td class="text-right"><p>1.3%</p></td>
+<td class="text-right"><p>1.6%</p></td>
+<td class="text-right"><p>1.9%</p></td>
+<td class="text-right"><p>2.2%</p></td>
+<td class="text-right"><p>2.4%</p></td>
+<td class="text-right"><p>2.5%</p></td>
+<td class="text-right"><p>2.7%</p></td>
+<td class="text-right"><p>2.8%</p></td>
+<td class="text-right"><p>2.8%</p></td>
+<td class="text-right"><p>2.9%</p></td>
+<td class="text-right"><p>—</p></td>
+<td class="text-right"><p>—</p></td>
+<td class="text-right"><p>—</p></td>
+<td class="text-right"><p>—</p></td>
+<td class="text-right"><p>—</p></td>
+<td class="text-right"><p>—</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>2025/06</p></td>
+<td class="text-right"><p>0.3%</p></td>
+<td class="text-right"><p>0.7%</p></td>
+<td class="text-right"><p>1.1%</p></td>
+<td class="text-right"><p>1.5%</p></td>
+<td class="text-right"><p>1.8%</p></td>
+<td class="text-right"><p>2.0%</p></td>
+<td class="text-right"><p>2.2%</p></td>
+<td class="text-right"><p>2.3%</p></td>
+<td class="text-right"><p>2.4%</p></td>
+<td class="text-right"><p>—</p></td>
+<td class="text-right"><p>—</p></td>
+<td class="text-right"><p>—</p></td>
+<td class="text-right"><p>—</p></td>
+<td class="text-right"><p>—</p></td>
+<td class="text-right"><p>—</p></td>
+<td class="text-right"><p>—</p></td>
+<td class="text-right"><p>—</p></td>
+<td class="text-right"><p>—</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>2025/09</p></td>
+<td class="text-right"><p>0.3%</p></td>
+<td class="text-right"><p>0.7%</p></td>
+<td class="text-right"><p>1.1%</p></td>
+<td class="text-right"><p>1.4%</p></td>
+<td class="text-right"><p>1.7%</p></td>
+<td class="text-right"><p>1.9%</p></td>
+<td class="text-right"><p>—</p></td>
+<td class="text-right"><p>—</p></td>
+<td class="text-right"><p>—</p></td>
+<td class="text-right"><p>—</p></td>
+<td class="text-right"><p>—</p></td>
+<td class="text-right"><p>—</p></td>
+<td class="text-right"><p>—</p></td>
+<td class="text-right"><p>—</p></td>
+<td class="text-right"><p>—</p></td>
+<td class="text-right"><p>—</p></td>
+<td class="text-right"><p>—</p></td>
+<td class="text-right"><p>—</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>2025/12</p></td>
+<td class="text-right"><p>0.3%</p></td>
+<td class="text-right"><p>0.6%</p></td>
+<td class="text-right"><p>1.0%</p></td>
+<td class="text-right"><p>—</p></td>
+<td class="text-right"><p>—</p></td>
+<td class="text-right"><p>—</p></td>
+<td class="text-right"><p>—</p></td>
+<td class="text-right"><p>—</p></td>
+<td class="text-right"><p>—</p></td>
+<td class="text-right"><p>—</p></td>
+<td class="text-right"><p>—</p></td>
+<td class="text-right"><p>—</p></td>
+<td class="text-right"><p>—</p></td>
+<td class="text-right"><p>—</p></td>
+<td class="text-right"><p>—</p></td>
+<td class="text-right"><p>—</p></td>
+<td class="text-right"><p>—</p></td>
+<td class="text-right"><p>—</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="mob6-m1">
+<span id="92-渠道维度下钻矩阵mob6-m1-逾期率模拟示例"></span><h3>9.2 渠道维度下钻矩阵（MOB6 M1+ 逾期率%，模拟示例）<a class="headerlink" href="#mob6-m1" title="链接到此标题。">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>产品</p></th>
+<th class="head text-right"><p>督导中心均值</p></th>
+<th class="head text-right"><p>重点大区（华东/华南）</p></th>
+<th class="head text-right"><p>分中心（杭州/深圳）</p></th>
+<th class="head text-right"><p>服务网点（滨江/南山）</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p>循环贷（经营贷额度）</p></td>
+<td class="text-right"><p>2.05%</p></td>
+<td class="text-right"><p>1.85%</p></td>
+<td class="text-right"><p>1.72%</p></td>
+<td class="text-right"><p>1.60%</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>非循环贷（一次性经营贷）</p></td>
+<td class="text-right"><p>2.38%</p></td>
+<td class="text-right"><p>2.15%</p></td>
+<td class="text-right"><p>2.02%</p></td>
+<td class="text-right"><p>1.90%</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>税票/订单额度产品</p></td>
+<td class="text-right"><p>1.75%</p></td>
+<td class="text-right"><p>1.58%</p></td>
+<td class="text-right"><p>1.48%</p></td>
+<td class="text-right"><p>1.40%</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>企业商务贷记卡</p></td>
+<td class="text-right"><p>1.62%</p></td>
+<td class="text-right"><p>1.50%</p></td>
+<td class="text-right"><p>1.42%</p></td>
+<td class="text-right"><p>1.35%</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>准贷记卡/周转卡</p></td>
+<td class="text-right"><p>1.95%</p></td>
+<td class="text-right"><p>1.80%</p></td>
+<td class="text-right"><p>1.70%</p></td>
+<td class="text-right"><p>1.62%</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>其他小微产品</p></td>
+<td class="text-right"><p>2.75%</p></td>
+<td class="text-right"><p>2.52%</p></td>
+<td class="text-right"><p>2.40%</p></td>
+<td class="text-right"><p>2.28%</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</section>
+<section id="flow-rate">
+<span id="10-风险转期率flow-rate--迁徙率报表"></span><h2>10. 风险转期率（Flow Rate / 迁徙率）报表<a class="headerlink" href="#flow-rate" title="链接到此标题。">#</a></h2>
+<p>反映某一基准截面处于正常或各逾期状态的资产包在下一期向更严重逾期状态流转的比例，由「各逾期状态账户数统计」与「相邻状态流转率」两部分组成：</p>
+<div class="math notranslate nohighlight">
+\[\text{Flow Rate}(C \to M1:\ 2026/02/01 \to 2026/03/01) = \frac{\text{2026/02/01 为正常且至 2026/03/01 转为 M1 的账户数}}{\text{2026/02/01 处于正常状态的总账户数}}\]</div>
+<section id="id28">
+<span id="报表模板与模拟示例-2"></span><h3>报表模板与模拟示例<a class="headerlink" href="#id28" title="链接到此标题。">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>统计分组</p></th>
+<th class="head text-left"><p>逾期状态 / 流转路径</p></th>
+<th class="head text-right"><p>2025/11/01</p></th>
+<th class="head text-right"><p>2025/12/01</p></th>
+<th class="head text-right"><p>2026/01/01</p></th>
+<th class="head text-right"><p>2026/02/01</p></th>
+<th class="head text-right"><p>2026/03/01</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p>账户数</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">C</span></code>（正常）</p></td>
+<td class="text-right"><p>12,400</p></td>
+<td class="text-right"><p>12,650</p></td>
+<td class="text-right"><p>12,900</p></td>
+<td class="text-right"><p>13,180</p></td>
+<td class="text-right"><p>13,420</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>账户数</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">M1</span></code>（1–30 天）</p></td>
+<td class="text-right"><p>310</p></td>
+<td class="text-right"><p>322</p></td>
+<td class="text-right"><p>316</p></td>
+<td class="text-right"><p>310</p></td>
+<td class="text-right"><p>303</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>账户数</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">M2</span></code>（31–60 天）</p></td>
+<td class="text-right"><p>108</p></td>
+<td class="text-right"><p>112</p></td>
+<td class="text-right"><p>113</p></td>
+<td class="text-right"><p>108</p></td>
+<td class="text-right"><p>102</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>账户数</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">M3</span></code>（61–90 天）</p></td>
+<td class="text-right"><p>54</p></td>
+<td class="text-right"><p>56</p></td>
+<td class="text-right"><p>57</p></td>
+<td class="text-right"><p>55</p></td>
+<td class="text-right"><p>52</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>账户数</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">M4</span></code>（91–120 天）</p></td>
+<td class="text-right"><p>38</p></td>
+<td class="text-right"><p>39</p></td>
+<td class="text-right"><p>40</p></td>
+<td class="text-right"><p>40</p></td>
+<td class="text-right"><p>38</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>账户数</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">M5</span></code>（121–150 天）</p></td>
+<td class="text-right"><p>30</p></td>
+<td class="text-right"><p>31</p></td>
+<td class="text-right"><p>32</p></td>
+<td class="text-right"><p>32</p></td>
+<td class="text-right"><p>32</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>账户数</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">M6</span></code>（151–180 天）</p></td>
+<td class="text-right"><p>25</p></td>
+<td class="text-right"><p>26</p></td>
+<td class="text-right"><p>26</p></td>
+<td class="text-right"><p>27</p></td>
+<td class="text-right"><p>27</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>Flow Rate</strong></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">C</span> <span class="pre">→</span> <span class="pre">M1</span></code></p></td>
+<td class="text-right"><p>—</p></td>
+<td class="text-right"><p>2.60%</p></td>
+<td class="text-right"><p>2.50%</p></td>
+<td class="text-right"><p>2.40%</p></td>
+<td class="text-right"><p>2.30%</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>Flow Rate</strong></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">M1</span> <span class="pre">→</span> <span class="pre">M2</span></code></p></td>
+<td class="text-right"><p>—</p></td>
+<td class="text-right"><p>36.13%</p></td>
+<td class="text-right"><p>35.09%</p></td>
+<td class="text-right"><p>34.18%</p></td>
+<td class="text-right"><p>32.90%</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>Flow Rate</strong></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">M2</span> <span class="pre">→</span> <span class="pre">M3</span></code></p></td>
+<td class="text-right"><p>—</p></td>
+<td class="text-right"><p>51.85%</p></td>
+<td class="text-right"><p>50.89%</p></td>
+<td class="text-right"><p>48.67%</p></td>
+<td class="text-right"><p>48.15%</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>Flow Rate</strong></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">M3</span> <span class="pre">→</span> <span class="pre">M4</span></code></p></td>
+<td class="text-right"><p>—</p></td>
+<td class="text-right"><p>72.22%</p></td>
+<td class="text-right"><p>71.43%</p></td>
+<td class="text-right"><p>70.18%</p></td>
+<td class="text-right"><p>69.09%</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>Flow Rate</strong></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">M4</span> <span class="pre">→</span> <span class="pre">M5</span></code></p></td>
+<td class="text-right"><p>—</p></td>
+<td class="text-right"><p>81.58%</p></td>
+<td class="text-right"><p>82.05%</p></td>
+<td class="text-right"><p>80.00%</p></td>
+<td class="text-right"><p>80.00%</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>Flow Rate</strong></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">M5</span> <span class="pre">→</span> <span class="pre">M6</span></code></p></td>
+<td class="text-right"><p>—</p></td>
+<td class="text-right"><p>86.67%</p></td>
+<td class="text-right"><p>83.87%</p></td>
+<td class="text-right"><p>84.38%</p></td>
+<td class="text-right"><p>84.38%</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<blockquote>
+<div><p>说明：生产账务中 <code class="docutils literal notranslate"><span class="pre">Flow</span> <span class="pre">Rate</span></code> 必须按<strong>同一批账户追踪匹配</strong>（仅统计在 <span class="math notranslate nohighlight">\(t\)</span> 截面处于状态 <span class="math notranslate nohighlight">\(S_k\)</span> 且在 <span class="math notranslate nohighlight">\(t+1\)</span> 截面滚动至 <span class="math notranslate nohighlight">\(S_{k+1}\)</span> 的账户）。上表为便于验算，在模拟数据中按无跨期跳账、无原地滞留的简化口径演示（即相邻截面比值 <span class="math notranslate nohighlight">\(N_{S_{k+1}, t+1} / N_{S_k, t}\)</span>）。</p>
+</div></blockquote>
+</section>
+</section>
+<section id="id29">
+<span id="11-风险规则监控报表"></span><h2>11. 风险规则监控报表<a class="headerlink" href="#id29" title="链接到此标题。">#</a></h2>
+<p>分为<strong>拒绝类规则命中率监控</strong>（监控规则集单条命中率与边际拦截量波动）与<strong>非拒绝/预警类规则风险表现监控</strong>（如统计命中某观察规则的放款批次在 <code class="docutils literal notranslate"><span class="pre">MOB12</span></code> 内发生过 <code class="docutils literal notranslate"><span class="pre">M1+</span></code> 逾期的账户数占该批次总账户数之比）。</p>
+<section id="id30">
+<span id="111-拒绝类规则命中率监控报表模拟示例"></span><h3>11.1 拒绝类规则命中率监控报表（模拟示例）<a class="headerlink" href="#id30" title="链接到此标题。">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>日期</p></th>
+<th class="head text-right"><p>申请客户数</p></th>
+<th class="head text-right"><p>规则包1拒绝率%</p></th>
+<th class="head text-right"><p>拒绝客户中的外部黑名单比例%</p></th>
+<th class="head text-right"><p>规则包1准入率%</p></th>
+<th class="head text-right"><p>人工审核%</p></th>
+<th class="head text-right"><p>最终通过率%</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p>2026/03/01</p></td>
+<td class="text-right"><p>620</p></td>
+<td class="text-right"><p>28.5%</p></td>
+<td class="text-right"><p>14.2%</p></td>
+<td class="text-right"><p>71.5%</p></td>
+<td class="text-right"><p>18.0%</p></td>
+<td class="text-right"><p>39.0%</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>2026/03/02</p></td>
+<td class="text-right"><p>685</p></td>
+<td class="text-right"><p>27.8%</p></td>
+<td class="text-right"><p>13.5%</p></td>
+<td class="text-right"><p>72.2%</p></td>
+<td class="text-right"><p>17.5%</p></td>
+<td class="text-right"><p>40.0%</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>2026/03/03</p></td>
+<td class="text-right"><p>710</p></td>
+<td class="text-right"><p>29.0%</p></td>
+<td class="text-right"><p>15.1%</p></td>
+<td class="text-right"><p>71.0%</p></td>
+<td class="text-right"><p>18.2%</p></td>
+<td class="text-right"><p>39.1%</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>2026/03/04</p></td>
+<td class="text-right"><p>650</p></td>
+<td class="text-right"><p>28.2%</p></td>
+<td class="text-right"><p>13.8%</p></td>
+<td class="text-right"><p>71.8%</p></td>
+<td class="text-right"><p>17.8%</p></td>
+<td class="text-right"><p>39.0%</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>2026/03/05</p></td>
+<td class="text-right"><p>695</p></td>
+<td class="text-right"><p>27.6%</p></td>
+<td class="text-right"><p>13.2%</p></td>
+<td class="text-right"><p>72.4%</p></td>
+<td class="text-right"><p>17.4%</p></td>
+<td class="text-right"><p>40.0%</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<blockquote>
+<div><p>口径关系：<code class="docutils literal notranslate"><span class="pre">规则包1准入率%</span> <span class="pre">=</span> <span class="pre">1</span> <span class="pre">−</span> <span class="pre">规则包1拒绝率%</span></code>；<code class="docutils literal notranslate"><span class="pre">最终通过率%</span> <span class="pre">≤</span> <span class="pre">规则包1准入率%</span></code>（经后续规则包、评分卡及人工审批进一步筛选）。</p>
+</div></blockquote>
+</section>
+<section id="id31">
+<span id="112-非拒绝类观察规则风险表现监控命中规则批次-m1-累计逾期率模拟示例"></span><h3>11.2 非拒绝类/观察规则风险表现监控（命中规则批次 M1+ 累计逾期率%，模拟示例）<a class="headerlink" href="#id31" title="链接到此标题。">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>放款月份/账龄</p></th>
+<th class="head text-right"><p>MOB1</p></th>
+<th class="head text-right"><p>MOB2</p></th>
+<th class="head text-right"><p>MOB3</p></th>
+<th class="head text-right"><p>MOB4</p></th>
+<th class="head text-right"><p>MOB5</p></th>
+<th class="head text-right"><p>MOB6</p></th>
+<th class="head text-right"><p>MOB7</p></th>
+<th class="head text-right"><p>MOB8</p></th>
+<th class="head text-right"><p>MOB9</p></th>
+<th class="head text-right"><p>MOB10</p></th>
+<th class="head text-right"><p>MOB11</p></th>
+<th class="head text-right"><p>MOB12</p></th>
+<th class="head text-right"><p>累计逾期率%</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p>2025/01</p></td>
+<td class="text-right"><p>0.8%</p></td>
+<td class="text-right"><p>1.6%</p></td>
+<td class="text-right"><p>2.3%</p></td>
+<td class="text-right"><p>2.9%</p></td>
+<td class="text-right"><p>3.4%</p></td>
+<td class="text-right"><p>3.8%</p></td>
+<td class="text-right"><p>4.1%</p></td>
+<td class="text-right"><p>4.3%</p></td>
+<td class="text-right"><p>4.5%</p></td>
+<td class="text-right"><p>4.6%</p></td>
+<td class="text-right"><p>4.7%</p></td>
+<td class="text-right"><p>4.8%</p></td>
+<td class="text-right"><p>4.8%</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>2025/03</p></td>
+<td class="text-right"><p>0.9%</p></td>
+<td class="text-right"><p>1.8%</p></td>
+<td class="text-right"><p>2.5%</p></td>
+<td class="text-right"><p>3.1%</p></td>
+<td class="text-right"><p>3.6%</p></td>
+<td class="text-right"><p>4.0%</p></td>
+<td class="text-right"><p>4.3%</p></td>
+<td class="text-right"><p>4.5%</p></td>
+<td class="text-right"><p>4.7%</p></td>
+<td class="text-right"><p>4.9%</p></td>
+<td class="text-right"><p>5.0%</p></td>
+<td class="text-right"><p>5.1%</p></td>
+<td class="text-right"><p>5.1%</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>2025/06</p></td>
+<td class="text-right"><p>0.7%</p></td>
+<td class="text-right"><p>1.5%</p></td>
+<td class="text-right"><p>2.1%</p></td>
+<td class="text-right"><p>2.7%</p></td>
+<td class="text-right"><p>3.2%</p></td>
+<td class="text-right"><p>3.6%</p></td>
+<td class="text-right"><p>3.9%</p></td>
+<td class="text-right"><p>4.1%</p></td>
+<td class="text-right"><p>4.2%</p></td>
+<td class="text-right"><p>—</p></td>
+<td class="text-right"><p>—</p></td>
+<td class="text-right"><p>—</p></td>
+<td class="text-right"><p>4.2%</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>2025/09</p></td>
+<td class="text-right"><p>0.8%</p></td>
+<td class="text-right"><p>1.5%</p></td>
+<td class="text-right"><p>2.2%</p></td>
+<td class="text-right"><p>2.8%</p></td>
+<td class="text-right"><p>3.3%</p></td>
+<td class="text-right"><p>3.7%</p></td>
+<td class="text-right"><p>—</p></td>
+<td class="text-right"><p>—</p></td>
+<td class="text-right"><p>—</p></td>
+<td class="text-right"><p>—</p></td>
+<td class="text-right"><p>—</p></td>
+<td class="text-right"><p>—</p></td>
+<td class="text-right"><p>3.7%</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>2025/12</p></td>
+<td class="text-right"><p>0.7%</p></td>
+<td class="text-right"><p>1.4%</p></td>
+<td class="text-right"><p>2.0%</p></td>
+<td class="text-right"><p>—</p></td>
+<td class="text-right"><p>—</p></td>
+<td class="text-right"><p>—</p></td>
+<td class="text-right"><p>—</p></td>
+<td class="text-right"><p>—</p></td>
+<td class="text-right"><p>—</p></td>
+<td class="text-right"><p>—</p></td>
+<td class="text-right"><p>—</p></td>
+<td class="text-right"><p>—</p></td>
+<td class="text-right"><p>2.0%</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</section>
+<section id="id32">
+<span id="12-评分卡监控报表"></span><h2>12. 评分卡监控报表<a class="headerlink" href="#id32" title="链接到此标题。">#</a></h2>
+<p>全面跟踪 A/B/C 卡线上表现（理论指标与预警阈值详见 <a class="reference internal" href="model_monitoring.html"><span class="doc">评分卡模型监控与主标尺检验</span></a>），由四张子表组成：</p>
+<section id="psi">
+<span id="121-评分分布监控psi模拟示例"></span><h3>12.1 评分分布监控（PSI，模拟示例）<a class="headerlink" href="#psi" title="链接到此标题。">#</a></h3>
+<p>报表意义：监测当前线上申请人群的评分分布相对于模型开发样本分布是否发生偏移（<span class="math notranslate nohighlight">\(\text{PSI}_i = (A_i - E_i)\ln(A_i / E_i)\)</span>）。</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>评分分段</p></th>
+<th class="head text-right"><p>开发样本数量</p></th>
+<th class="head text-right"><p>开发样本比例</p></th>
+<th class="head text-right"><p>线上申请数量</p></th>
+<th class="head text-right"><p>线上申请比例</p></th>
+<th class="head text-right"><p>PSI 贡献</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">≤500</span></code></p></td>
+<td class="text-right"><p>1,200</p></td>
+<td class="text-right"><p>6.67%</p></td>
+<td class="text-right"><p>1,050</p></td>
+<td class="text-right"><p>6.36%</p></td>
+<td class="text-right"><p>0.0001</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">(500,550]</span></code></p></td>
+<td class="text-right"><p>2,100</p></td>
+<td class="text-right"><p>11.67%</p></td>
+<td class="text-right"><p>1,890</p></td>
+<td class="text-right"><p>11.45%</p></td>
+<td class="text-right"><p>0.0000</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">(550,600]</span></code></p></td>
+<td class="text-right"><p>3,400</p></td>
+<td class="text-right"><p>18.89%</p></td>
+<td class="text-right"><p>3,150</p></td>
+<td class="text-right"><p>19.09%</p></td>
+<td class="text-right"><p>0.0000</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">(600,650]</span></code></p></td>
+<td class="text-right"><p>4,200</p></td>
+<td class="text-right"><p>23.33%</p></td>
+<td class="text-right"><p>3,960</p></td>
+<td class="text-right"><p>24.00%</p></td>
+<td class="text-right"><p>0.0002</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">(650,700]</span></code></p></td>
+<td class="text-right"><p>3,800</p></td>
+<td class="text-right"><p>21.11%</p></td>
+<td class="text-right"><p>3,450</p></td>
+<td class="text-right"><p>20.91%</p></td>
+<td class="text-right"><p>0.0000</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">(700,750]</span></code></p></td>
+<td class="text-right"><p>2,400</p></td>
+<td class="text-right"><p>13.33%</p></td>
+<td class="text-right"><p>2,100</p></td>
+<td class="text-right"><p>12.73%</p></td>
+<td class="text-right"><p>0.0003</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">&gt;750</span></code></p></td>
+<td class="text-right"><p>900</p></td>
+<td class="text-right"><p>5.00%</p></td>
+<td class="text-right"><p>900</p></td>
+<td class="text-right"><p>5.45%</p></td>
+<td class="text-right"><p>0.0004</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>总计</strong></p></td>
+<td class="text-right"><p><strong>18,000</strong></p></td>
+<td class="text-right"><p><strong>100.00%</strong></p></td>
+<td class="text-right"><p><strong>16,500</strong></p></td>
+<td class="text-right"><p><strong>100.00%</strong></p></td>
+<td class="text-right"><p><strong>0.0011</strong></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<blockquote>
+<div><p>判定参考：总 <span class="math notranslate nohighlight">\(\text{PSI} = 0.0011 &lt; 0.10\)</span>，说明评分分布非常稳定。</p>
+</div></blockquote>
+</section>
+<section id="csi">
+<span id="122-入模变量分布监控csi以企业主年龄为例模拟示例"></span><h3>12.2 入模变量分布监控（CSI，以企业主年龄为例，模拟示例）<a class="headerlink" href="#csi" title="链接到此标题。">#</a></h3>
+<p>报表意义：定位具体是哪些入模变量的分布变化引起了整体评分偏移。其中 <code class="docutils literal notranslate"><span class="pre">比例变化%</span> <span class="pre">=</span> <span class="pre">线上申请比例</span> <span class="pre">−</span> <span class="pre">开发样本比例</span></code>：</p>
+<ul class="simple">
+<li><p>为正值时，表示当前线上申请人群向该分箱偏移；</p></li>
+<li><p>为负值时，表示当前线上申请人群在该分箱上的占比萎缩。</p></li>
+</ul>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>属性（企业主年龄）</p></th>
+<th class="head text-right"><p>开发样本数量</p></th>
+<th class="head text-right"><p>开发样本比例</p></th>
+<th class="head text-right"><p>线上申请数量</p></th>
+<th class="head text-right"><p>线上申请比例</p></th>
+<th class="head text-right"><p>比例变化%</p></th>
+<th class="head text-right"><p>CSI 贡献</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">≤18</span></code></p></td>
+<td class="text-right"><p>0</p></td>
+<td class="text-right"><p>0.00%</p></td>
+<td class="text-right"><p>0</p></td>
+<td class="text-right"><p>0.00%</p></td>
+<td class="text-right"><p>+0.00%</p></td>
+<td class="text-right"><p>0.0000</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">(18,25]</span></code></p></td>
+<td class="text-right"><p>720</p></td>
+<td class="text-right"><p>4.00%</p></td>
+<td class="text-right"><p>825</p></td>
+<td class="text-right"><p>5.00%</p></td>
+<td class="text-right"><p>+1.00%</p></td>
+<td class="text-right"><p>0.0022</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">(25,30]</span></code></p></td>
+<td class="text-right"><p>2,520</p></td>
+<td class="text-right"><p>14.00%</p></td>
+<td class="text-right"><p>2,475</p></td>
+<td class="text-right"><p>15.00%</p></td>
+<td class="text-right"><p>+1.00%</p></td>
+<td class="text-right"><p>0.0007</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">(30,35]</span></code></p></td>
+<td class="text-right"><p>3,960</p></td>
+<td class="text-right"><p>22.00%</p></td>
+<td class="text-right"><p>3,630</p></td>
+<td class="text-right"><p>22.00%</p></td>
+<td class="text-right"><p>+0.00%</p></td>
+<td class="text-right"><p>0.0000</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">(35,40]</span></code></p></td>
+<td class="text-right"><p>3,780</p></td>
+<td class="text-right"><p>21.00%</p></td>
+<td class="text-right"><p>3,465</p></td>
+<td class="text-right"><p>21.00%</p></td>
+<td class="text-right"><p>+0.00%</p></td>
+<td class="text-right"><p>0.0000</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">(40,45]</span></code></p></td>
+<td class="text-right"><p>2,880</p></td>
+<td class="text-right"><p>16.00%</p></td>
+<td class="text-right"><p>2,550</p></td>
+<td class="text-right"><p>15.45%</p></td>
+<td class="text-right"><p>-0.55%</p></td>
+<td class="text-right"><p>0.0002</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">(45,50]</span></code></p></td>
+<td class="text-right"><p>1,980</p></td>
+<td class="text-right"><p>11.00%</p></td>
+<td class="text-right"><p>1,650</p></td>
+<td class="text-right"><p>10.00%</p></td>
+<td class="text-right"><p>-1.00%</p></td>
+<td class="text-right"><p>0.0010</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">(50,55]</span></code></p></td>
+<td class="text-right"><p>1,260</p></td>
+<td class="text-right"><p>7.00%</p></td>
+<td class="text-right"><p>1,080</p></td>
+<td class="text-right"><p>6.55%</p></td>
+<td class="text-right"><p>-0.45%</p></td>
+<td class="text-right"><p>0.0003</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">&gt;55</span></code></p></td>
+<td class="text-right"><p>720</p></td>
+<td class="text-right"><p>4.00%</p></td>
+<td class="text-right"><p>585</p></td>
+<td class="text-right"><p>3.55%</p></td>
+<td class="text-right"><p>-0.45%</p></td>
+<td class="text-right"><p>0.0005</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">null</span></code></p></td>
+<td class="text-right"><p>180</p></td>
+<td class="text-right"><p>1.00%</p></td>
+<td class="text-right"><p>240</p></td>
+<td class="text-right"><p>1.45%</p></td>
+<td class="text-right"><p>+0.45%</p></td>
+<td class="text-right"><p>0.0017</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>总计</strong></p></td>
+<td class="text-right"><p><strong>18,000</strong></p></td>
+<td class="text-right"><p><strong>100.00%</strong></p></td>
+<td class="text-right"><p><strong>16,500</strong></p></td>
+<td class="text-right"><p><strong>100.00%</strong></p></td>
+<td class="text-right"><p><strong>0.00%</strong></p></td>
+<td class="text-right"><p><strong>0.0066</strong></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="ks">
+<span id="123-评分鉴别能力监控ks--分段坏账率单调性模拟示例"></span><h3>12.3 评分鉴别能力监控（KS / 分段坏账率单调性，模拟示例）<a class="headerlink" href="#ks" title="链接到此标题。">#</a></h3>
+<p>报表意义：基于已完成表现期的放款客户，检验各分数段坏账率是否随评分升高单调递减，以及排序区分能力（KS）是否衰减。</p>
+<ul class="simple">
+<li><p><strong>坏客户定义</strong>：<code class="docutils literal notranslate"><span class="pre">MOB12</span></code> 内发生过 <code class="docutils literal notranslate"><span class="pre">M1</span></code> 及以上逾期；</p></li>
+<li><p><strong>坏账率</strong> = <code class="docutils literal notranslate"><span class="pre">坏客户数</span> <span class="pre">/</span> <span class="pre">(好客户数</span> <span class="pre">+</span> <span class="pre">坏客户数)</span></code>；</p></li>
+<li><p><strong>好坏客户比</strong> = <code class="docutils literal notranslate"><span class="pre">好客户数</span> <span class="pre">/</span> <span class="pre">坏客户数</span></code>。</p></li>
+</ul>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>评分分段</p></th>
+<th class="head text-right"><p>数量</p></th>
+<th class="head text-right"><p>占比</p></th>
+<th class="head text-right"><p>好客户数</p></th>
+<th class="head text-right"><p>坏客户数</p></th>
+<th class="head text-right"><p>坏账率</p></th>
+<th class="head text-right"><p>累计坏账率</p></th>
+<th class="head text-right"><p>好坏客户比</p></th>
+<th class="head text-right"><p>累计好坏客户比</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">≤500</span></code></p></td>
+<td class="text-right"><p>800</p></td>
+<td class="text-right"><p>5.07%</p></td>
+<td class="text-right"><p>620</p></td>
+<td class="text-right"><p>180</p></td>
+<td class="text-right"><p>22.50%</p></td>
+<td class="text-right"><p>22.50%</p></td>
+<td class="text-right"><p>3.4</p></td>
+<td class="text-right"><p>3.4</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">(500,550]</span></code></p></td>
+<td class="text-right"><p>1,700</p></td>
+<td class="text-right"><p>10.78%</p></td>
+<td class="text-right"><p>1,480</p></td>
+<td class="text-right"><p>220</p></td>
+<td class="text-right"><p>12.94%</p></td>
+<td class="text-right"><p>16.00%</p></td>
+<td class="text-right"><p>6.7</p></td>
+<td class="text-right"><p>5.2</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">(550,600]</span></code></p></td>
+<td class="text-right"><p>2,900</p></td>
+<td class="text-right"><p>18.39%</p></td>
+<td class="text-right"><p>2,680</p></td>
+<td class="text-right"><p>220</p></td>
+<td class="text-right"><p>7.59%</p></td>
+<td class="text-right"><p>11.48%</p></td>
+<td class="text-right"><p>12.2</p></td>
+<td class="text-right"><p>7.7</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">(600,650]</span></code></p></td>
+<td class="text-right"><p>3,700</p></td>
+<td class="text-right"><p>23.46%</p></td>
+<td class="text-right"><p>3,540</p></td>
+<td class="text-right"><p>160</p></td>
+<td class="text-right"><p>4.32%</p></td>
+<td class="text-right"><p>8.57%</p></td>
+<td class="text-right"><p>22.1</p></td>
+<td class="text-right"><p>10.7</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">(650,700]</span></code></p></td>
+<td class="text-right"><p>3,500</p></td>
+<td class="text-right"><p>22.19%</p></td>
+<td class="text-right"><p>3,390</p></td>
+<td class="text-right"><p>110</p></td>
+<td class="text-right"><p>3.14%</p></td>
+<td class="text-right"><p>7.06%</p></td>
+<td class="text-right"><p>30.8</p></td>
+<td class="text-right"><p>13.2</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">(700,750]</span></code></p></td>
+<td class="text-right"><p>2,300</p></td>
+<td class="text-right"><p>14.58%</p></td>
+<td class="text-right"><p>2,240</p></td>
+<td class="text-right"><p>60</p></td>
+<td class="text-right"><p>2.61%</p></td>
+<td class="text-right"><p>6.38%</p></td>
+<td class="text-right"><p>37.3</p></td>
+<td class="text-right"><p>14.7</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">&gt;750</span></code></p></td>
+<td class="text-right"><p>870</p></td>
+<td class="text-right"><p>5.52%</p></td>
+<td class="text-right"><p>850</p></td>
+<td class="text-right"><p>20</p></td>
+<td class="text-right"><p>2.30%</p></td>
+<td class="text-right"><p>6.15%</p></td>
+<td class="text-right"><p>42.5</p></td>
+<td class="text-right"><p>15.3</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>总计</strong></p></td>
+<td class="text-right"><p><strong>15,770</strong></p></td>
+<td class="text-right"><p><strong>100.00%</strong></p></td>
+<td class="text-right"><p><strong>14,800</strong></p></td>
+<td class="text-right"><p><strong>970</strong></p></td>
+<td class="text-right"><p><strong>6.15%</strong></p></td>
+<td class="text-right"><p><strong>6.15%</strong></p></td>
+<td class="text-right"><p><strong>15.3</strong></p></td>
+<td class="text-right"><p><strong>15.3</strong></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<blockquote>
+<div><p>线上检验摘要：坏账率从 <code class="docutils literal notranslate"><span class="pre">22.50%</span></code> 严格单调下降至 <code class="docutils literal notranslate"><span class="pre">2.30%</span></code>，在 <code class="docutils literal notranslate"><span class="pre">(550,600]</span></code> 分段取得最大区分度 <strong><code class="docutils literal notranslate"><span class="pre">KS</span> <span class="pre">=</span> <span class="pre">31.62%</span></code></strong>。</p>
+</div></blockquote>
+</section>
+<section id="id33">
+<span id="124-单变量鉴别能力监控以企业主年龄为例模拟示例"></span><h3>12.4 单变量鉴别能力监控（以企业主年龄为例，模拟示例）<a class="headerlink" href="#id33" title="链接到此标题。">#</a></h3>
+<p>报表意义：监测评分卡单个入模变量在线上观察期是否仍具备风险区分能力（可同步计算线上 <code class="docutils literal notranslate"><span class="pre">IV</span></code> 与开发期对标）。</p>
+<ul class="simple">
+<li><p><strong>坏客户定义</strong>：<code class="docutils literal notranslate"><span class="pre">MOB12</span></code> 内发生过 <code class="docutils literal notranslate"><span class="pre">M1</span></code> 及以上逾期；</p></li>
+<li><p><strong>占比差距</strong> = <code class="docutils literal notranslate"><span class="pre">坏客户比例</span> <span class="pre">−</span> <span class="pre">好客户比例</span></code>；</p></li>
+<li><p><strong>坏客户比率</strong> = <code class="docutils literal notranslate"><span class="pre">坏客户数</span> <span class="pre">/</span> <span class="pre">(好客户数</span> <span class="pre">+</span> <span class="pre">坏客户数)</span></code>。</p></li>
+</ul>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>属性（企业主年龄）</p></th>
+<th class="head text-right"><p>评分</p></th>
+<th class="head text-right"><p>好客户数</p></th>
+<th class="head text-right"><p>好客户比例</p></th>
+<th class="head text-right"><p>坏客户数</p></th>
+<th class="head text-right"><p>坏客户比例</p></th>
+<th class="head text-right"><p>占比差距</p></th>
+<th class="head text-right"><p>坏客户比率</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">≤18</span></code></p></td>
+<td class="text-right"><p>0</p></td>
+<td class="text-right"><p>0</p></td>
+<td class="text-right"><p>0.00%</p></td>
+<td class="text-right"><p>0</p></td>
+<td class="text-right"><p>0.00%</p></td>
+<td class="text-right"><p>+0.00%</p></td>
+<td class="text-right"><p>0.00%</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">(18,25]</span></code></p></td>
+<td class="text-right"><p>18</p></td>
+<td class="text-right"><p>560</p></td>
+<td class="text-right"><p>3.72%</p></td>
+<td class="text-right"><p>72</p></td>
+<td class="text-right"><p>7.27%</p></td>
+<td class="text-right"><p>+3.56%</p></td>
+<td class="text-right"><p>11.39%</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">(25,30]</span></code></p></td>
+<td class="text-right"><p>28</p></td>
+<td class="text-right"><p>2,050</p></td>
+<td class="text-right"><p>13.60%</p></td>
+<td class="text-right"><p>185</p></td>
+<td class="text-right"><p>18.69%</p></td>
+<td class="text-right"><p>+5.08%</p></td>
+<td class="text-right"><p>8.28%</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">(30,35]</span></code></p></td>
+<td class="text-right"><p>36</p></td>
+<td class="text-right"><p>3,310</p></td>
+<td class="text-right"><p>21.96%</p></td>
+<td class="text-right"><p>215</p></td>
+<td class="text-right"><p>21.72%</p></td>
+<td class="text-right"><p>-0.25%</p></td>
+<td class="text-right"><p>6.10%</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">(35,40]</span></code></p></td>
+<td class="text-right"><p>42</p></td>
+<td class="text-right"><p>3,220</p></td>
+<td class="text-right"><p>21.37%</p></td>
+<td class="text-right"><p>172</p></td>
+<td class="text-right"><p>17.37%</p></td>
+<td class="text-right"><p>-3.99%</p></td>
+<td class="text-right"><p>5.07%</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">(40,45]</span></code></p></td>
+<td class="text-right"><p>46</p></td>
+<td class="text-right"><p>2,470</p></td>
+<td class="text-right"><p>16.39%</p></td>
+<td class="text-right"><p>118</p></td>
+<td class="text-right"><p>11.92%</p></td>
+<td class="text-right"><p>-4.47%</p></td>
+<td class="text-right"><p>4.56%</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">(45,50]</span></code></p></td>
+<td class="text-right"><p>40</p></td>
+<td class="text-right"><p>1,680</p></td>
+<td class="text-right"><p>11.15%</p></td>
+<td class="text-right"><p>92</p></td>
+<td class="text-right"><p>9.29%</p></td>
+<td class="text-right"><p>-1.86%</p></td>
+<td class="text-right"><p>5.19%</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">(50,55]</span></code></p></td>
+<td class="text-right"><p>32</p></td>
+<td class="text-right"><p>1,050</p></td>
+<td class="text-right"><p>6.97%</p></td>
+<td class="text-right"><p>68</p></td>
+<td class="text-right"><p>6.87%</p></td>
+<td class="text-right"><p>-0.10%</p></td>
+<td class="text-right"><p>6.08%</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">&gt;55</span></code></p></td>
+<td class="text-right"><p>24</p></td>
+<td class="text-right"><p>590</p></td>
+<td class="text-right"><p>3.92%</p></td>
+<td class="text-right"><p>48</p></td>
+<td class="text-right"><p>4.85%</p></td>
+<td class="text-right"><p>+0.93%</p></td>
+<td class="text-right"><p>7.52%</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">null</span></code></p></td>
+<td class="text-right"><p>15</p></td>
+<td class="text-right"><p>140</p></td>
+<td class="text-right"><p>0.93%</p></td>
+<td class="text-right"><p>20</p></td>
+<td class="text-right"><p>2.02%</p></td>
+<td class="text-right"><p>+1.09%</p></td>
+<td class="text-right"><p>12.50%</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>总计</strong></p></td>
+<td class="text-right"><p>—</p></td>
+<td class="text-right"><p><strong>15,070</strong></p></td>
+<td class="text-right"><p><strong>100.00%</strong></p></td>
+<td class="text-right"><p><strong>990</strong></p></td>
+<td class="text-right"><p><strong>100.00%</strong></p></td>
+<td class="text-right"><p><strong>0.00%</strong></p></td>
+<td class="text-right"><p><strong>6.16%</strong></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<blockquote>
+<div><p>线上单变量 <span class="math notranslate nohighlight">\(\text{IV} = 0.0764\)</span>（呈中等偏弱预测能力，符合人口统计类单特征典型区间）。</p>
+</div></blockquote>
+</section>
+</section>
+<section id="id34">
+<span id="13-客户流转报表"></span><h2>13. 客户流转报表<a class="headerlink" href="#id34" title="链接到此标题。">#</a></h2>
+<p>监控客户从注册、登录、实名授权、提单审批到最终提款动支的全漏斗转化率（支持按循环贷/非循环贷、线上/线下拆解，常与前端埋点数据联动，参见 <a class="reference internal" href="../data/data_tracking.html"><span class="doc">小微信贷进件埋点与反欺诈行为数据</span></a>）。</p>
+<section id="id35">
+<span id="全链路客户转化漏斗"></span><h3>全链路客户转化漏斗<a class="headerlink" href="#id35" title="链接到此标题。">#</a></h3>
+<pre  class="mermaid">
+        flowchart LR
+    S1[&quot;曝光 / 访问&quot;] --&gt; S2[&quot;注册账号&quot;]
+    S2 --&gt; S3[&quot;登录活跃&quot;]
+    S3 --&gt; S4[&quot;实名与企业授权&quot;]
+    S4 --&gt; S5[&quot;进件提交申请&quot;]
+    S5 --&gt; S6[&quot;反欺诈与预筛通过&quot;]
+    S6 --&gt; S7[&quot;信审审批通过&quot;]
+    S7 --&gt; S8[&quot;授信签约&quot;]
+    S8 --&gt; S9[&quot;提款动支（放款）&quot;]
+    </pre></section>
+<section id="id36">
+<span id="报表模板与模拟示例-3"></span><h3>报表模板与模拟示例<a class="headerlink" href="#id36" title="链接到此标题。">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>开始月份</p></th>
+<th class="head text-left"><p>截止月份</p></th>
+<th class="head text-left"><p>产品名称</p></th>
+<th class="head text-left"><p>决策日期</p></th>
+<th class="head text-left"><p>渠道</p></th>
+<th class="head text-right"><p>循环贷：全流程通过数</p></th>
+<th class="head text-right"><p>循环贷：全流程通过率</p></th>
+<th class="head text-right"><p>循环贷：信审通过数</p></th>
+<th class="head text-right"><p>循环贷：信审通过率</p></th>
+<th class="head text-right"><p>循环贷：件均（万）</p></th>
+<th class="head text-right"><p>非循环贷：全流程通过数</p></th>
+<th class="head text-right"><p>非循环贷：全流程通过率</p></th>
+<th class="head text-right"><p>非循环贷：信审通过数</p></th>
+<th class="head text-right"><p>非循环贷：信审通过率</p></th>
+<th class="head text-right"><p>非循环贷：件均（万）</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p>2026/01</p></td>
+<td class="text-left"><p>2026/03</p></td>
+<td class="text-left"><p>小微经营贷系列</p></td>
+<td class="text-left"><p>2026/03/01</p></td>
+<td class="text-left"><p>自营 App</p></td>
+<td class="text-right"><p>420</p></td>
+<td class="text-right"><p>32.3%</p></td>
+<td class="text-right"><p>510</p></td>
+<td class="text-right"><p>39.2%</p></td>
+<td class="text-right"><p>23.5</p></td>
+<td class="text-right"><p>260</p></td>
+<td class="text-right"><p>28.9%</p></td>
+<td class="text-right"><p>342</p></td>
+<td class="text-right"><p>38.0%</p></td>
+<td class="text-right"><p>27.8</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>2026/01</p></td>
+<td class="text-left"><p>2026/03</p></td>
+<td class="text-left"><p>小微经营贷系列</p></td>
+<td class="text-left"><p>2026/03/01</p></td>
+<td class="text-left"><p>线上助贷渠道</p></td>
+<td class="text-right"><p>310</p></td>
+<td class="text-right"><p>27.4%</p></td>
+<td class="text-right"><p>405</p></td>
+<td class="text-right"><p>35.8%</p></td>
+<td class="text-right"><p>19.2</p></td>
+<td class="text-right"><p>195</p></td>
+<td class="text-right"><p>24.7%</p></td>
+<td class="text-right"><p>268</p></td>
+<td class="text-right"><p>33.9%</p></td>
+<td class="text-right"><p>22.4</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>2026/01</p></td>
+<td class="text-left"><p>2026/03</p></td>
+<td class="text-left"><p>小微经营贷系列</p></td>
+<td class="text-left"><p>2026/03/01</p></td>
+<td class="text-left"><p>线下客户经理</p></td>
+<td class="text-right"><p>185</p></td>
+<td class="text-right"><p>38.5%</p></td>
+<td class="text-right"><p>212</p></td>
+<td class="text-right"><p>44.2%</p></td>
+<td class="text-right"><p>31.0</p></td>
+<td class="text-right"><p>140</p></td>
+<td class="text-right"><p>35.9%</p></td>
+<td class="text-right"><p>164</p></td>
+<td class="text-right"><p>42.1%</p></td>
+<td class="text-right"><p>35.6</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>2026/01</p></td>
+<td class="text-left"><p>2026/03</p></td>
+<td class="text-left"><p>小微经营贷系列</p></td>
+<td class="text-left"><p>2026/03/01</p></td>
+<td class="text-left"><p>供应链生态入口</p></td>
+<td class="text-right"><p>150</p></td>
+<td class="text-right"><p>34.1%</p></td>
+<td class="text-right"><p>178</p></td>
+<td class="text-right"><p>40.5%</p></td>
+<td class="text-right"><p>26.8</p></td>
+<td class="text-right"><p>112</p></td>
+<td class="text-right"><p>31.1%</p></td>
+<td class="text-right"><p>135</p></td>
+<td class="text-right"><p>37.5%</p></td>
+<td class="text-right"><p>30.2</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</section>
+<section id="id37">
+<span id="14-外部数据调用监控表"></span><h2>14. 外部数据调用监控表<a class="headerlink" href="#id37" title="链接到此标题。">#</a></h2>
+<p>用于规范管理外部征信、工商、司法、税票等三方数据接口的调用成本、查得率、稳定性与对账合规。</p>
+<section id="id38">
+<span id="核心日常监控指标"></span><h3>核心日常监控指标<a class="headerlink" href="#id38" title="链接到此标题。">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>监控类别</p></th>
+<th class="head text-left"><p>核心指标</p></th>
+<th class="head text-left"><p>关注重点</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><strong>调用量与成本</strong></p></td>
+<td class="text-left"><p>按供应商/接口/产品统计的日/月/季调用笔数、单价、总费用及单笔放款分摊数据成本</p></td>
+<td class="text-left"><p>控制无效查询浪费，与预算和供应商月度对账单核对</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>质量与查得率</strong></p></td>
+<td class="text-left"><p>接口查得率、空值率、超时率、错误码分布、字段枚举合规率</p></td>
+<td class="text-left"><p>防止三方上游数据断流或字段变更导致评分卡打分漂移</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>性能与异常告警</strong></p></td>
+<td class="text-left"><p>P95/P99 响应耗时、调用量突增/骤降告警、合同到期与额度阈值告警、高频异常查询 TOP20</p></td>
+<td class="text-left"><p>保障实时审批 SLA，防范接口被刷或缓存失效</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="id39">
+<span id="接口调用监控模拟示例单日切片"></span><h3>接口调用监控模拟示例（单日切片）<a class="headerlink" href="#id39" title="链接到此标题。">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>接口服务类别</p></th>
+<th class="head text-right"><p>日调用笔数</p></th>
+<th class="head text-right"><p>查得率%</p></th>
+<th class="head text-right"><p>空值率%</p></th>
+<th class="head text-right"><p>超时率%</p></th>
+<th class="head text-right"><p>P95 耗时（ms）</p></th>
+<th class="head text-right"><p>单价（元/次）</p></th>
+<th class="head text-right"><p>日调用费用（元）</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p>工商变更核验</p></td>
+<td class="text-right"><p>4,200</p></td>
+<td class="text-right"><p>99.4%</p></td>
+<td class="text-right"><p>0.6%</p></td>
+<td class="text-right"><p>0.08%</p></td>
+<td class="text-right"><p>180</p></td>
+<td class="text-right"><p>0.30</p></td>
+<td class="text-right"><p>1,260</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>企业税票直连</p></td>
+<td class="text-right"><p>1,850</p></td>
+<td class="text-right"><p>92.8%</p></td>
+<td class="text-right"><p>7.2%</p></td>
+<td class="text-right"><p>0.35%</p></td>
+<td class="text-right"><p>920</p></td>
+<td class="text-right"><p>1.80</p></td>
+<td class="text-right"><p>3,330</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>司法涉诉查询</p></td>
+<td class="text-right"><p>3,600</p></td>
+<td class="text-right"><p>98.9%</p></td>
+<td class="text-right"><p>1.1%</p></td>
+<td class="text-right"><p>0.12%</p></td>
+<td class="text-right"><p>260</p></td>
+<td class="text-right"><p>0.50</p></td>
+<td class="text-right"><p>1,800</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>多头共债评分</p></td>
+<td class="text-right"><p>3,900</p></td>
+<td class="text-right"><p>96.5%</p></td>
+<td class="text-right"><p>3.5%</p></td>
+<td class="text-right"><p>0.15%</p></td>
+<td class="text-right"><p>210</p></td>
+<td class="text-right"><p>1.20</p></td>
+<td class="text-right"><p>4,680</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>反欺诈设备指纹</p></td>
+<td class="text-right"><p>5,400</p></td>
+<td class="text-right"><p>99.7%</p></td>
+<td class="text-right"><p>0.3%</p></td>
+<td class="text-right"><p>0.04%</p></td>
+<td class="text-right"><p>95</p></td>
+<td class="text-right"><p>0.10</p></td>
+<td class="text-right"><p>540</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>运营商三要素</p></td>
+<td class="text-right"><p>4,800</p></td>
+<td class="text-right"><p>97.8%</p></td>
+<td class="text-right"><p>2.2%</p></td>
+<td class="text-right"><p>0.10%</p></td>
+<td class="text-right"><p>160</p></td>
+<td class="text-right"><p>0.25</p></td>
+<td class="text-right"><p>1,200</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="id40">
+<span id="外部数据治理平台配套管理模块参考清单"></span><h3>外部数据治理平台配套管理模块（参考清单）<a class="headerlink" href="#id40" title="链接到此标题。">#</a></h3>
+<p>生产级外部数据网关通常围绕上述报表配套 15 项运维治理能力：外部调用与供应商配置管理（协议/报文转换、加解密、缓存时效、限流计费）、内部服务路由管理（串行/聚合/智能瀑布流路由、二级缓存与结构化落库）、批量任务调度、可视化调用大盘、多渠道阈值告警、预算/采购/合同台账、日/月/季/年统计与对账单管理、异常查询追踪、接口服务目录、在线单笔/批量查询、数据质量检核、接口测试管理及权限日志审计。</p>
+</section>
+</section>
+<section id="id41">
+<span id="15-渠道质量监控报表"></span><h2>15. 渠道质量监控报表<a class="headerlink" href="#id41" title="链接到此标题。">#</a></h2>
+<p>按获客渠道与产品维度综合监控投放规模、授信额度转化、偿债压力系数与资产风险质量：</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>指标</p></th>
+<th class="head text-left"><p>计算口径</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><strong>月还系数（还贷能力系数）</strong></p></td>
+<td class="text-left"><p>结合贷款本金与借款人月度偿债收入测算的月供承受比例系数，用于约束过度授信</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>调整后合同金额</strong></p></td>
+<td class="text-left"><p>合同系数 × 模型建议额度</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>调整后月还款额</strong></p></td>
+<td class="text-left"><p>合同系数 × 模型建议额度 × 月还系数</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>均批贷金额 / 均合同额 / 均月还</strong></p></td>
+<td class="text-left"><p>对应各分段指标与客户数的加权平均（<code class="docutils literal notranslate"><span class="pre">SUMPRODUCT</span> <span class="pre">/</span> <span class="pre">总客户数</span></code>）</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<section id="id42">
+<span id="报表模板与模拟示例-4"></span><h3>报表模板与模拟示例<a class="headerlink" href="#id42" title="链接到此标题。">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>产品</p></th>
+<th class="head text-left"><p>督导中心</p></th>
+<th class="head text-left"><p>大区</p></th>
+<th class="head text-left"><p>分中心</p></th>
+<th class="head text-left"><p>服务网点</p></th>
+<th class="head text-right"><p>期数</p></th>
+<th class="head text-right"><p>客户数</p></th>
+<th class="head text-right"><p>合同系数</p></th>
+<th class="head text-right"><p>月还系数</p></th>
+<th class="head text-right"><p>建议额度（万元）</p></th>
+<th class="head text-right"><p>调合同金额（万元）</p></th>
+<th class="head text-right"><p>调月还（万元）</p></th>
+<th class="head text-right"><p>平均批贷件均（万元）</p></th>
+<th class="head text-right"><p>平均合同额（万元）</p></th>
+<th class="head text-right"><p>平均月还金额（万元）</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p>循环贷（经营贷额度）</p></td>
+<td class="text-left"><p>华东督导中心</p></td>
+<td class="text-left"><p>苏浙大区</p></td>
+<td class="text-left"><p>杭州分中心</p></td>
+<td class="text-left"><p>滨江网点</p></td>
+<td class="text-right"><p>12</p></td>
+<td class="text-right"><p>180</p></td>
+<td class="text-right"><p>1.05</p></td>
+<td class="text-right"><p>0.092</p></td>
+<td class="text-right"><p>24.00</p></td>
+<td class="text-right"><p>25.20</p></td>
+<td class="text-right"><p>2.32</p></td>
+<td class="text-right"><p>24.00</p></td>
+<td class="text-right"><p>25.20</p></td>
+<td class="text-right"><p>2.32</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>非循环贷（一次性经营贷）</p></td>
+<td class="text-left"><p>华南督导中心</p></td>
+<td class="text-left"><p>粤闽大区</p></td>
+<td class="text-left"><p>深圳分中心</p></td>
+<td class="text-left"><p>南山网点</p></td>
+<td class="text-right"><p>12</p></td>
+<td class="text-right"><p>140</p></td>
+<td class="text-right"><p>1.00</p></td>
+<td class="text-right"><p>0.095</p></td>
+<td class="text-right"><p>28.00</p></td>
+<td class="text-right"><p>28.00</p></td>
+<td class="text-right"><p>2.66</p></td>
+<td class="text-right"><p>28.00</p></td>
+<td class="text-right"><p>28.00</p></td>
+<td class="text-right"><p>2.66</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>税票/订单额度产品</p></td>
+<td class="text-left"><p>华北督导中心</p></td>
+<td class="text-left"><p>京津大区</p></td>
+<td class="text-left"><p>北京分中心</p></td>
+<td class="text-left"><p>海淀网点</p></td>
+<td class="text-right"><p>12</p></td>
+<td class="text-right"><p>110</p></td>
+<td class="text-right"><p>1.08</p></td>
+<td class="text-right"><p>0.091</p></td>
+<td class="text-right"><p>22.00</p></td>
+<td class="text-right"><p>23.76</p></td>
+<td class="text-right"><p>2.16</p></td>
+<td class="text-right"><p>22.00</p></td>
+<td class="text-right"><p>23.76</p></td>
+<td class="text-right"><p>2.16</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>企业商务贷记卡</p></td>
+<td class="text-left"><p>华中督导中心</p></td>
+<td class="text-left"><p>鄂湘大区</p></td>
+<td class="text-left"><p>武汉分中心</p></td>
+<td class="text-left"><p>光谷网点</p></td>
+<td class="text-right"><p>12</p></td>
+<td class="text-right"><p>160</p></td>
+<td class="text-right"><p>0.95</p></td>
+<td class="text-right"><p>0.098</p></td>
+<td class="text-right"><p>12.00</p></td>
+<td class="text-right"><p>11.40</p></td>
+<td class="text-right"><p>1.12</p></td>
+<td class="text-right"><p>12.00</p></td>
+<td class="text-right"><p>11.40</p></td>
+<td class="text-right"><p>1.12</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>准贷记卡/周转卡</p></td>
+<td class="text-left"><p>西南督导中心</p></td>
+<td class="text-left"><p>川渝大区</p></td>
+<td class="text-left"><p>成都分中心</p></td>
+<td class="text-left"><p>高新网点</p></td>
+<td class="text-right"><p>12</p></td>
+<td class="text-right"><p>90</p></td>
+<td class="text-right"><p>0.98</p></td>
+<td class="text-right"><p>0.096</p></td>
+<td class="text-right"><p>15.00</p></td>
+<td class="text-right"><p>14.70</p></td>
+<td class="text-right"><p>1.41</p></td>
+<td class="text-right"><p>15.00</p></td>
+<td class="text-right"><p>14.70</p></td>
+<td class="text-right"><p>1.41</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>其他小微产品</p></td>
+<td class="text-left"><p>华东督导中心</p></td>
+<td class="text-left"><p>鲁皖大区</p></td>
+<td class="text-left"><p>合肥分中心</p></td>
+<td class="text-left"><p>政务网点</p></td>
+<td class="text-right"><p>24</p></td>
+<td class="text-right"><p>70</p></td>
+<td class="text-right"><p>1.02</p></td>
+<td class="text-right"><p>0.052</p></td>
+<td class="text-right"><p>20.00</p></td>
+<td class="text-right"><p>20.40</p></td>
+<td class="text-right"><p>1.06</p></td>
+<td class="text-right"><p>20.00</p></td>
+<td class="text-right"><p>20.40</p></td>
+<td class="text-right"><p>1.06</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>合计 / 加权均值</strong></p></td>
+<td class="text-left"><p>—</p></td>
+<td class="text-left"><p>—</p></td>
+<td class="text-left"><p>—</p></td>
+<td class="text-left"><p>—</p></td>
+<td class="text-right"><p>—</p></td>
+<td class="text-right"><p><strong>750</strong></p></td>
+<td class="text-right"><p>—</p></td>
+<td class="text-right"><p>—</p></td>
+<td class="text-right"><p>—</p></td>
+<td class="text-right"><p>—</p></td>
+<td class="text-right"><p>—</p></td>
+<td class="text-right"><p><strong>20.44</strong></p></td>
+<td class="text-right"><p><strong>20.86</strong></p></td>
+<td class="text-right"><p><strong>1.88</strong></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</section>
+<section id="id43">
+<span id="15-套报表全景总结"></span><h2>15 套报表全景总结<a class="headerlink" href="#id43" title="链接到此标题。">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>报表类型</p></th>
+<th class="head text-right"><p>序号</p></th>
+<th class="head text-left"><p>报表名称</p></th>
+<th class="head text-left"><p>监控频次</p></th>
+<th class="head text-left"><p>主要内容</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p>资产类</p></td>
+<td class="text-right"><p>1</p></td>
+<td class="text-left"><p>整体资产经营报表</p></td>
+<td class="text-left"><p>日、周、月</p></td>
+<td class="text-left"><p>涵盖获客、批核放款以及余额、延滞逾期、损失等关键经营指标</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>审批类</p></td>
+<td class="text-right"><p>2</p></td>
+<td class="text-left"><p>贷前申请批核报表</p></td>
+<td class="text-left"><p>日、周、月</p></td>
+<td class="text-left"><p>涵盖申请审批阶段的批核率、批核/放款件均及拒绝原因细分分析</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>风险表现</p></td>
+<td class="text-right"><p>3</p></td>
+<td class="text-left"><p>首逾率报表</p></td>
+<td class="text-left"><p>日、周、月</p></td>
+<td class="text-left"><p>首期到期客户的逾期表现（FPD%）</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>风险表现</p></td>
+<td class="text-right"><p>4</p></td>
+<td class="text-left"><p>贷中监测报表</p></td>
+<td class="text-left"><p>日、周、月</p></td>
+<td class="text-left"><p>存量客群分账龄段的金额逾期率与账户逾期率</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>风险表现</p></td>
+<td class="text-right"><p>5</p></td>
+<td class="text-left"><p>贷后入催报表</p></td>
+<td class="text-left"><p>日、月</p></td>
+<td class="text-left"><p>存量客群金额与合同数双口径入催率</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>风险表现</p></td>
+<td class="text-right"><p>6</p></td>
+<td class="text-left"><p>贷后存量回款率报表</p></td>
+<td class="text-left"><p>日</p></td>
+<td class="text-left"><p>逾期客户按阶段与周期追踪的回款金额及回款率</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>风险表现</p></td>
+<td class="text-right"><p>7</p></td>
+<td class="text-left"><p>贷后 M1 流转率报表</p></td>
+<td class="text-left"><p>日</p></td>
+<td class="text-left"><p>M1 阶段入催客户/金额累计 30 天的回款出催表现</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>风险表现</p></td>
+<td class="text-right"><p>8</p></td>
+<td class="text-left"><p>催收运营报表</p></td>
+<td class="text-left"><p>日、月</p></td>
+<td class="text-left"><p>逾期客户还款行为及分期逾期分布追踪</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>风险表现</p></td>
+<td class="text-right"><p>9</p></td>
+<td class="text-left"><p>Vintage 报表</p></td>
+<td class="text-left"><p>月</p></td>
+<td class="text-left"><p>按放款月份（Cohort）追踪后续各账龄（MOB）的风险演进</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>风险表现</p></td>
+<td class="text-right"><p>10</p></td>
+<td class="text-left"><p>风险转期率报表</p></td>
+<td class="text-left"><p>日、月</p></td>
+<td class="text-left"><p>基准截面正常及各逾期状态资产包向后续月份迁徙的 Flow Rate</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>风险及用户行为监控</p></td>
+<td class="text-right"><p>11</p></td>
+<td class="text-left"><p>风险规则监控报表</p></td>
+<td class="text-left"><p>日、周、月</p></td>
+<td class="text-left"><p>拒绝类规则命中率监控与非拒绝/观察类规则风险表现追踪</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>风险及用户行为监控</p></td>
+<td class="text-right"><p>12</p></td>
+<td class="text-left"><p>评分卡监控报表</p></td>
+<td class="text-left"><p>周、月</p></td>
+<td class="text-left"><p>A/B/C 卡总分 PSI、变量 CSI、分段 KS/坏账率单调性与单变量 IV 监控</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>风险及用户行为监控</p></td>
+<td class="text-right"><p>13</p></td>
+<td class="text-left"><p>客户流转报表</p></td>
+<td class="text-left"><p>日、周、月</p></td>
+<td class="text-left"><p>注册、登录、授权、申请及提现各阶段的全链路漏斗转化监控</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>风险及用户行为监控</p></td>
+<td class="text-right"><p>14</p></td>
+<td class="text-left"><p>外部数据调用监控表</p></td>
+<td class="text-left"><p>日、月</p></td>
+<td class="text-left"><p>外部数据源接口调用量、查得率、耗时、成本及异常告警监测</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>风险及用户行为监控</p></td>
+<td class="text-right"><p>15</p></td>
+<td class="text-left"><p>渠道质量监控报表</p></td>
+<td class="text-left"><p>周、月</p></td>
+<td class="text-left"><p>分渠道/网点监控授信额度系数、月还压力与资产质量变化</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="id44">
+<span id="延伸阅读"></span><h2>延伸阅读<a class="headerlink" href="#id44" title="链接到此标题。">#</a></h2>
+<ul class="simple">
+<li><p>模型前后端稳定性监控（PSI/CSI）与主标尺统计检验：参见 <a class="reference internal" href="model_monitoring.html"><span class="doc">评分卡模型监控与主标尺检验</span></a></p></li>
+<li><p>渠道生态结构与渠道风险管理策略：参见 <a class="reference internal" href="../strategy/channel_risk.html"><span class="doc">渠道风控管理</span></a></p></li>
+<li><p>贷后催收运营指标与 C 卡精细化分层：参见 <a class="reference internal" href="post_loan_collection.html"><span class="doc">贷后催收策略与 C 卡</span></a></p></li>
+</ul>
+</section>
+<hr class="docutils" />
+<section id="id45">
+<span id="参考资料"></span><h2>参考资料<a class="headerlink" href="#id45" title="链接到此标题。">#</a></h2>
+<ul class="simple">
+<li><p><a class="reference external" href="https://mp.weixin.qq.com/s/F-hMoVmMjk_YYqhOrpJaaA">没有这15套报表，风控就像无头苍蝇</a></p></li>
+</ul>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="model_monitoring.html"
+       title="上一页">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">上一页</p>
+        <p class="prev-next-title">评分卡模型监控与主标尺检验</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="profitability_analysis.html"
+       title="下一页">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">下一页</p>
+        <p class="prev-next-title">信贷产品盈利分析</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> 当前页面
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">报表监控体系框架</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">15 套报表全景架构图</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">1. 整体资产经营报表</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">报表模板与模拟示例</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">2. 贷前申请批核报表</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">2.1 贷前申请批核总览（模拟示例）</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">2.2 贷前拒绝原因分析（模拟示例）</a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#id9">（1）审批结果与占比</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#id10">（2）外部三方拒绝细分（占总处理%）</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#id11">（3）信审拒绝细分（占总处理%）</a></li>
+</ul>
+</li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id12">核心指标计算口径</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id13">3. 首逾率报表</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id14">3.1 客户贷款逾期概览（明细层模拟示例）</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id15">3.2 产品维度首逾率总览（汇总层模拟示例）</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id16">4. 贷中监测报表</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id17">核心指标计算口径</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id18">4.1 存量客群规模与余额概览（模拟示例）</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id19">4.2 存量客群分阶段逾期表现（金额与账户模拟示例）</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id20">5. 贷后入催报表</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id21">报表模板与模拟示例</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id22">6. 贷后存量回款率报表</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id23">报表模板与模拟示例（统计日期：2026/03/01）</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#m1">7. 贷后 M1 流转率报表</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id24">7.1 产品明细回款跟踪（模拟示例）</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#m1-30">7.2 M1 队列 30 天汇总（模拟示例）</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id25">8. 催收运营报表</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id26">8.1 逾期还款追踪明细（模拟示例）</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id27">8.2 分产品/分期逾期率汇总（模拟示例）</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#vintage">9. Vintage（账龄分析）报表</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#vintage-m1">9.1 产品批次 Vintage 矩阵（M1+ 累计逾期率%，模拟示例：循环贷经营贷额度）</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#mob6-m1">9.2 渠道维度下钻矩阵（MOB6 M1+ 逾期率%，模拟示例）</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#flow-rate">10. 风险转期率（Flow Rate / 迁徙率）报表</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id28">报表模板与模拟示例</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id29">11. 风险规则监控报表</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id30">11.1 拒绝类规则命中率监控报表（模拟示例）</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id31">11.2 非拒绝类/观察规则风险表现监控（命中规则批次 M1+ 累计逾期率%，模拟示例）</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id32">12. 评分卡监控报表</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#psi">12.1 评分分布监控（PSI，模拟示例）</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#csi">12.2 入模变量分布监控（CSI，以企业主年龄为例，模拟示例）</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ks">12.3 评分鉴别能力监控（KS / 分段坏账率单调性，模拟示例）</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id33">12.4 单变量鉴别能力监控（以企业主年龄为例，模拟示例）</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id34">13. 客户流转报表</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id35">全链路客户转化漏斗</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id36">报表模板与模拟示例</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id37">14. 外部数据调用监控表</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id38">核心日常监控指标</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id39">接口调用监控模拟示例（单日切片）</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id40">外部数据治理平台配套管理模块（参考清单）</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id41">15. 渠道质量监控报表</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id42">报表模板与模拟示例</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id43">15 套报表全景总结</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id44">延伸阅读</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id45">参考资料</a></li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+
+  
+  <div class="tocsection editthispage">
+    <a href="https://github.com/gchensy/kivi-book/edit/main/docs/operations/monitoring_reports.md">
+      <i class="fa-solid fa-pencil"></i>
+      
+      
+        
+          由 GitHub 编辑
+        
+      
+    </a>
+  </div>
+</div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2024-2026, Chensy.
+      <br/>
+    
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    由 <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.1创建。
+  </p>
+</div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

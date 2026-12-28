@@ -1,0 +1,1644 @@
+<!DOCTYPE html>
+
+
+<html lang="zh-CN" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta property="og:title" content="税务数据与应用" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://gchensy.github.io/kivi-book/data/tax_data.html" />
+<meta property="og:site_name" content="kivi-book · 中文小微风控业务知识库" />
+<meta property="og:description" content="系统解析小微税贷的核心涉税准入口径、增值税纳税申报表八大销售额构成，并结合典型实务案例揭示财税数据造假与突击补报的识别方法。 税务数据介绍: 税贷核心涉税准入要素: 首先来看某银行税贷产品关于税务维度的基本准入条件，通常围绕 纳税信用等级（A/B/M/C/D）、纳税人身份（一般纳税人/小规模纳税人）、近一年应税销..." />
+<meta name="description" content="系统解析小微税贷的核心涉税准入口径、增值税纳税申报表八大销售额构成，并结合典型实务案例揭示财税数据造假与突击补报的识别方法。 税务数据介绍: 税贷核心涉税准入要素: 首先来看某银行税贷产品关于税务维度的基本准入条件，通常围绕 纳税信用等级（A/B/M/C/D）、纳税人身份（一般纳税人/小规模纳税人）、近一年应税销..." />
+
+    <title>税务数据与应用 &#8212; kivi-book · 中文小微风控业务知识库</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=023eeabe" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
+
+    <script src="../_static/documentation_options.js?v=b5f389fc"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=fd10adb8"></script>
+    <script src="../_static/translations.js?v=540d3cec"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script type="module">import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.12.1/dist/mermaid.esm.min.mjs";
+
+
+
+
+
+const initStyles = () => {
+    const defaultStyle = document.createElement('style');
+    defaultStyle.textContent = "pre.mermaid {\n    /* Same as .mermaid-container > pre */\n    display: block;\n    width: 100%;\n}\n\npre.mermaid > svg {\n    /* Same as .mermaid-container > pre > svg */\n    height: 500px;\n    width: 100%;\n    max-width: 100% !important;\n}";
+    document.head.appendChild(defaultStyle);
+
+    const fullscreenStyle = document.createElement('style');
+    fullscreenStyle.textContent = ".mermaid-container {\n    position: relative;\n    display: flex;\n    flex-direction: row;\n    width: 100%;\n}\n\n.mermaid-container > pre {\n    display: block;\n    width: 100%;\n}\n\n.mermaid-container > pre > svg {\n    height: 500px;\n    width: 100%;\n    max-width: 100% !important;\n}\n\n.mermaid-fullscreen-btn {\n    position: absolute;\n    width: 28px;\n    height: 28px;\n    background: rgba(255, 255, 255, 0.95);\n    border: 1px solid rgba(0, 0, 0, 0.3);\n    border-radius: 4px;\n    cursor: pointer;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    transition: all 0.2s;\n    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);\n    font-size: 14px;\n    line-height: 1;\n    padding: 0;\n    color: #333;\n}\n\n.mermaid-fullscreen-btn:hover {\n    opacity: 100% !important;\n    background: rgba(255, 255, 255, 1);\n    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);\n    transform: scale(1.1);\n}\n\n.mermaid-fullscreen-btn.dark-theme {\n    background: rgba(50, 50, 50, 0.95);\n    border: 1px solid rgba(255, 255, 255, 0.3);\n    color: #e0e0e0;\n}\n\n.mermaid-fullscreen-btn.dark-theme:hover {\n    background: rgba(60, 60, 60, 1);\n    box-shadow: 0 3px 10px rgba(255, 255, 255, 0.2);\n}\n\n.mermaid-fullscreen-modal {\n    display: none;\n    position: fixed !important;\n    top: 0 !important;\n    left: 0 !important;\n    width: 95vw;\n    height: 100vh;\n    background: rgba(255, 255, 255, 0.98);\n    z-index: 9999;\n    padding: 20px;\n    overflow: auto;\n}\n\n.mermaid-fullscreen-modal.dark-theme {\n    background: rgba(0, 0, 0, 0.98);\n}\n\n.mermaid-fullscreen-modal.active {\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen {\n    position: relative;\n    width: 95vw;\n    height: 90vh;\n    max-width: 95vw;\n    max-height: 90vh;\n    background: white;\n    border-radius: 8px;\n    padding: 20px;\n    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);\n    overflow: auto;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen.dark-theme {\n    background: #1a1a1a;\n    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);\n}\n\n.mermaid-container-fullscreen pre.mermaid {\n    width: 100%;\n    height: 100%;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen .mermaid svg {\n    height: 100% !important;\n    width: 100% !important;\n    cursor: grab;\n}\n\n.mermaid-fullscreen-close {\n    position: fixed !important;\n    top: 20px !important;\n    right: 20px !important;\n    width: 40px;\n    height: 40px;\n    background: rgba(255, 255, 255, 0.95);\n    border: 1px solid rgba(0, 0, 0, 0.2);\n    border-radius: 50%;\n    cursor: pointer;\n    z-index: 10000;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);\n    transition: all 0.2s;\n    font-size: 24px;\n    line-height: 1;\n    color: #333;\n}\n\n.mermaid-fullscreen-close:hover {\n    background: white;\n    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);\n    transform: scale(1.1);\n}\n\n.mermaid-fullscreen-close.dark-theme {\n    background: rgba(50, 50, 50, 0.95);\n    border: 1px solid rgba(255, 255, 255, 0.2);\n    color: #e0e0e0;\n}\n\n.mermaid-fullscreen-close.dark-theme:hover {\n    background: rgba(60, 60, 60, 1);\n    box-shadow: 0 6px 16px rgba(255, 255, 255, 0.2);\n}\n\n.mermaid-fullscreen-modal .mermaid-fullscreen-btn {\n    display: none !important;\n}";
+    document.head.appendChild(fullscreenStyle);
+}
+
+// Detect if page has dark background
+const isDarkTheme = () => {
+    // We use a set of heuristics:
+    // 1. Check for common dark mode classes or attributes
+    // 2. Check computed background color brightness
+    if (document.documentElement.classList.contains('dark') ||
+        document.documentElement.getAttribute('data-theme') === 'dark' ||
+        document.body.classList.contains('dark') ||
+        document.body.getAttribute('data-theme') === 'dark') {
+        // console.log("Dark theme detected via class/attribute");
+        return true;
+    }
+    if (document.documentElement.classList.contains('light') ||
+        document.documentElement.getAttribute('data-theme') === 'light' ||
+        document.body.classList.contains('light') ||
+        document.body.getAttribute('data-theme') === 'light') {
+        // console.log("Light theme detected via class/attribute");
+        return false;
+    }
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        // console.log("Dark theme detected via prefers-color-scheme");
+        return true;
+    }
+    const bgColor = window.getComputedStyle(document.body).backgroundColor;
+    const match = bgColor.match(/rgb\((\d+),\s*(\d+),\s*(\d+)/);
+    if (match) {
+        const r = parseInt(match[1]);
+        const g = parseInt(match[2]);
+        const b = parseInt(match[3]);
+        const brightness = (r * 299 + g * 587 + b * 114) / 1000;
+        // console.log("Background color brightness:", brightness);
+        return brightness < 128;
+    }
+    // console.log("No dark or light theme detected, defaulting to light theme");
+    return false;
+};
+
+let darkTheme = isDarkTheme();
+let modal = null;
+let modalContent = null;
+let previousScrollOffset = [window.scrollX, window.scrollY];
+let _lazyObserver = null;
+let _renderQueue = Promise.resolve();
+let closeModal = () => {};
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal?.classList.contains('active')) {
+        closeModal();
+    }
+});
+
+// Apply d3 zoom to each SVG. Idempotent: an SVG already wrapped is skipped,
+// so this is safe to call both for the initial batch and for diagrams that
+// render lazily once they become visible.
+const addZoomToSvgs = (svgs) => {
+    svgs.each(function() {
+        if (this.getAttribute('data-zoom-applied') === 'true') return;
+        var svg = d3.select(this);
+        svg.html("<g class='wrapper'>" + svg.html() + "</g>");
+        var inner = svg.select("g");
+        var zoom = d3.zoom().on("zoom", function(event) {
+            inner.attr("transform", event.transform);
+        });
+        svg.call(zoom);
+        this.setAttribute('data-zoom-applied', 'true');
+    });
+};
+
+const runMermaid = async (rerun) => {
+    console.log("Running mermaid diagrams, rerun =", rerun);
+    // clear all existing mermaid charts
+    let all_mermaids = document.querySelectorAll(".mermaid");
+
+    if (rerun) {
+        // Disconnect any previous lazy rendering observer
+        if (_lazyObserver) {
+            _lazyObserver.disconnect();
+            _lazyObserver = null;
+        }
+
+        all_mermaids.forEach((el) => {
+            el.removeAttribute('data-mermaid-deferred');
+            el.removeAttribute('data-mermaid-render-failed');
+            if(!el.hasAttribute("data-original-code")) {
+                // store original code
+                // console.log(`Storing original code for first run: `, el.innerHTML);
+                el.setAttribute('data-original-code', el.innerHTML);
+            }
+            if(el.getAttribute("data-processed") === "true") {
+                // remove and restore original
+                el.removeAttribute("data-processed");
+                // console.log(`Restoring original code for re-run: `, el.getAttribute('data-original-code'));
+                el.innerHTML = el.getAttribute('data-original-code');
+            } else {
+                // store original code
+                // console.log(`Storing original code for re-run: `, el.innerHTML);
+                el.setAttribute('data-original-code', el.innerHTML);
+            }
+        });
+
+        // Separate visible and hidden elements. Mermaid's layout engine measures
+        // text dimensions via the DOM, which fails for elements hidden by a parent
+        // (e.g., Reveal.js non-active slides, sphinx-design unopened tabs),
+        // producing broken SVGs. Render visible elements now, defer hidden ones.
+        const visible = [];
+        const hidden = [];
+        all_mermaids.forEach((el) => {
+            // offsetParent is null for display:none ancestors.
+            // getClientRects().length > 0 catches position:fixed elements
+            // (which also have null offsetParent but are still visible).
+            if (el.offsetParent !== null || el.getClientRects().length > 0) {
+                visible.push(el);
+            } else {
+                hidden.push(el);
+                el.setAttribute('data-mermaid-deferred', 'true');
+            }
+        });
+
+        if (visible.length > 0) {
+            try {
+                await mermaid.run({ nodes: visible });
+            } catch (e) {
+                console.error("Mermaid rendering failed:", e);
+            }
+        }
+
+        // Lazily render hidden elements when they become visible.
+        // Uses a promise chain (_renderQueue) to serialize rendering,
+        // since IntersectionObserver may report multiple entries at once
+        // and mermaid.run() is not safe to call concurrently.
+        if (hidden.length > 0) {
+            if (typeof IntersectionObserver === 'undefined') {
+                console.warn("IntersectionObserver not available; hidden mermaid diagrams will not render.");
+            } else {
+                _renderQueue = Promise.resolve();
+                _lazyObserver = new IntersectionObserver((entries) => {
+                    for (const entry of entries) {
+                        if (entry.isIntersecting && entry.target.getAttribute("data-processed") !== "true") {
+                            _lazyObserver.unobserve(entry.target);
+                            const el = entry.target;
+                            _renderQueue = _renderQueue.then(async () => {
+                                try {
+                                    await mermaid.run({ nodes: [el] });
+                                    el.removeAttribute('data-mermaid-deferred');
+                                    // Apply zoom to the now-rendered diagram, matching
+                                    // the decoration visible diagrams receive.
+                                    if (false) {
+                                        addZoomToSvgs(d3.selectAll("").select(function() {
+                                            return this.querySelector("svg");
+                                        }));
+                                    }
+                                } catch (e) {
+                                    console.error("Mermaid deferred rendering failed:", e);
+                                    el.removeAttribute('data-mermaid-deferred');
+                                    el.setAttribute('data-mermaid-render-failed', 'true');
+                                }
+                            });
+                        }
+                    }
+                });
+                hidden.forEach((el) => _lazyObserver.observe(el));
+            }
+        }
+    }
+
+    all_mermaids = document.querySelectorAll(".mermaid");
+    // Exclude deferred (hidden) and render-failed elements from completion checks
+    const mermaids_active = document.querySelectorAll(".mermaid:not([data-mermaid-deferred]):not([data-mermaid-render-failed])");
+    const mermaids_processed = document.querySelectorAll(".mermaid:not([data-mermaid-deferred]):not([data-mermaid-render-failed])[data-processed='true']");
+
+    if (false) {
+        const mermaids_to_add_zoom = 0 === -1 ? mermaids_active.length : 0;
+        if(mermaids_to_add_zoom > 0) {
+            var svgs = d3.selectAll("").select(function() {
+                return this.querySelector("svg");
+            });
+            // Wait until every active (visible) diagram has rendered. Deferred
+            // diagrams are excluded, so a fixed d3_node_count that counts a
+            // hidden diagram no longer loops forever waiting for its SVG.
+            if(mermaids_active.length !== mermaids_processed.length) {
+                setTimeout(() => runMermaid(false), 200);
+                return;
+            }
+            addZoomToSvgs(svgs);
+        }
+    } else if(mermaids_active.length !== mermaids_processed.length) {
+        // Wait for mermaid to process all diagrams
+        setTimeout(() => runMermaid(false), 200);
+        return;
+    }
+
+    // Stop here if not adding fullscreen capability
+    if (!true) return;
+
+    if (modal !== null ) {
+        // Destroy existing modal
+        modal.remove();
+        modal = null;
+        modalContent = null;
+    }
+
+    modal = document.createElement('div');
+    modal.className = 'mermaid-fullscreen-modal' + (darkTheme ? ' dark-theme' : '');
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-label', 'Fullscreen diagram viewer');
+    modal.innerHTML = `
+        <button class="mermaid-fullscreen-close${darkTheme ? ' dark-theme' : ''}" aria-label="Close fullscreen">✕</button>
+        <div class="mermaid-container-fullscreen${darkTheme ? ' dark-theme' : ''}"></div>
+    `;
+    document.body.appendChild(modal);
+
+    modalContent = modal.querySelector('.mermaid-container-fullscreen');
+    const closeBtn = modal.querySelector('.mermaid-fullscreen-close');
+
+    closeModal = () => {
+        modal.classList.remove('active');
+        modalContent.innerHTML = '';
+        document.body.style.overflow = ''
+        window.scrollTo({left: previousScrollOffset[0], top: previousScrollOffset[1], behavior: 'instant'});
+    };
+
+    closeBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+    });
+    document.querySelectorAll('.mermaid').forEach((mermaidDiv) => {
+        if (mermaidDiv.parentNode.classList.contains('mermaid-container') ||
+            mermaidDiv.closest('.mermaid-fullscreen-modal')) {
+            // Already processed, adjust button class if needed
+            const existingBtn = mermaidDiv.parentNode.querySelector('.mermaid-fullscreen-btn');
+            if (existingBtn) {
+                existingBtn.className = 'mermaid-fullscreen-btn' + (darkTheme ? ' dark-theme' : '');
+            }
+            return;
+        }
+
+        const container = document.createElement('div');
+        container.className = 'mermaid-container';
+        mermaidDiv.parentNode.insertBefore(container, mermaidDiv);
+        container.appendChild(mermaidDiv);
+
+        const fullscreenBtn = document.createElement('button');
+        fullscreenBtn.className = 'mermaid-fullscreen-btn' + (darkTheme ? ' dark-theme' : '');
+        fullscreenBtn.setAttribute('aria-label', 'View diagram in fullscreen');
+        fullscreenBtn.textContent = "\u26f6";
+        fullscreenBtn.style.opacity = "50%";
+
+        // Calculate dynamic position based on diagram's margin and padding
+        const diagramStyle = window.getComputedStyle(mermaidDiv);
+        const marginTop = parseFloat(diagramStyle.marginTop) || 0;
+        const marginRight = parseFloat(diagramStyle.marginRight) || 0;
+        const paddingTop = parseFloat(diagramStyle.paddingTop) || 0;
+        const paddingRight = parseFloat(diagramStyle.paddingRight) || 0;
+        fullscreenBtn.style.top = `${marginTop + paddingTop + 4}px`;
+        fullscreenBtn.style.right = `${marginRight + paddingRight + 4}px`;
+
+        fullscreenBtn.addEventListener('click', () => {
+            previousScrollOffset = [window.scrollX, window.scrollY];
+            const clone = mermaidDiv.cloneNode(true);
+            modalContent.innerHTML = '';
+            modalContent.appendChild(clone);
+
+            const svg = clone.querySelector('svg');
+            if (svg) {
+                svg.removeAttribute('width');
+                svg.removeAttribute('height');
+                svg.style.width = '100%';
+                svg.style.height = 'auto';
+                svg.style.maxWidth = '100%';
+                svg.style.display = 'block';
+
+                if (false) {
+                    setTimeout(() => {
+                        const g = svg.querySelector('g');
+                        if (g) {
+                            var svgD3 = d3.select(svg);
+                            svgD3.html("<g class='wrapper'>" + svgD3.html() + "</g>");
+                            var inner = svgD3.select("g");
+                            var zoom = d3.zoom().on("zoom", function(event) {
+                                inner.attr("transform", event.transform);
+                            });
+                            svgD3.call(zoom);
+                        }
+                    }, 100);
+                }
+            }
+
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        });
+        container.appendChild(fullscreenBtn);
+    });
+};
+
+
+
+const load = async () => {
+    initStyles();
+
+
+    await runMermaid(true);
+
+    const reRunIfThemeChanges = async () => {
+        const newDarkTheme = isDarkTheme();
+        if (newDarkTheme !== darkTheme) {
+            darkTheme = newDarkTheme;
+            console.log("Theme change detected, re-running mermaid with", darkTheme ? "dark" : "default", "theme");
+            await mermaid.initialize(
+                {...{"startOnLoad": false},
+                ...{ darkMode: darkTheme, theme: darkTheme ? "dark" : "default" },
+                }
+            );
+            await runMermaid(true);
+        }
+    };
+
+    // Update theme classes when theme changes
+    const themeObserver = new MutationObserver(reRunIfThemeChanges);
+    themeObserver.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['class', 'style', 'data-theme']
+    });
+    themeObserver.observe(document.body, {
+        attributes: true,
+        attributeFilter: ['class', 'style', 'data-theme']
+    });
+};
+
+
+
+
+
+console.log("Initializing mermaid with", darkTheme ? "dark" : "default", "theme");
+mermaid.initialize(
+    {...{"startOnLoad": false},
+    ...{ darkMode: darkTheme, theme: darkTheme ? "dark" : "default" },
+    }
+);
+
+window.addEventListener("load", load);
+window.runMermaid = runMermaid;</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'data/tax_data';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="canonical" href="https://gchensy.github.io/kivi-book/data/tax_data.html" />
+    <link rel="icon" href="../_static/kivi-mark.svg"/>
+    <link rel="index" title="索引" href="../genindex.html" />
+    <link rel="search" title="搜索" href="../search.html" />
+    <link rel="next" title="发票数据与风控应用" href="invoice_data.html" />
+    <link rel="prev" title="征信查询要求与客群画像" href="credit_bureau_queries.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="zh-CN"/>
+  <meta name="docsearch:version" content="0.1.0" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">跳转至主要内容</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>回到顶部</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="版本警告"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="网页导航" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class=" navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../_static/kivi-mark.svg" class="logo__image only-light" alt="kivi-book · 中文小微风控业务知识库"/>
+    <img src="../_static/kivi-mark.svg" class="logo__image only-dark pst-js-only" alt="kivi-book · 中文小微风控业务知识库"/>
+  
+  
+    <p class="title logo__title">kivi-book</p>
+  
+</a></div>
+    
+      <div class="navbar-item"><span class="kivi-version" title="kivi-book · 中文小微风控业务知识库 v0.1.0">v0.1.0</span></div>
+    
+  </div>
+  
+  <div class=" navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../intro/index.html">
+    入门与业务全景
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    数据源与小微指标体系
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../modeling/index.html">
+    评分卡与信用评级方法论
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../strategy/index.html">
+    策略、授信额度与反欺诈
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../operations/index.html">
+    贷后、监控与盈利分析
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="搜索" aria-label="搜索" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">搜索</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="亮色"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="暗色"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>亮色</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>暗色</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi-book" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi" title="kivi 工具包" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-cube fa-lg" aria-hidden="true"></i><span class="visually-hidden">kivi 工具包</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="搜索" aria-label="搜索" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">搜索</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="当前页面" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../intro/index.html">
+    入门与业务全景
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    数据源与小微指标体系
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../modeling/index.html">
+    评分卡与信用评级方法论
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../strategy/index.html">
+    策略、授信额度与反欺诈
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../operations/index.html">
+    贷后、监控与盈利分析
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="亮色"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="暗色"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>亮色</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>暗色</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi-book" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi" title="kivi 工具包" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-cube fa-lg" aria-hidden="true"></i><span class="visually-hidden">kivi 工具包</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="章节导航">
+  <p class="bd-links__title" role="heading" aria-level="1">章节导航</p>
+  <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="personal_credit_report.html">实控人个人征信报告解读与指标衍生</a></li>
+<li class="toctree-l1"><a class="reference internal" href="credit_bureau_queries.html">征信查询要求与客群画像</a></li>
+<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">税务数据与应用</a></li>
+<li class="toctree-l1"><a class="reference internal" href="invoice_data.html">发票数据与风控应用</a></li>
+<li class="toctree-l1"><a class="reference internal" href="data_tracking.html">小微信贷进件埋点与反欺诈行为数据</a></li>
+<li class="toctree-l1"><a class="reference internal" href="indicator_practice.html">小微指标体系构建框架与大数据实践</a></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../index.html" class="nav-link" aria-label="初始页面">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="index.html" class="nav-link">数据源与小微指标体系</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">税务数据与应用</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="id1">
+<span id="税务数据与应用"></span><h1>税务数据与应用<a class="headerlink" href="#id1" title="链接到此标题。">#</a></h1>
+<blockquote>
+<div><p>系统解析小微税贷的核心涉税准入口径、增值税纳税申报表八大销售额构成，并结合典型实务案例揭示财税数据造假与突击补报的识别方法。</p>
+</div></blockquote>
+<section id="id2">
+<span id="税务数据介绍"></span><h2>税务数据介绍<a class="headerlink" href="#id2" title="链接到此标题。">#</a></h2>
+<section id="id3">
+<span id="税贷核心涉税准入要素"></span><h3>税贷核心涉税准入要素<a class="headerlink" href="#id3" title="链接到此标题。">#</a></h3>
+<p>首先来看某银行税贷产品关于税务维度的基本准入条件，通常围绕<strong>纳税信用等级（A/B/M/C/D）、纳税人身份（一般纳税人/小规模纳税人）、近一年应税销售额与纳税额、欠税记录以及按期申报频次</strong>设置准入门槛。</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>维度</p></th>
+<th class="head text-left"><p>核验字段</p></th>
+<th class="head text-left"><p>典型准入条件示例</p></th>
+<th class="head text-left"><p>风控意义</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><strong>财税信息</strong></p></td>
+<td class="text-left"><p>税务评级（纳税信用等级）</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">C</span></code>（不含）以上（即 A / B / M 级）</p></td>
+<td class="text-left"><p>排除存在严重违法违规记录或评价失信的纳税主体</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>财税信息</strong></p></td>
+<td class="text-left"><p>纳税人身份</p></td>
+<td class="text-left"><p>一般纳税人（小规模另走分口径规则）</p></td>
+<td class="text-left"><p>确保具备月度颗粒度申报表与完整进销项抵扣链条</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>财税信息</strong></p></td>
+<td class="text-left"><p>经营情况（上年度销售额）</p></td>
+<td class="text-left"><p>上一年度销售额 <code class="docutils literal notranslate"><span class="pre">&gt;=</span> <span class="pre">150</span> <span class="pre">万元</span></code></p></td>
+<td class="text-left"><p>验证基础经营体量与第一还款来源规模</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>财税信息</strong></p></td>
+<td class="text-left"><p>滞纳金次数</p></td>
+<td class="text-left"><p>近 12 个月滞纳金次数 <code class="docutils literal notranslate"><span class="pre">&lt;=</span> <span class="pre">5</span> <span class="pre">次</span></code></p></td>
+<td class="text-left"><p>刻画企业纳税遵从度与短期现金流紧张程度</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>财税信息</strong></p></td>
+<td class="text-left"><p>近半年销售额</p></td>
+<td class="text-left"><p>年销售额 <code class="docutils literal notranslate"><span class="pre">&lt;</span> <span class="pre">1,000</span> <span class="pre">万元</span></code> 的客户，近 6 个月不得出现 <code class="docutils literal notranslate"><span class="pre">2</span> <span class="pre">个月</span></code> 0 收入</p></td>
+<td class="text-left"><p>识别经营中断、季节性停摆或空壳主体</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>财税信息</strong></p></td>
+<td class="text-left"><p>近一个完整月纳税销售额</p></td>
+<td class="text-left"><p>年销售额 <code class="docutils literal notranslate"><span class="pre">&lt;</span> <span class="pre">1,000</span> <span class="pre">万元</span></code> 的客户，近 1 个月销售额不得为 <code class="docutils literal notranslate"><span class="pre">0</span></code></p></td>
+<td class="text-left"><p>确保当前处于持续经营状态</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>财税信息</strong></p></td>
+<td class="text-left"><p>报税频次</p></td>
+<td class="text-left"><p>近 6 个月每月均需有报税记录</p></td>
+<td class="text-left"><p>核验按期连续申报，防范突击补报</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><em>表：某银行小微税贷税务维度准入条件示例（脱敏整理自历史同业公开调研口径，非现行产品承诺）</em></p>
+</section>
+<section id="vs">
+<span id="一般纳税人-vs-小规模纳税人核心口径对比"></span><h3>一般纳税人 vs 小规模纳税人核心口径对比<a class="headerlink" href="#vs" title="链接到此标题。">#</a></h3>
+<p>我国增值税纳税人分为<strong>一般纳税人</strong>与<strong>小规模纳税人</strong>两类，二者在申报周期、计税方式、进项抵扣链条及税收优惠上存在本质差异。风控建模与准入规则设计必须按纳税人身份分口径处理，切忌用同一套「缴税额」阈值一刀切：</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>对比维度</p></th>
+<th class="head text-left"><p>增值税一般纳税人</p></th>
+<th class="head text-left"><p>增值税小规模纳税人</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><strong>认定标准</strong></p></td>
+<td class="text-left"><p>连续不超过 12 个月（或 4 个季度）累计应税销售额 <strong><span class="math notranslate nohighlight">\(&gt; 500\)</span> 万元</strong>，或销售额未达标但会计核算健全、自愿登记为一般纳税人</p></td>
+<td class="text-left"><p>连续 12 个月应税销售额 <strong><span class="math notranslate nohighlight">\(\le 500\)</span> 万元</strong>，会计核算相对简易的小微企业与个体工商户</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>申报周期</strong></p></td>
+<td class="text-left"><p>通常按<strong>月</strong>申报（次月 15 日前完成上月申报），数据颗粒度高、月度趋势敏感</p></td>
+<td class="text-left"><p>通常按<strong>季</strong>申报（季末次月 15 日前申报），仅具备季度级时序数据</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>计税方式</strong></p></td>
+<td class="text-left"><p><strong>一般计税方法</strong>（应纳税额 <span class="math notranslate nohighlight">\(=\)</span> 销项税额 <span class="math notranslate nohighlight">\(-\)</span> 进项税额）；仅特定业务适用简易计税</p></td>
+<td class="text-left"><p><strong>简易计税方法</strong>（应纳税额 <span class="math notranslate nohighlight">\(=\)</span> 不含税销售额 <span class="math notranslate nohighlight">\(\times\)</span> 征收率）</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>适用税率 / 征收率</strong></p></td>
+<td class="text-left"><p>货物销售与加工修理修配 <code class="docutils literal notranslate"><span class="pre">13%</span></code>、建筑/运输/不动产/农产品 <code class="docutils literal notranslate"><span class="pre">9%</span></code>、现代与生活服务 <code class="docutils literal notranslate"><span class="pre">6%</span></code>、出口 <code class="docutils literal notranslate"><span class="pre">0%</span></code>；特定简易项 <code class="docutils literal notranslate"><span class="pre">5%</span></code>/<code class="docutils literal notranslate"><span class="pre">3%</span></code></p></td>
+<td class="text-left"><p>法定征收率 <code class="docutils literal notranslate"><span class="pre">3%</span></code>（阶段性优惠政策下常减按 <code class="docutils literal notranslate"><span class="pre">1%</span></code> 执行），销售/出租不动产等适用 <code class="docutils literal notranslate"><span class="pre">5%</span></code>；月销 <span class="math notranslate nohighlight">\(\le 10\)</span> 万（季销 <span class="math notranslate nohighlight">\(\le 30\)</span> 万）享受小微<strong>免征增值税</strong></p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>进项抵扣机制</strong></p></td>
+<td class="text-left"><p>凭增值税专用发票、海关缴款书等抵扣进项税额，形成完整的「下游销项—上游进项」双边数据闭环</p></td>
+<td class="text-left"><p><strong>不可抵扣进项税额</strong>，通常缺乏完整的进项认证抵扣台账</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>核心风控口径</strong></p></td>
+<td class="text-left"><p>适用下述「八大项销售额」明细表；重点衡量<strong>应税销售额、实际缴纳税额、进销项匹配度、增值税税负率、留抵变动与申报及时性</strong></p></td>
+<td class="text-left"><p>因免税政策常出现「<strong>正常经营开票但实际零缴税</strong>」，不可仅以纳税额低拒贷；应侧重<strong>季报销售额连续性、开票买方集中度与真实性、结合银行流水与企业所得税交叉验证</strong></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="admonition tip">
+<p class="admonition-title">小技巧</p>
+<p><strong>纳税人身份转换预警</strong>：对于在近 12 个月内发生「小规模 → 一般纳税人」刚性升格（年销突破 500 万）的企业，拼接历史月度销售额时须将前期季报均匀拆分或单独标记切点，避免因颗粒度突变造成时序波动率特征失真；反之，若企业刻意拆分多家关联小规模主体规避 500 万升格线，则需通过关联关系图谱合并还原真实经营体量。</p>
+</div>
+</section>
+<section id="id4">
+<span id="增值税申报表八大销售额口径"></span><h3>增值税申报表八大销售额口径<a class="headerlink" href="#id4" title="链接到此标题。">#</a></h3>
+<p>风控在核算一般纳税人企业销售额时，重点关注下表标记的 <strong>8 大项销售额总和</strong>（一般项目与即征即退项目的本月数及本年累计数），黑产与非法中介在包装企业数据时也最常在这 8 大项上做文章。</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-center"><p>栏次</p></th>
+<th class="head text-left"><p>增值税纳税申报表（一般纳税人适用）项目</p></th>
+<th class="head text-center"><p>一般项目 · 本月数</p></th>
+<th class="head text-center"><p>一般项目 · 本年累计</p></th>
+<th class="head text-center"><p>即征即退项目 · 本月数</p></th>
+<th class="head text-center"><p>即征即退项目 · 本年累计</p></th>
+<th class="head text-center"><p>是否纳入 8 大项核心统计</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-center"><p>1</p></td>
+<td class="text-left"><p><strong>（一）按适用税率计税销售额</strong></p></td>
+<td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">✓</span></code> 计入</p></td>
+<td class="text-center"><p>本年累计参考</p></td>
+<td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">✓</span></code> 计入</p></td>
+<td class="text-center"><p>本年累计参考</p></td>
+<td class="text-center"><p><strong>核心项（2 栏）</strong></p></td>
+</tr>
+<tr class="row-odd"><td class="text-center"><p>2</p></td>
+<td class="text-left"><p>其中：应税货物销售额</p></td>
+<td class="text-center"><p>明细拆分</p></td>
+<td class="text-center"><p>明细拆分</p></td>
+<td class="text-center"><p>明细拆分</p></td>
+<td class="text-center"><p>明细拆分</p></td>
+<td class="text-center"><p>子项</p></td>
+</tr>
+<tr class="row-even"><td class="text-center"><p>3</p></td>
+<td class="text-left"><p>其中：应税劳务销售额</p></td>
+<td class="text-center"><p>明细拆分</p></td>
+<td class="text-center"><p>明细拆分</p></td>
+<td class="text-center"><p>明细拆分</p></td>
+<td class="text-center"><p>明细拆分</p></td>
+<td class="text-center"><p>子项</p></td>
+</tr>
+<tr class="row-odd"><td class="text-center"><p>4</p></td>
+<td class="text-left"><p>其中：纳税检查调整的销售额</p></td>
+<td class="text-center"><p>稽查补报调整</p></td>
+<td class="text-center"><p>稽查补报调整</p></td>
+<td class="text-center"><p>稽查补报调整</p></td>
+<td class="text-center"><p>稽查补报调整</p></td>
+<td class="text-center"><p>子项</p></td>
+</tr>
+<tr class="row-even"><td class="text-center"><p>5</p></td>
+<td class="text-left"><p><strong>（二）按简易办法计税销售额</strong></p></td>
+<td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">✓</span></code> 计入</p></td>
+<td class="text-center"><p>本年累计参考</p></td>
+<td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">✓</span></code> 计入</p></td>
+<td class="text-center"><p>本年累计参考</p></td>
+<td class="text-center"><p><strong>核心项（2 栏）</strong></p></td>
+</tr>
+<tr class="row-odd"><td class="text-center"><p>6</p></td>
+<td class="text-left"><p>其中：纳税检查调整的销售额</p></td>
+<td class="text-center"><p>稽查补报调整</p></td>
+<td class="text-center"><p>稽查补报调整</p></td>
+<td class="text-center"><p>稽查补报调整</p></td>
+<td class="text-center"><p>稽查补报调整</p></td>
+<td class="text-center"><p>子项</p></td>
+</tr>
+<tr class="row-even"><td class="text-center"><p>7</p></td>
+<td class="text-left"><p><strong>（三）免、抵、退办法出口销售额</strong></p></td>
+<td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">✓</span></code> 计入</p></td>
+<td class="text-center"><p>本年累计参考</p></td>
+<td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">—</span></code></p></td>
+<td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">—</span></code></p></td>
+<td class="text-center"><p><strong>核心项（2 栏，含累计）</strong></p></td>
+</tr>
+<tr class="row-odd"><td class="text-center"><p>8</p></td>
+<td class="text-left"><p><strong>（四）免税销售额</strong></p></td>
+<td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">✓</span></code> 计入</p></td>
+<td class="text-center"><p>本年累计参考</p></td>
+<td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">—</span></code></p></td>
+<td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">—</span></code></p></td>
+<td class="text-center"><p><strong>核心项（2 栏，含累计）</strong></p></td>
+</tr>
+<tr class="row-even"><td class="text-center"><p>9</p></td>
+<td class="text-left"><p>其中：免税货物销售额</p></td>
+<td class="text-center"><p>明细拆分</p></td>
+<td class="text-center"><p>明细拆分</p></td>
+<td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">—</span></code></p></td>
+<td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">—</span></code></p></td>
+<td class="text-center"><p>子项</p></td>
+</tr>
+<tr class="row-odd"><td class="text-center"><p>10</p></td>
+<td class="text-left"><p>其中：免税劳务销售额</p></td>
+<td class="text-center"><p>明细拆分</p></td>
+<td class="text-center"><p>明细拆分</p></td>
+<td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">—</span></code></p></td>
+<td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">—</span></code></p></td>
+<td class="text-center"><p>子项</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><em>表：增值税纳税申报表（一般纳税人适用）八大销售额核心栏次结构示意（注：实务汇总时一般按「本月数」跨月累加或取「本年累计」校验单调性，四类项目合计覆盖一般与即征即退双列共 8 个核心统计位置；标 <code class="docutils literal notranslate"><span class="pre">—</span></code> 处税表无对应填报栏）。</em></p>
+<p>上述销售项按税法规则归纳为 4 个核心类别：</p>
+<ul class="simple">
+<li><p><strong>按适用税率计税销售额</strong>：绝大多数一般纳税人的主营销售额应归集于此，包括按一般计税方法核算的销售额、视同销售与价外费用销售额，以及外贸企业作价销售进料加工复出口货物的销售额等。</p></li>
+<li><p><strong>按简易办法计税销售额</strong>：适用于难以取得原材料或服务增值税进项发票的特殊行业（若按一般计税进销差核算则税负畸高），主要适用行业包括汽车服务、租赁及商务服务、交通运输、建筑房地产等。</p></li>
+<li><p><strong>免、抵、退办法出口销售额</strong>：适用于生产型出口企业，出口自产货物免征增值税、进项税额抵减应纳税额并退还剩余部分。</p></li>
+<li><p><strong>免税销售额</strong>：依法免征增值税的销售额，对应取得的进项税额不可抵扣。</p></li>
+</ul>
+<p>此外，**「即征即退项目」**指税务机关先足额征收增值税，再按政策将全部或部分已征税款退还纳税人（常见于软件产品、资源综合利用等行业）。</p>
+</section>
+</section>
+<section id="id5">
+<span id="行业税负率参考与税票财三表勾稽核验"></span><h2>行业税负率参考与「税—票—财」三表勾稽核验<a class="headerlink" href="#id5" title="链接到此标题。">#</a></h2>
+<p>在识别单表字段异常之前，风控人员必须掌握<strong>行业增值税税负率基准</strong>与**「增值税—发票—企业所得税」三表勾稽约束**，从商业逻辑与法定财税逻辑两层建立防造假防线。</p>
+<section id="id6">
+<span id="典型行业增值税税负率参考区间一般纳税人"></span><h3>典型行业增值税税负率参考区间（一般纳税人）<a class="headerlink" href="#id6" title="链接到此标题。">#</a></h3>
+<p>一般纳税人增值税税负率定义为本期实际应纳增值税额占不含税应税销售额的比例：</p>
+<div class="math notranslate nohighlight">
+\[\text{增值税税负率} = \frac{\text{本期应纳增值税额}}{\text{本期不含税应税销售额}} \times 100\%\]</div>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>典型行业大类</p></th>
+<th class="head text-center"><p>主流适用税率</p></th>
+<th class="head text-center"><p>一般纳税人税负率参考区间</p></th>
+<th class="head text-left"><p>行业抵扣结构与风控解读要点</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><strong>农副食品与商贸批发零售</strong></p></td>
+<td class="text-center"><p>13% / 9%</p></td>
+<td class="text-center"><p><strong>0.8% ～ 2.5%</strong></p></td>
+<td class="text-left"><p>进销差价较薄、进项专票占比高；若长期低于 <code class="docutils literal notranslate"><span class="pre">0.5%</span></code> 需警惕空壳走票或虚增进项，若畸高需核查是否隐匿进项或虚开发票</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>通用/专用设备、电子与金属制造</strong></p></td>
+<td class="text-center"><p>13%</p></td>
+<td class="text-center"><p><strong>2.0% ～ 4.5%</strong></p></td>
+<td class="text-left"><p>原材料抵扣充分、附加值中等；扩产期购置大额固定资产或享受留抵退税会导致阶段性税负骤降，须结合固定资产投资核实</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>建筑施工与装饰工程</strong></p></td>
+<td class="text-center"><p>9%（或 3% 简易）</p></td>
+<td class="text-center"><p><strong>1.5% ～ 3.5%</strong></p></td>
+<td class="text-left"><p>砂石材料与劳务分包抵扣链条复杂，跨期结算与甲供材简易计税占比高，须区分一般计税与简易计税项目分别评估</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>交通运输与物流仓储</strong></p></td>
+<td class="text-center"><p>9% / 6%</p></td>
+<td class="text-center"><p><strong>1.5% ～ 3.5%</strong></p></td>
+<td class="text-left"><p>燃油费、过路过桥费及车辆采购构成主要进项；个体挂靠车队常存在进项票据取得困难导致的税负偏高现象</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>信息技术、软件服务与商务咨询</strong></p></td>
+<td class="text-center"><p>6%</p></td>
+<td class="text-center"><p><strong>3.0% ～ 5.5%</strong></p></td>
+<td class="text-left"><p>核心成本为员工薪酬（不可抵扣增值税进项），税负率显著高于商贸；符合条件的软件产品享受超 <code class="docutils literal notranslate"><span class="pre">3%</span></code> 即征即退政策</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>餐饮住宿与生活服务</strong></p></td>
+<td class="text-center"><p>6%</p></td>
+<td class="text-center"><p><strong>2.0% ～ 4.5%</strong></p></td>
+<td class="text-left"><p>房租及零散食材进项专票获取率偏低；该行业小规模纳税人占比较高，一般纳税人多为连锁品牌或中大型门店</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>行业税负率区间仅作<strong>同业参照系</strong>而非刚性一票否决线。出口免抵退、增值税留抵退税、先进制造业加计抵减及季节性囤货均会导致税负率合理偏离。生产风控应结合**「企业自身近 24 个月税负率趋势变化 + 同行业同省份分位数」**触发分级核查。</p>
+</div>
+</section>
+<section id="id7">
+<span id="增值税发票企业所得税三表勾稽核验规则"></span><h3>「增值税—发票—企业所得税」三表勾稽核验规则<a class="headerlink" href="#id7" title="链接到此标题。">#</a></h3>
+<p>高质量小微财税风控的核心在于打破单源数据盲区，围绕**增值税申报表、金税销/进项发票明细、企业所得税申报表（及财务利润表）**构建交叉勾稽矩阵：</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>核验维度</p></th>
+<th class="head text-left"><p>涉及数据源</p></th>
+<th class="head text-left"><p>核心勾稽关系与量化校验口径</p></th>
+<th class="head text-left"><p>常见合理差异（豁免核验项）</p></th>
+<th class="head text-left"><p>高危造假 / 欺诈预警信号</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><strong>1. 销项开票 vs 增值税申报</strong></p></td>
+<td class="text-left"><p>增值税主表 &amp; 销项发票汇总</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">增值税申报不含税销售额</span> <span class="pre">&gt;=</span> <span class="pre">同期有效销项开票不含税金额</span></code>（一般允许包含合理比例未开票收入）</p></td>
+<td class="text-left"><p>面向个人消费者的未开票零售收入、免税/视同销售、跨月作废或红字冲销</p></td>
+<td class="text-left"><p>申报销售额显著低于开票额（隐瞒收入/偷漏税）；或无销项开票支撑却突增巨额未开票/简易申报额（虚增营收套贷）</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>2. 增值税年累计 vs 所得税/利润表营收</strong></p></td>
+<td class="text-left"><p>增值税主表 &amp; 所得税年报/季报利润表</p></td>
+<td class="text-left"><p>完整年度内相对偏离度 <span class="math notranslate nohighlight">\(\left\lvert \frac{\text{增值税年累计销售额} - \text{所得税营业收入}}{\max(\text{营业收入}, 1)} \right\rvert \le 10\% \sim 15\%\)</span></p></td>
+<td class="text-left"><p>会计收入确认与纳税义务发生时点差异（预收款、工程完工百分比）、固定资产处置、政府免税补贴</p></td>
+<td class="text-left"><p>税表累计销售额高达千万而利润表营收仅数十万（典型单边篡改税表或虚报免抵退/简易栏次）</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>3. 进项专票 vs 进项抵扣与营业成本</strong></p></td>
+<td class="text-left"><p>进项认证发票 &amp; 增值税附表二 &amp; 利润表成本</p></td>
+<td class="text-left"><p>进项认证专票税额与申报表进项抵扣一致，且进项采购规模与所得税「营业成本」量级匹配</p></td>
+<td class="text-left"><p>固定资产一次性抵扣、农产品收购凭证/通行费抵扣、库存大幅备货波动</p></td>
+<td class="text-left"><p>存在大额销项开票却几乎无匹配进项及水电/物流支撑（空壳暴力虚开）；或进项高度集中于新设/走逃异常上游</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>4. 增值税税负率 vs 所得税贡献率/毛利率</strong></p></td>
+<td class="text-left"><p>增值税主表 &amp; 企业所得税申报表</p></td>
+<td class="text-left"><p>一般计税下毛利率与增值税税负率呈正相关（近似 <span class="math notranslate nohighlight">\(\text{税负率} \approx \text{毛利率} \times \text{适用税率}\)</span> 扣除费用进项）</p></td>
+<td class="text-left"><p>人力密集型行业因薪酬不可抵扣导致税负高于毛利推算；享受研发费用加计扣除或小微所得税优惠</p></td>
+<td class="text-left"><p>增值税税负率极低但利润表毛利极高；或连续多年巨额开票却始终零利润/微亏、长期零缴企业所得税</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>5. 时序累计单调性与申报时效</strong></p></td>
+<td class="text-left"><p>多期增值税主表 &amp; 申报回执时间</p></td>
+<td class="text-left"><p>同会计年度满足 <code class="docutils literal notranslate"><span class="pre">本年累计(t)</span> <span class="pre">=</span> <span class="pre">本年累计(t-1)</span> <span class="pre">+</span> <span class="pre">本期数(t)</span></code> 单调非递减；申报日期落在法定期限（次月 15 日）内</p></td>
+<td class="text-left"><p>极少数合规更正申报、大额销货退回冲红或节假日法定顺延申报</p></td>
+<td class="text-left"><p>本年累计销售额无故大幅回落或归零、连续多月金额一分不差、或过去多期集中在申贷当日突击补报</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>6. 工商资质 vs 特殊免税/简易栏次</strong></p></td>
+<td class="text-left"><p>工商经营范围/资质 &amp; 增值税主表八大项</p></td>
+<td class="text-left"><p>填报「免抵退出口」「即征即退」「按简易办法计税」须具备对应进出口备案、软件资质或法定适用行业</p></td>
+<td class="text-left"><p>工商经营范围变更尚未同步至第三方数据商缓存</p></td>
+<td class="text-left"><p>无进出口经营范围却报巨额免抵退出口额，或普通贸易企业突击填报大额简易计税销售额</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</section>
+<section id="id8">
+<span id="财税数据造假的五类典型异常"></span><h2>财税数据造假的五类典型异常<a class="headerlink" href="#id8" title="链接到此标题。">#</a></h2>
+<p>以下流程图汇总了面向增值税申报表的五步反欺诈排查清单，按「资质匹配 → 时序单调 → 税财勾稽 → 行为异常 → 特殊栏次专项核验」逐层拦截包装数据：</p>
+<pre  class="mermaid">
+        flowchart LR
+    A[&quot;1. 工商资质核验&lt;br/&gt;(经营范围 vs 出口/简易栏次)&quot;] --&gt; B[&quot;2. 时序单调校验&lt;br/&gt;(本年累计是否异常回落/归零)&quot;]
+    B --&gt; C[&quot;3. 税财交叉勾稽&lt;br/&gt;(VAT累计 vs 利润表营收)&quot;]
+    C --&gt; D[&quot;4. 行为异常检测&lt;br/&gt;(连续多月定额/同日突击补报)&quot;]
+    D --&gt; E[&quot;5. 特殊栏次复核&lt;br/&gt;(简易计税骤增/贷前养税)&quot;]
+    E --&gt; F{&quot;是否命中高危红线?&quot;}
+    F -- &quot;无异常&quot; --&gt; G[&quot;正常进入评级授信&quot;]
+    F -- &quot;轻度偏离&quot; --&gt; H[&quot;人工复核与佐证材料补交&quot;]
+    F -- &quot;多项命中/明显篡改&quot; --&gt; I[&quot;反欺诈拒绝并沉淀黑产规则&quot;]
+    </pre><div class="admonition note">
+<p class="admonition-title">备注</p>
+<p><strong>脱敏说明</strong>：以下案例中的企业主体均已做匿名化处理，金额与日期仅作财税勾稽与反欺诈特征识别教学示意，不对应任何特定现实主体。</p>
+</div>
+<section id="id9">
+<span id="一经营范围无进出口贸易却申报大额免抵退办法出口销售额"></span><h3>一、经营范围无「进出口贸易」，却申报大额「免、抵、退办法出口销售额」<a class="headerlink" href="#id9" title="链接到此标题。">#</a></h3>
+<p>某示例企业在工商登记的经营项目中仅包含「国内贸易代理、批发零售」等常规项目，并无进出口经营备案与海关资质，却在增值税申报表的「免、抵、退办法出口销售额」中填报了巨额销售额。</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>核验数据源</p></th>
+<th class="head text-left"><p>关键核验字段</p></th>
+<th class="head text-left"><p>脱敏快照内容</p></th>
+<th class="head text-left"><p>风险判定</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><strong>工商登记信息</strong></p></td>
+<td class="text-left"><p>一般经营项目</p></td>
+<td class="text-left"><p>技术服务、软件开发、建筑材料销售、五金产品批发、<strong>国内贸易代理</strong>等</p></td>
+<td class="text-left"><p>无「货物进出口 / 技术进出口」经营条目</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>工商登记信息</strong></p></td>
+<td class="text-left"><p>许可经营项目</p></td>
+<td class="text-left"><p>批发、零售塑料制品、包装材料、化工产品（不含危化品）、<strong>国内贸易</strong>、货运代理等</p></td>
+<td class="text-left"><p>未登记自营或代理进出口许可</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>增值税申报表</strong>（所属期 <code class="docutils literal notranslate"><span class="pre">2021-10</span></code>，申报日 <code class="docutils literal notranslate"><span class="pre">2022-07-20</span></code>）</p></td>
+<td class="text-left"><p>栏次 1 · 按适用税率计税销售额</p></td>
+<td class="text-left"><p>本月数：<code class="docutils literal notranslate"><span class="pre">4,442.48</span></code> 元；本年累计：<code class="docutils literal notranslate"><span class="pre">727,859.61</span></code> 元</p></td>
+<td class="text-left"><p>常规国内贸易体量极小（不足百万）</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>增值税申报表</strong>（所属期 <code class="docutils literal notranslate"><span class="pre">2021-10</span></code>，申报日 <code class="docutils literal notranslate"><span class="pre">2022-07-20</span></code>）</p></td>
+<td class="text-left"><p>栏次 7 · <strong>免、抵、退办法出口销售额</strong></p></td>
+<td class="text-left"><p>本月数：<strong><code class="docutils literal notranslate"><span class="pre">12,340,000.00</span></code> 元</strong>；本年累计：<strong><code class="docutils literal notranslate"><span class="pre">64,130,000.00</span></code> 元</strong></p></td>
+<td class="text-left"><p><strong>严重资质错配</strong>：无出口资质却虚报千万级出口额</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="id10">
+<span id="二同一年前后月份本年累计销售额出现异常回落或归零"></span><h3>二、同一年前后月份，本年累计销售额出现异常回落或归零<a class="headerlink" href="#id10" title="链接到此标题。">#</a></h3>
+<p>该示例企业「免、抵、退办法出口销售额」在 2022 年 3 月的本年累计金额高达 <code class="docutils literal notranslate"><span class="pre">2,367.00</span></code> 万元，但到 2022 年 5 月本年累计金额却骤降为 <code class="docutils literal notranslate"><span class="pre">0.00</span></code> 元，违背同一会计年度累计值单调非递减的基本勾稽规律（多源于贷前虚报后更正冲回，或按不同版本申报表拼凑）。</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-center"><p>税款所属期</p></th>
+<th class="head text-center"><p>填表（申报）日期</p></th>
+<th class="head text-center"><p>栏次 1：按适用税率计税<br>本月数 / 本年累计（元）</p></th>
+<th class="head text-center"><p>栏次 7：免、抵、退出口<br>本月数 / 本年累计（元）</p></th>
+<th class="head text-left"><p>时序勾稽核验结论</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">2022-03</span></code></p></td>
+<td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">2022-07-20</span></code></p></td>
+<td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">2,277.88</span></code> / <code class="docutils literal notranslate"><span class="pre">252,065.70</span></code></p></td>
+<td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">7,890,000.00</span></code> / <strong><code class="docutils literal notranslate"><span class="pre">23,670,000.00</span></code></strong></p></td>
+<td class="text-left"><p>累计数高达 <code class="docutils literal notranslate"><span class="pre">2,367.00</span></code> 万元</p></td>
+</tr>
+<tr class="row-odd"><td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">2022-05</span></code></p></td>
+<td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">2022-06-09</span></code></p></td>
+<td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">4,166.37</span></code> / <code class="docutils literal notranslate"><span class="pre">262,740.92</span></code></p></td>
+<td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">0.00</span></code> / <strong><code class="docutils literal notranslate"><span class="pre">0.00</span></code></strong></p></td>
+<td class="text-left"><p><strong>异常归零</strong>：较 3 月累计额骤降 <code class="docutils literal notranslate"><span class="pre">2,367.00</span></code> 万元</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="id11">
+<span id="三当年累计申报销售额与利润表营业收入严重背离"></span><h3>三、当年累计申报销售额与利润表营业收入严重背离<a class="headerlink" href="#id11" title="链接到此标题。">#</a></h3>
+<p>2022 年 6 月增值税申报表本年累计销售额为 <span class="math notranslate nohighlight">\(1,598.00 + 33.71 = 1,631.71\)</span> 万元，但同期 2022 年第二季度利润表（会小企 02 表）的营业收入仅为 <code class="docutils literal notranslate"><span class="pre">33.71</span></code> 万元，完全未体现大额「免、抵、退出口销售额」，税表与财表勾稽严重断裂。</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>报表类型与所属期</p></th>
+<th class="head text-center"><p>报送日期</p></th>
+<th class="head text-left"><p>对应核心栏次</p></th>
+<th class="head text-center"><p>本年累计金额（元）</p></th>
+<th class="head text-left"><p>勾稽差异与异常诊断</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><strong>增值税申报表</strong>（<code class="docutils literal notranslate"><span class="pre">2022-06</span></code>）</p></td>
+<td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">2022-07-20</span></code></p></td>
+<td class="text-left"><p>栏次 1 · 按适用税率计税销售额</p></td>
+<td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">337,140.70</span></code></p></td>
+<td class="text-left"><p>与利润表营业收入完全吻合</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>增值税申报表</strong>（<code class="docutils literal notranslate"><span class="pre">2022-06</span></code>）</p></td>
+<td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">2022-07-20</span></code></p></td>
+<td class="text-left"><p>栏次 7 · 免、抵、退办法出口销售额</p></td>
+<td class="text-center"><p><strong><code class="docutils literal notranslate"><span class="pre">15,980,000.00</span></code></strong></p></td>
+<td class="text-left"><p><strong>疑似单边虚增项</strong></p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>增值税申报表合计</strong></p></td>
+<td class="text-center"><p>—</p></td>
+<td class="text-left"><p>栏次 1 + 栏次 7</p></td>
+<td class="text-center"><p><strong><code class="docutils literal notranslate"><span class="pre">16,317,140.70</span></code></strong></p></td>
+<td class="text-left"><p>—</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>利润表（会小企 02 表）</strong>（<code class="docutils literal notranslate"><span class="pre">2022</span> <span class="pre">Q2</span></code>）</p></td>
+<td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">2022-07-18</span></code></p></td>
+<td class="text-left"><p>一、营业收入</p></td>
+<td class="text-center"><p><strong><code class="docutils literal notranslate"><span class="pre">337,140.70</span></code></strong></p></td>
+<td class="text-left"><p>税财差额高达 <strong><code class="docutils literal notranslate"><span class="pre">15,980,000.00</span></code> 元</strong>（偏离度 <code class="docutils literal notranslate"><span class="pre">4,740%</span></code>）</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="id12">
+<span id="四连续多个月同一销售项金额完全一致"></span><h3>四、连续多个月同一销售项金额完全一致<a class="headerlink" href="#id12" title="链接到此标题。">#</a></h3>
+<p>2022 年 1～3 月，该示例企业每月「免、抵、退办法出口销售额」均为完全相同的 <strong><code class="docutils literal notranslate"><span class="pre">7,890,000.00</span></code> 元</strong>（<code class="docutils literal notranslate"><span class="pre">789</span></code> 万元）。尽管现实中极少数固定长单企业可能出现定额收入，但连续多期一分不差、且金额呈整数化特征属于极低概率异常，必须触发欺诈排查。</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-center"><p>税款所属期</p></th>
+<th class="head text-center"><p>填表（申报）日期</p></th>
+<th class="head text-center"><p>栏次 1：按适用税率计税<br>本月数（元）</p></th>
+<th class="head text-center"><p>栏次 7：免、抵、退出口<br>本月数（元）</p></th>
+<th class="head text-center"><p>栏次 7：免、抵、退出口<br>本年累计（元）</p></th>
+<th class="head text-left"><p>异常标记</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">2022-01</span></code></p></td>
+<td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">2022-07-20</span></code></p></td>
+<td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">243,813.29</span></code></p></td>
+<td class="text-center"><p><strong><code class="docutils literal notranslate"><span class="pre">7,890,000.00</span></code></strong></p></td>
+<td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">7,890,000.00</span></code></p></td>
+<td class="text-left"><p>整数定额异常</p></td>
+</tr>
+<tr class="row-odd"><td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">2022-02</span></code></p></td>
+<td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">2022-07-20</span></code></p></td>
+<td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">5,974.53</span></code></p></td>
+<td class="text-center"><p><strong><code class="docutils literal notranslate"><span class="pre">7,890,000.00</span></code></strong></p></td>
+<td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">15,780,000.00</span></code></p></td>
+<td class="text-left"><p>与上月完全一致</p></td>
+</tr>
+<tr class="row-even"><td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">2022-03</span></code></p></td>
+<td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">2022-07-20</span></code></p></td>
+<td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">2,277.88</span></code></p></td>
+<td class="text-center"><p><strong><code class="docutils literal notranslate"><span class="pre">7,890,000.00</span></code></strong></p></td>
+<td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">23,670,000.00</span></code></p></td>
+<td class="text-left"><p>连续 3 个月一分不差</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="id13">
+<span id="五过去多期纳税申报集中在申请日当天突击完成"></span><h3>五、过去多期纳税申报集中在申请日当天突击完成<a class="headerlink" href="#id13" title="链接到此标题。">#</a></h3>
+<p>一般纳税人应按月在次月 15 日内完成申报。但如下表所示，该示例企业多期历史税表均集中在 <strong><code class="docutils literal notranslate"><span class="pre">2022-07-20</span></code></strong> 同一天完成申报或更正，且其贷款申请日恰好也是 <code class="docutils literal notranslate"><span class="pre">2022-07-20</span></code>——属于典型的为申贷而突击补报、人为垫高销售额行为。</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-center"><p>税款所属期</p></th>
+<th class="head text-center"><p>法定申报截止期（参考）</p></th>
+<th class="head text-center"><p>实际填表（申报）日期</p></th>
+<th class="head text-center"><p>逾期/滞后天数</p></th>
+<th class="head text-left"><p>与贷款申请日（<code class="docutils literal notranslate"><span class="pre">2022-07-20</span></code>）关系</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">2021-10</span></code></p></td>
+<td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">2021-11-15</span></code></p></td>
+<td class="text-center"><p><strong><code class="docutils literal notranslate"><span class="pre">2022-07-20</span></code></strong></p></td>
+<td class="text-center"><p>约 <code class="docutils literal notranslate"><span class="pre">247</span></code> 天</p></td>
+<td class="text-left"><p><strong>申贷当日突击补报/更正</strong></p></td>
+</tr>
+<tr class="row-odd"><td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">2022-01</span></code></p></td>
+<td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">2022-02-15</span></code></p></td>
+<td class="text-center"><p><strong><code class="docutils literal notranslate"><span class="pre">2022-07-20</span></code></strong></p></td>
+<td class="text-center"><p>约 <code class="docutils literal notranslate"><span class="pre">155</span></code> 天</p></td>
+<td class="text-left"><p><strong>申贷当日突击补报/更正</strong></p></td>
+</tr>
+<tr class="row-even"><td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">2022-02</span></code></p></td>
+<td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">2022-03-15</span></code></p></td>
+<td class="text-center"><p><strong><code class="docutils literal notranslate"><span class="pre">2022-07-20</span></code></strong></p></td>
+<td class="text-center"><p>约 <code class="docutils literal notranslate"><span class="pre">127</span></code> 天</p></td>
+<td class="text-left"><p><strong>申贷当日突击补报/更正</strong></p></td>
+</tr>
+<tr class="row-odd"><td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">2022-03</span></code></p></td>
+<td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">2022-04-15</span></code></p></td>
+<td class="text-center"><p><strong><code class="docutils literal notranslate"><span class="pre">2022-07-20</span></code></strong></p></td>
+<td class="text-center"><p>约 <code class="docutils literal notranslate"><span class="pre">96</span></code> 天</p></td>
+<td class="text-left"><p><strong>申贷当日突击补报/更正</strong></p></td>
+</tr>
+<tr class="row-even"><td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">2022-05</span></code></p></td>
+<td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">2022-06-15</span></code></p></td>
+<td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">2022-06-09</span></code></p></td>
+<td class="text-center"><p>按期</p></td>
+<td class="text-left"><p>正常申报（导出金额为 <code class="docutils literal notranslate"><span class="pre">0</span></code>）</p></td>
+</tr>
+<tr class="row-odd"><td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">2022-06</span></code></p></td>
+<td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">2022-07-15</span></code></p></td>
+<td class="text-center"><p><strong><code class="docutils literal notranslate"><span class="pre">2022-07-20</span></code></strong></p></td>
+<td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">5</span></code> 天</p></td>
+<td class="text-left"><p><strong>申贷当日突击补报/更正</strong></p></td>
+</tr>
+<tr class="row-even"><td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">2022</span> <span class="pre">Q2</span></code> 利润表</p></td>
+<td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">2022-07-15</span></code></p></td>
+<td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">2022-07-18</span></code></p></td>
+<td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">3</span></code> 天</p></td>
+<td class="text-left"><p>仅体现 <code class="docutils literal notranslate"><span class="pre">33.71</span></code> 万常规营收</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</section>
+<section id="id14">
+<span id="简易计税类目造假实战案例"></span><h2>简易计税类目造假实战案例<a class="headerlink" href="#id14" title="链接到此标题。">#</a></h2>
+<p>以下两则经回溯验证的脱敏欺诈案例均集中在「按简易办法计税销售额」类目（该类目无需匹配进项抵扣，常被黑产利用来低成本虚增营收）。</p>
+<section id="id15">
+<span id="案例一突击抄袭累计额连报两月即申贷"></span><h3>案例一：突击抄袭累计额、连报两月即申贷<a class="headerlink" href="#id15" title="链接到此标题。">#</a></h3>
+<p>某示例企业 2022 年 1～9 月均无「按简易办法计税销售额」记录，却在 2022 年 10 月和 11 月突然申报大额简易计税销售额——其中 10 月填报的本月数甚至与栏次 1「按适用税率计税销售额」的年度累计值 <strong><code class="docutils literal notranslate"><span class="pre">6,915,363.62</span></code> 元</strong>完全一致（精确到小数点后两位），明显系直接照搬拼凑，并于 2022 年 12 月立即发起贷款申请。</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-center"><p>税款所属期</p></th>
+<th class="head text-center"><p>栏次 1：按适用税率计税<br>本月数 / 本年累计（元）</p></th>
+<th class="head text-center"><p>栏次 5：按简易办法计税<br>本月数 / 本年累计（元）</p></th>
+<th class="head text-left"><p>异常识别要点</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">2022-09</span></code></p></td>
+<td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">668,941.14</span></code> / <code class="docutils literal notranslate"><span class="pre">6,435,942.00</span></code></p></td>
+<td class="text-center"><p><strong><code class="docutils literal notranslate"><span class="pre">0.00</span></code> / <code class="docutils literal notranslate"><span class="pre">0.00</span></code></strong></p></td>
+<td class="text-left"><p>前 9 个月完全无简易计税业务</p></td>
+</tr>
+<tr class="row-odd"><td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">2022-10</span></code></p></td>
+<td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">479,421.62</span></code> / <strong><code class="docutils literal notranslate"><span class="pre">6,915,363.62</span></code></strong></p></td>
+<td class="text-center"><p><strong><code class="docutils literal notranslate"><span class="pre">6,915,363.62</span></code></strong> / <code class="docutils literal notranslate"><span class="pre">6,915,363.62</span></code></p></td>
+<td class="text-left"><p><strong>精准复制粘贴异常</strong>：简易本月数 = 一般计税年累计（至分）</p></td>
+</tr>
+<tr class="row-even"><td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">2022-11</span></code></p></td>
+<td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">816,678.05</span></code> / <code class="docutils literal notranslate"><span class="pre">7,732,041.67</span></code></p></td>
+<td class="text-center"><p><strong><code class="docutils literal notranslate"><span class="pre">36,030,251.58</span></code></strong> / <code class="docutils literal notranslate"><span class="pre">42,945,615.20</span></code></p></td>
+<td class="text-left"><p><strong>放量突变</strong>：简易计税暴增至 3,603 万元，次月（12 月）即申贷</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="id16">
+<span id="案例二长达半年养税包装后申贷"></span><h3>案例二：长达半年「养税」包装后申贷<a class="headerlink" href="#id16" title="链接到此标题。">#</a></h3>
+<p>某信息系统集成服务类示例企业在 2022 年 2 月及以前「按简易办法计税销售额」基本为零，自 2022 年 3 月起连续 7 个月填报该类目（累计达 <code class="docutils literal notranslate"><span class="pre">444.09</span></code> 万元），整体呈现突发性放量与剧烈波动特征，并于「养税」半年后的 2022 年 10 月提交贷款申请。</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-center"><p>税款所属期</p></th>
+<th class="head text-center"><p>填表日期</p></th>
+<th class="head text-center"><p>栏次 1：按适用税率计税<br>本年累计（元）</p></th>
+<th class="head text-center"><p>栏次 5：按简易办法计税<br>本月数（万元 / 元）</p></th>
+<th class="head text-center"><p>栏次 5：本年累计<br>（元，估算/快照）</p></th>
+<th class="head text-left"><p>行为阶段</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">2022-01</span></code>～<code class="docutils literal notranslate"><span class="pre">02</span></code></p></td>
+<td class="text-center"><p>—</p></td>
+<td class="text-center"><p>—</p></td>
+<td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">≈</span> <span class="pre">0.00</span></code> 万元</p></td>
+<td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">≈</span> <span class="pre">0.00</span></code></p></td>
+<td class="text-left"><p>业务基准期（无简易计税）</p></td>
+</tr>
+<tr class="row-odd"><td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">2022-03</span></code></p></td>
+<td class="text-center"><p>—</p></td>
+<td class="text-center"><p>—</p></td>
+<td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">17.01</span></code> 万元</p></td>
+<td class="text-center"><p>约 <code class="docutils literal notranslate"><span class="pre">170,100</span></code></p></td>
+<td class="text-left"><p>开始填报简易栏次</p></td>
+</tr>
+<tr class="row-even"><td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">2022-04</span></code></p></td>
+<td class="text-center"><p>—</p></td>
+<td class="text-center"><p>—</p></td>
+<td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">46.50</span></code> 万元</p></td>
+<td class="text-center"><p>约 <code class="docutils literal notranslate"><span class="pre">635,100</span></code></p></td>
+<td class="text-left"><p>波动放量</p></td>
+</tr>
+<tr class="row-odd"><td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">2022-05</span></code></p></td>
+<td class="text-center"><p>—</p></td>
+<td class="text-center"><p>—</p></td>
+<td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">11.55</span></code> 万元</p></td>
+<td class="text-center"><p>约 <code class="docutils literal notranslate"><span class="pre">750,600</span></code></p></td>
+<td class="text-left"><p>回落波动</p></td>
+</tr>
+<tr class="row-even"><td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">2022-06</span></code></p></td>
+<td class="text-center"><p>—</p></td>
+<td class="text-center"><p>—</p></td>
+<td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">91.74</span></code> 万元</p></td>
+<td class="text-center"><p>约 <code class="docutils literal notranslate"><span class="pre">1,668,000</span></code></p></td>
+<td class="text-left"><p>再次跳升</p></td>
+</tr>
+<tr class="row-odd"><td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">2022-07</span></code></p></td>
+<td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">2022-08-11</span></code></p></td>
+<td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">5,898,058.28</span></code></p></td>
+<td class="text-center"><p><strong><code class="docutils literal notranslate"><span class="pre">1,834,596.49</span></code> 元</strong>（<code class="docutils literal notranslate"><span class="pre">183.46</span></code> 万）</p></td>
+<td class="text-center"><p><strong><code class="docutils literal notranslate"><span class="pre">3,502,541.19</span></code></strong></p></td>
+<td class="text-left"><p>单月峰值，占比骤升</p></td>
+</tr>
+<tr class="row-even"><td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">2022-08</span></code></p></td>
+<td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">2022-09-07</span></code></p></td>
+<td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">7,231,050.66</span></code></p></td>
+<td class="text-center"><p><strong><code class="docutils literal notranslate"><span class="pre">405,261.58</span></code> 元</strong>（<code class="docutils literal notranslate"><span class="pre">40.53</span></code> 万）</p></td>
+<td class="text-center"><p><strong><code class="docutils literal notranslate"><span class="pre">3,907,802.77</span></code></strong></p></td>
+<td class="text-left"><p>环比锐减 <code class="docutils literal notranslate"><span class="pre">77.9%</span></code></p></td>
+</tr>
+<tr class="row-odd"><td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">2022-09</span></code></p></td>
+<td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">2022-10-14</span></code></p></td>
+<td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">9,509,576.72</span></code></p></td>
+<td class="text-center"><p><strong><code class="docutils literal notranslate"><span class="pre">533,063.52</span></code> 元</strong>（<code class="docutils literal notranslate"><span class="pre">53.31</span></code> 万）</p></td>
+<td class="text-center"><p><strong><code class="docutils literal notranslate"><span class="pre">4,440,866.29</span></code></strong></p></td>
+<td class="text-left"><p>满 7 个月后当月（10 月）申贷</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>两则案例表明：在审核含「按简易办法计税销售额」或「免税/出口销售额」的进件时，必须交叉校验<strong>企业所属行业是否具备适用资质、历史月份是否连续存在该项目申报、申报日期是否与申贷日期异常重合</strong>。</p>
+</section>
+</section>
+<section id="id17">
+<span id="财税反欺诈能力沉淀方法论"></span><h2>财税反欺诈能力沉淀方法论<a class="headerlink" href="#id17" title="链接到此标题。">#</a></h2>
+<ol class="arabic simple">
+<li><p><strong>预判对手的套利逻辑</strong>：借款人或黑产中介虽不知悉完整模型规则，但熟知公开的准入大纲（销售额越高、批额越大）。风控须提前围绕准入核心字段设计防篡改与交叉核验规则；</p></li>
+<li><p><strong>紧贴业务进件流程</strong>：结合前端操作埋点（如复制粘贴身份/税号、异常停留时长、异地登录）与底层涉税数据联动排查，阻断中介代办与批量包装；</p></li>
+<li><p><strong>深挖底层财税勾稽关系</strong>：透彻理解增值税申报表各栏次、开票汇总额与财务利润表之间的法定勾稽约束，将「税-票-财」不一致转化为高区分度反欺诈特征；</p></li>
+<li><p><strong>保持一线市场敏感度</strong>：定期复盘早期逾期与拒件样本，并与业务及审贷一线同步最新黑产包装手法，持续迭代策略规则。</p></li>
+</ol>
+</section>
+<section id="id18">
+<span id="延伸阅读"></span><h2>延伸阅读<a class="headerlink" href="#id18" title="链接到此标题。">#</a></h2>
+<ul class="simple">
+<li><p>进销项发票风控衍生变量与欺诈识别：参见 <a class="reference internal" href="invoice_data.html"><span class="doc">发票数据与风控应用</span></a></p></li>
+<li><p>小微反欺诈八大风险场景全景：参见 <a class="reference internal" href="../strategy/anti_fraud.html"><span class="doc">小微反欺诈体系</span></a></p></li>
+<li><p>票税数据合规采数与自动化解析：参见 <a class="reference internal" href="../operations/ai_and_rpa.html"><span class="doc">AI 与 RPA 在票税贷中的应用</span></a></p></li>
+</ul>
+</section>
+<hr class="docutils" />
+<section id="id19">
+<span id="参考资料"></span><h2>参考资料<a class="headerlink" href="#id19" title="链接到此标题。">#</a></h2>
+<ul class="simple">
+<li><p><a class="reference external" href="https://mp.weixin.qq.com/s/lyXLyqr2sVQz6qfucUb3nw">财税票数据里的欺诈行为</a></p></li>
+<li><p><a class="reference external" href="https://mp.weixin.qq.com/s/09wIRsW4aGonfdU1ZTItfA">“非标”“科技提额”大揭秘，税票贷数据里的欺诈行为</a></p></li>
+<li><p><a class="reference external" href="https://mp.weixin.qq.com/s?__biz=MzkwODQ0NDMwNg==&amp;mid=2247483712&amp;idx=1&amp;sn=74c2fed0ead25c2ac56ef3ff9d120056&amp;chksm=c0c896bdf7bf1fabb88bd0128b0b441b635e6ef711ef38d061065906b15ad99283a8b3195a9d&amp;cur_album_id=3422701629458382855&amp;scene=189#wechat_redirect">财税票数据里的欺诈行为（续）</a></p></li>
+</ul>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="credit_bureau_queries.html"
+       title="上一页">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">上一页</p>
+        <p class="prev-next-title">征信查询要求与客群画像</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="invoice_data.html"
+       title="下一页">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">下一页</p>
+        <p class="prev-next-title">发票数据与风控应用</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> 当前页面
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">税务数据介绍</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">税贷核心涉税准入要素</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#vs">一般纳税人 vs 小规模纳税人核心口径对比</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">增值税申报表八大销售额口径</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">行业税负率参考与「税—票—财」三表勾稽核验</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">典型行业增值税税负率参考区间（一般纳税人）</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">「增值税—发票—企业所得税」三表勾稽核验规则</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">财税数据造假的五类典型异常</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id9">一、经营范围无「进出口贸易」，却申报大额「免、抵、退办法出口销售额」</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id10">二、同一年前后月份，本年累计销售额出现异常回落或归零</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id11">三、当年累计申报销售额与利润表营业收入严重背离</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id12">四、连续多个月同一销售项金额完全一致</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id13">五、过去多期纳税申报集中在申请日当天突击完成</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id14">简易计税类目造假实战案例</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id15">案例一：突击抄袭累计额、连报两月即申贷</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id16">案例二：长达半年「养税」包装后申贷</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id17">财税反欺诈能力沉淀方法论</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id18">延伸阅读</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id19">参考资料</a></li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+
+  
+  <div class="tocsection editthispage">
+    <a href="https://github.com/gchensy/kivi-book/edit/main/docs/data/tax_data.md">
+      <i class="fa-solid fa-pencil"></i>
+      
+      
+        
+          由 GitHub 编辑
+        
+      
+    </a>
+  </div>
+</div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2024-2026, Chensy.
+      <br/>
+    
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    由 <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.1创建。
+  </p>
+</div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

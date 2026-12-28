@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+
+
+<html lang="zh-CN" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta property="og:title" content="巴塞尔内部评级法（IRB）监管资本与 RWA 计量" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://gchensy.github.io/kivi-book/modeling/basel_irb_capital.html" />
+<meta property="og:site_name" content="kivi-book · 中文小微风控业务知识库" />
+<meta property="og:description" content="如果说预期信用损失（ 预期信用损失（ECL）与三要素测算 ）解决的是「正常年份里需要计提多少拨备、定价要覆盖多少均值风险成本」，那么巴塞尔内部评级法（Internal Ratings-Based Approach，IRB）解决的则是「在千年一遇的极端经济衰退冲击下，银行必须储备多少资本缓冲才不至于破产」。本篇从 ..." />
+<meta name="description" content="如果说预期信用损失（ 预期信用损失（ECL）与三要素测算 ）解决的是「正常年份里需要计提多少拨备、定价要覆盖多少均值风险成本」，那么巴塞尔内部评级法（Internal Ratings-Based Approach，IRB）解决的则是「在千年一遇的极端经济衰退冲击下，银行必须储备多少资本缓冲才不至于破产」。本篇从 ..." />
+
+    <title>巴塞尔内部评级法（IRB）监管资本与 RWA 计量 &#8212; kivi-book · 中文小微风控业务知识库</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=023eeabe" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
+
+    <script src="../_static/documentation_options.js?v=b5f389fc"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=fd10adb8"></script>
+    <script src="../_static/translations.js?v=540d3cec"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script type="module">import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.12.1/dist/mermaid.esm.min.mjs";
+
+
+
+
+
+const initStyles = () => {
+    const defaultStyle = document.createElement('style');
+    defaultStyle.textContent = "pre.mermaid {\n    /* Same as .mermaid-container > pre */\n    display: block;\n    width: 100%;\n}\n\npre.mermaid > svg {\n    /* Same as .mermaid-container > pre > svg */\n    height: 500px;\n    width: 100%;\n    max-width: 100% !important;\n}";
+    document.head.appendChild(defaultStyle);
+
+    const fullscreenStyle = document.createElement('style');
+    fullscreenStyle.textContent = ".mermaid-container {\n    position: relative;\n    display: flex;\n    flex-direction: row;\n    width: 100%;\n}\n\n.mermaid-container > pre {\n    display: block;\n    width: 100%;\n}\n\n.mermaid-container > pre > svg {\n    height: 500px;\n    width: 100%;\n    max-width: 100% !important;\n}\n\n.mermaid-fullscreen-btn {\n    position: absolute;\n    width: 28px;\n    height: 28px;\n    background: rgba(255, 255, 255, 0.95);\n    border: 1px solid rgba(0, 0, 0, 0.3);\n    border-radius: 4px;\n    cursor: pointer;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    transition: all 0.2s;\n    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);\n    font-size: 14px;\n    line-height: 1;\n    padding: 0;\n    color: #333;\n}\n\n.mermaid-fullscreen-btn:hover {\n    opacity: 100% !important;\n    background: rgba(255, 255, 255, 1);\n    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);\n    transform: scale(1.1);\n}\n\n.mermaid-fullscreen-btn.dark-theme {\n    background: rgba(50, 50, 50, 0.95);\n    border: 1px solid rgba(255, 255, 255, 0.3);\n    color: #e0e0e0;\n}\n\n.mermaid-fullscreen-btn.dark-theme:hover {\n    background: rgba(60, 60, 60, 1);\n    box-shadow: 0 3px 10px rgba(255, 255, 255, 0.2);\n}\n\n.mermaid-fullscreen-modal {\n    display: none;\n    position: fixed !important;\n    top: 0 !important;\n    left: 0 !important;\n    width: 95vw;\n    height: 100vh;\n    background: rgba(255, 255, 255, 0.98);\n    z-index: 9999;\n    padding: 20px;\n    overflow: auto;\n}\n\n.mermaid-fullscreen-modal.dark-theme {\n    background: rgba(0, 0, 0, 0.98);\n}\n\n.mermaid-fullscreen-modal.active {\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen {\n    position: relative;\n    width: 95vw;\n    height: 90vh;\n    max-width: 95vw;\n    max-height: 90vh;\n    background: white;\n    border-radius: 8px;\n    padding: 20px;\n    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);\n    overflow: auto;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen.dark-theme {\n    background: #1a1a1a;\n    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);\n}\n\n.mermaid-container-fullscreen pre.mermaid {\n    width: 100%;\n    height: 100%;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen .mermaid svg {\n    height: 100% !important;\n    width: 100% !important;\n    cursor: grab;\n}\n\n.mermaid-fullscreen-close {\n    position: fixed !important;\n    top: 20px !important;\n    right: 20px !important;\n    width: 40px;\n    height: 40px;\n    background: rgba(255, 255, 255, 0.95);\n    border: 1px solid rgba(0, 0, 0, 0.2);\n    border-radius: 50%;\n    cursor: pointer;\n    z-index: 10000;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);\n    transition: all 0.2s;\n    font-size: 24px;\n    line-height: 1;\n    color: #333;\n}\n\n.mermaid-fullscreen-close:hover {\n    background: white;\n    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);\n    transform: scale(1.1);\n}\n\n.mermaid-fullscreen-close.dark-theme {\n    background: rgba(50, 50, 50, 0.95);\n    border: 1px solid rgba(255, 255, 255, 0.2);\n    color: #e0e0e0;\n}\n\n.mermaid-fullscreen-close.dark-theme:hover {\n    background: rgba(60, 60, 60, 1);\n    box-shadow: 0 6px 16px rgba(255, 255, 255, 0.2);\n}\n\n.mermaid-fullscreen-modal .mermaid-fullscreen-btn {\n    display: none !important;\n}";
+    document.head.appendChild(fullscreenStyle);
+}
+
+// Detect if page has dark background
+const isDarkTheme = () => {
+    // We use a set of heuristics:
+    // 1. Check for common dark mode classes or attributes
+    // 2. Check computed background color brightness
+    if (document.documentElement.classList.contains('dark') ||
+        document.documentElement.getAttribute('data-theme') === 'dark' ||
+        document.body.classList.contains('dark') ||
+        document.body.getAttribute('data-theme') === 'dark') {
+        // console.log("Dark theme detected via class/attribute");
+        return true;
+    }
+    if (document.documentElement.classList.contains('light') ||
+        document.documentElement.getAttribute('data-theme') === 'light' ||
+        document.body.classList.contains('light') ||
+        document.body.getAttribute('data-theme') === 'light') {
+        // console.log("Light theme detected via class/attribute");
+        return false;
+    }
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        // console.log("Dark theme detected via prefers-color-scheme");
+        return true;
+    }
+    const bgColor = window.getComputedStyle(document.body).backgroundColor;
+    const match = bgColor.match(/rgb\((\d+),\s*(\d+),\s*(\d+)/);
+    if (match) {
+        const r = parseInt(match[1]);
+        const g = parseInt(match[2]);
+        const b = parseInt(match[3]);
+        const brightness = (r * 299 + g * 587 + b * 114) / 1000;
+        // console.log("Background color brightness:", brightness);
+        return brightness < 128;
+    }
+    // console.log("No dark or light theme detected, defaulting to light theme");
+    return false;
+};
+
+let darkTheme = isDarkTheme();
+let modal = null;
+let modalContent = null;
+let previousScrollOffset = [window.scrollX, window.scrollY];
+let _lazyObserver = null;
+let _renderQueue = Promise.resolve();
+let closeModal = () => {};
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal?.classList.contains('active')) {
+        closeModal();
+    }
+});
+
+// Apply d3 zoom to each SVG. Idempotent: an SVG already wrapped is skipped,
+// so this is safe to call both for the initial batch and for diagrams that
+// render lazily once they become visible.
+const addZoomToSvgs = (svgs) => {
+    svgs.each(function() {
+        if (this.getAttribute('data-zoom-applied') === 'true') return;
+        var svg = d3.select(this);
+        svg.html("<g class='wrapper'>" + svg.html() + "</g>");
+        var inner = svg.select("g");
+        var zoom = d3.zoom().on("zoom", function(event) {
+            inner.attr("transform", event.transform);
+        });
+        svg.call(zoom);
+        this.setAttribute('data-zoom-applied', 'true');
+    });
+};
+
+const runMermaid = async (rerun) => {
+    console.log("Running mermaid diagrams, rerun =", rerun);
+    // clear all existing mermaid charts
+    let all_mermaids = document.querySelectorAll(".mermaid");
+
+    if (rerun) {
+        // Disconnect any previous lazy rendering observer
+        if (_lazyObserver) {
+            _lazyObserver.disconnect();
+            _lazyObserver = null;
+        }
+
+        all_mermaids.forEach((el) => {
+            el.removeAttribute('data-mermaid-deferred');
+            el.removeAttribute('data-mermaid-render-failed');
+            if(!el.hasAttribute("data-original-code")) {
+                // store original code
+                // console.log(`Storing original code for first run: `, el.innerHTML);
+                el.setAttribute('data-original-code', el.innerHTML);
+            }
+            if(el.getAttribute("data-processed") === "true") {
+                // remove and restore original
+                el.removeAttribute("data-processed");
+                // console.log(`Restoring original code for re-run: `, el.getAttribute('data-original-code'));
+                el.innerHTML = el.getAttribute('data-original-code');
+            } else {
+                // store original code
+                // console.log(`Storing original code for re-run: `, el.innerHTML);
+                el.setAttribute('data-original-code', el.innerHTML);
+            }
+        });
+
+        // Separate visible and hidden elements. Mermaid's layout engine measures
+        // text dimensions via the DOM, which fails for elements hidden by a parent
+        // (e.g., Reveal.js non-active slides, sphinx-design unopened tabs),
+        // producing broken SVGs. Render visible elements now, defer hidden ones.
+        const visible = [];
+        const hidden = [];
+        all_mermaids.forEach((el) => {
+            // offsetParent is null for display:none ancestors.
+            // getClientRects().length > 0 catches position:fixed elements
+            // (which also have null offsetParent but are still visible).
+            if (el.offsetParent !== null || el.getClientRects().length > 0) {
+                visible.push(el);
+            } else {
+                hidden.push(el);
+                el.setAttribute('data-mermaid-deferred', 'true');
+            }
+        });
+
+        if (visible.length > 0) {
+            try {
+                await mermaid.run({ nodes: visible });
+            } catch (e) {
+                console.error("Mermaid rendering failed:", e);
+            }
+        }
+
+        // Lazily render hidden elements when they become visible.
+        // Uses a promise chain (_renderQueue) to serialize rendering,
+        // since IntersectionObserver may report multiple entries at once
+        // and mermaid.run() is not safe to call concurrently.
+        if (hidden.length > 0) {
+            if (typeof IntersectionObserver === 'undefined') {
+                console.warn("IntersectionObserver not available; hidden mermaid diagrams will not render.");
+            } else {
+                _renderQueue = Promise.resolve();
+                _lazyObserver = new IntersectionObserver((entries) => {
+                    for (const entry of entries) {
+                        if (entry.isIntersecting && entry.target.getAttribute("data-processed") !== "true") {
+                            _lazyObserver.unobserve(entry.target);
+                            const el = entry.target;
+                            _renderQueue = _renderQueue.then(async () => {
+                                try {
+                                    await mermaid.run({ nodes: [el] });
+                                    el.removeAttribute('data-mermaid-deferred');
+                                    // Apply zoom to the now-rendered diagram, matching
+                                    // the decoration visible diagrams receive.
+                                    if (false) {
+                                        addZoomToSvgs(d3.selectAll("").select(function() {
+                                            return this.querySelector("svg");
+                                        }));
+                                    }
+                                } catch (e) {
+                                    console.error("Mermaid deferred rendering failed:", e);
+                                    el.removeAttribute('data-mermaid-deferred');
+                                    el.setAttribute('data-mermaid-render-failed', 'true');
+                                }
+                            });
+                        }
+                    }
+                });
+                hidden.forEach((el) => _lazyObserver.observe(el));
+            }
+        }
+    }
+
+    all_mermaids = document.querySelectorAll(".mermaid");
+    // Exclude deferred (hidden) and render-failed elements from completion checks
+    const mermaids_active = document.querySelectorAll(".mermaid:not([data-mermaid-deferred]):not([data-mermaid-render-failed])");
+    const mermaids_processed = document.querySelectorAll(".mermaid:not([data-mermaid-deferred]):not([data-mermaid-render-failed])[data-processed='true']");
+
+    if (false) {
+        const mermaids_to_add_zoom = 0 === -1 ? mermaids_active.length : 0;
+        if(mermaids_to_add_zoom > 0) {
+            var svgs = d3.selectAll("").select(function() {
+                return this.querySelector("svg");
+            });
+            // Wait until every active (visible) diagram has rendered. Deferred
+            // diagrams are excluded, so a fixed d3_node_count that counts a
+            // hidden diagram no longer loops forever waiting for its SVG.
+            if(mermaids_active.length !== mermaids_processed.length) {
+                setTimeout(() => runMermaid(false), 200);
+                return;
+            }
+            addZoomToSvgs(svgs);
+        }
+    } else if(mermaids_active.length !== mermaids_processed.length) {
+        // Wait for mermaid to process all diagrams
+        setTimeout(() => runMermaid(false), 200);
+        return;
+    }
+
+    // Stop here if not adding fullscreen capability
+    if (!true) return;
+
+    if (modal !== null ) {
+        // Destroy existing modal
+        modal.remove();
+        modal = null;
+        modalContent = null;
+    }
+
+    modal = document.createElement('div');
+    modal.className = 'mermaid-fullscreen-modal' + (darkTheme ? ' dark-theme' : '');
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-label', 'Fullscreen diagram viewer');
+    modal.innerHTML = `
+        <button class="mermaid-fullscreen-close${darkTheme ? ' dark-theme' : ''}" aria-label="Close fullscreen">✕</button>
+        <div class="mermaid-container-fullscreen${darkTheme ? ' dark-theme' : ''}"></div>
+    `;
+    document.body.appendChild(modal);
+
+    modalContent = modal.querySelector('.mermaid-container-fullscreen');
+    const closeBtn = modal.querySelector('.mermaid-fullscreen-close');
+
+    closeModal = () => {
+        modal.classList.remove('active');
+        modalContent.innerHTML = '';
+        document.body.style.overflow = ''
+        window.scrollTo({left: previousScrollOffset[0], top: previousScrollOffset[1], behavior: 'instant'});
+    };
+
+    closeBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+    });
+    document.querySelectorAll('.mermaid').forEach((mermaidDiv) => {
+        if (mermaidDiv.parentNode.classList.contains('mermaid-container') ||
+            mermaidDiv.closest('.mermaid-fullscreen-modal')) {
+            // Already processed, adjust button class if needed
+            const existingBtn = mermaidDiv.parentNode.querySelector('.mermaid-fullscreen-btn');
+            if (existingBtn) {
+                existingBtn.className = 'mermaid-fullscreen-btn' + (darkTheme ? ' dark-theme' : '');
+            }
+            return;
+        }
+
+        const container = document.createElement('div');
+        container.className = 'mermaid-container';
+        mermaidDiv.parentNode.insertBefore(container, mermaidDiv);
+        container.appendChild(mermaidDiv);
+
+        const fullscreenBtn = document.createElement('button');
+        fullscreenBtn.className = 'mermaid-fullscreen-btn' + (darkTheme ? ' dark-theme' : '');
+        fullscreenBtn.setAttribute('aria-label', 'View diagram in fullscreen');
+        fullscreenBtn.textContent = "\u26f6";
+        fullscreenBtn.style.opacity = "50%";
+
+        // Calculate dynamic position based on diagram's margin and padding
+        const diagramStyle = window.getComputedStyle(mermaidDiv);
+        const marginTop = parseFloat(diagramStyle.marginTop) || 0;
+        const marginRight = parseFloat(diagramStyle.marginRight) || 0;
+        const paddingTop = parseFloat(diagramStyle.paddingTop) || 0;
+        const paddingRight = parseFloat(diagramStyle.paddingRight) || 0;
+        fullscreenBtn.style.top = `${marginTop + paddingTop + 4}px`;
+        fullscreenBtn.style.right = `${marginRight + paddingRight + 4}px`;
+
+        fullscreenBtn.addEventListener('click', () => {
+            previousScrollOffset = [window.scrollX, window.scrollY];
+            const clone = mermaidDiv.cloneNode(true);
+            modalContent.innerHTML = '';
+            modalContent.appendChild(clone);
+
+            const svg = clone.querySelector('svg');
+            if (svg) {
+                svg.removeAttribute('width');
+                svg.removeAttribute('height');
+                svg.style.width = '100%';
+                svg.style.height = 'auto';
+                svg.style.maxWidth = '100%';
+                svg.style.display = 'block';
+
+                if (false) {
+                    setTimeout(() => {
+                        const g = svg.querySelector('g');
+                        if (g) {
+                            var svgD3 = d3.select(svg);
+                            svgD3.html("<g class='wrapper'>" + svgD3.html() + "</g>");
+                            var inner = svgD3.select("g");
+                            var zoom = d3.zoom().on("zoom", function(event) {
+                                inner.attr("transform", event.transform);
+                            });
+                            svgD3.call(zoom);
+                        }
+                    }, 100);
+                }
+            }
+
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        });
+        container.appendChild(fullscreenBtn);
+    });
+};
+
+
+
+const load = async () => {
+    initStyles();
+
+
+    await runMermaid(true);
+
+    const reRunIfThemeChanges = async () => {
+        const newDarkTheme = isDarkTheme();
+        if (newDarkTheme !== darkTheme) {
+            darkTheme = newDarkTheme;
+            console.log("Theme change detected, re-running mermaid with", darkTheme ? "dark" : "default", "theme");
+            await mermaid.initialize(
+                {...{"startOnLoad": false},
+                ...{ darkMode: darkTheme, theme: darkTheme ? "dark" : "default" },
+                }
+            );
+            await runMermaid(true);
+        }
+    };
+
+    // Update theme classes when theme changes
+    const themeObserver = new MutationObserver(reRunIfThemeChanges);
+    themeObserver.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['class', 'style', 'data-theme']
+    });
+    themeObserver.observe(document.body, {
+        attributes: true,
+        attributeFilter: ['class', 'style', 'data-theme']
+    });
+};
+
+
+
+
+
+console.log("Initializing mermaid with", darkTheme ? "dark" : "default", "theme");
+mermaid.initialize(
+    {...{"startOnLoad": false},
+    ...{ darkMode: darkTheme, theme: darkTheme ? "dark" : "default" },
+    }
+);
+
+window.addEventListener("load", load);
+window.runMermaid = runMermaid;</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'modeling/basel_irb_capital';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="canonical" href="https://gchensy.github.io/kivi-book/modeling/basel_irb_capital.html" />
+    <link rel="icon" href="../_static/kivi-mark.svg"/>
+    <link rel="index" title="索引" href="../genindex.html" />
+    <link rel="search" title="搜索" href="../search.html" />
+    <link rel="next" title="策略、授信额度与反欺诈" href="../strategy/index.html" />
+    <link rel="prev" title="预期信用损失（ECL）与三要素测算" href="ecl.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="zh-CN"/>
+  <meta name="docsearch:version" content="0.1.0" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">跳转至主要内容</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>回到顶部</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="版本警告"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="网页导航" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class=" navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../_static/kivi-mark.svg" class="logo__image only-light" alt="kivi-book · 中文小微风控业务知识库"/>
+    <img src="../_static/kivi-mark.svg" class="logo__image only-dark pst-js-only" alt="kivi-book · 中文小微风控业务知识库"/>
+  
+  
+    <p class="title logo__title">kivi-book</p>
+  
+</a></div>
+    
+      <div class="navbar-item"><span class="kivi-version" title="kivi-book · 中文小微风控业务知识库 v0.1.0">v0.1.0</span></div>
+    
+  </div>
+  
+  <div class=" navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../intro/index.html">
+    入门与业务全景
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../data/index.html">
+    数据源与小微指标体系
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    评分卡与信用评级方法论
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../strategy/index.html">
+    策略、授信额度与反欺诈
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../operations/index.html">
+    贷后、监控与盈利分析
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="搜索" aria-label="搜索" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">搜索</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="亮色"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="暗色"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>亮色</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>暗色</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi-book" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi" title="kivi 工具包" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-cube fa-lg" aria-hidden="true"></i><span class="visually-hidden">kivi 工具包</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="搜索" aria-label="搜索" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">搜索</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="当前页面" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../intro/index.html">
+    入门与业务全景
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../data/index.html">
+    数据源与小微指标体系
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    评分卡与信用评级方法论
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../strategy/index.html">
+    策略、授信额度与反欺诈
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../operations/index.html">
+    贷后、监控与盈利分析
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="亮色"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="暗色"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>亮色</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>暗色</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi-book" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi" title="kivi 工具包" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-cube fa-lg" aria-hidden="true"></i><span class="visually-hidden">kivi 工具包</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="章节导航">
+  <p class="bd-links__title" role="heading" aria-level="1">章节导航</p>
+  <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="sample_design.html">标签定义与样本构造</a></li>
+<li class="toctree-l1"><a class="reference internal" href="scorecard.html">评分卡建设全流程</a></li>
+<li class="toctree-l1"><a class="reference internal" href="gbdt_and_shap.html">树模型（XGBoost / LightGBM）与 SHAP 可解释性</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reject_inference.html">拒绝推断</a></li>
+<li class="toctree-l1"><a class="reference internal" href="calibration_and_master_scale.html">概率校准、分数调整与主标尺设计</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ecl.html">预期信用损失（ECL）与三要素测算</a></li>
+<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">巴塞尔内部评级法（IRB）监管资本与 RWA 计量</a></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../index.html" class="nav-link" aria-label="初始页面">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="index.html" class="nav-link">评分卡与信用评级方法论</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">巴塞尔内部评级法（IRB）监管资本与 RWA 计量</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="irb-rwa">
+<span id="巴塞尔内部评级法irb监管资本与-rwa-计量"></span><h1>巴塞尔内部评级法（IRB）监管资本与 RWA 计量<a class="headerlink" href="#irb-rwa" title="链接到此标题。">#</a></h1>
+<blockquote>
+<div><p>如果说预期信用损失（<a class="reference internal" href="ecl.html"><span class="doc">预期信用损失（ECL）与三要素测算</span></a>）解决的是「正常年份里需要计提多少拨备、定价要覆盖多少均值风险成本」，那么巴塞尔内部评级法（Internal Ratings-Based Approach，IRB）解决的则是「在千年一遇的极端经济衰退冲击下，银行必须储备多少资本缓冲才不至于破产」。本篇从 Vasicek 单因子渐近模型出发，系统推导资产相关性 <span class="math notranslate nohighlight">\(R\)</span>（含小微企业规模调整）、期限调整因子 <span class="math notranslate nohighlight">\(b(\text{PD})\)</span>、非预期损失资本要求 <span class="math notranslate nohighlight">\(K\)</span> 与风险加权资产（RWA）计量公式，并打通至 RAROC 风险底线定价与 <code class="docutils literal notranslate"><span class="pre">kivi.capital</span></code> Python 实战。</p>
+</div></blockquote>
+<section id="el-ul">
+<span id="1-预期损失el非预期损失ul与资本缓冲"></span><h2>1. 预期损失（EL）、非预期损失（UL）与资本缓冲<a class="headerlink" href="#el-ul" title="链接到此标题。">#</a></h2>
+<p>在商业银行全面信用风险管理体系中，资产组合未来一年内的信用损失分布具有典型的**左高右拖尾（厚尾偏态）**特征，按损失区段划分为三层防线：</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>损失层级</p></th>
+<th class="head text-left"><p>数学含义</p></th>
+<th class="head text-left"><p>吸收机制与管理归口</p></th>
+<th class="head text-left"><p>对应核心模块</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><strong>预期损失（EL）</strong></p></td>
+<td class="text-left"><p>损失分布的均值：<span class="math notranslate nohighlight">\(\text{EL} = \text{PD} \times \text{LGD} \times \text{EAD}\)</span></p></td>
+<td class="text-left"><p>纳入贷款风险定价，并通过**贷款损失准备金（拨备 / IFRS 9 ECL）**按期计提核销</p></td>
+<td class="text-left"><p><a class="reference internal" href="ecl.html"><span class="doc">预期信用损失（ECL）与三要素测算</span></a></p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>非预期损失（UL）</strong></p></td>
+<td class="text-left"><p>极端置信水平（巴塞尔 IRB 取 <span class="math notranslate nohighlight">\(q = 99.9\%\)</span>）下的条件损失减去预期损失：<span class="math notranslate nohighlight">\(\text{UL} = \text{VaR}_{99.9\%} - \text{EL}\)</span></p></td>
+<td class="text-left"><p>由银行**监管资本（RC）<strong>或内部</strong>经济资本（EC）**吸收，并要求资本回报（ROE / RAROC）</p></td>
+<td class="text-left"><p>本篇（IRB / RWA）</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>极端尾部压力损失</strong></p></td>
+<td class="text-left"><p>超越 <span class="math notranslate nohighlight">\(99.9\%\)</span> 置信区间的极端系统性灾难事件（<span class="math notranslate nohighlight">\(0.1\%\)</span> 尾部）</p></td>
+<td class="text-left"><p>通过宏微观压力测试、储备资本（2.5%）与逆周期资本缓冲（0%～2.5%）及应急处置预案应对</p></td>
+<td class="text-left"><p>全面压力测试与资本规划</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>根据巴塞尔协议 III 终稿（Basel Framework CRE31 / CRE32）及中国国家金融监督管理总局《商业银行资本管理办法》（2023 年第 4 号令，2024 年 1 月 1 日起施行），信用风险加权资产计量分为三档方法：</p>
+<ol class="arabic simple">
+<li><p><strong>权重法（Standardized Approach，SA）</strong>：依据监管预设的风险权重表（如符合标准的小微企业债权 75%、一般公司债权 100%）直接乘以风险暴露计量 RWA；</p></li>
+<li><p><strong>初级内部评级法（Foundation IRB，F-IRB）</strong>：银行仅内部估计 <strong>PD</strong>，而 <strong>LGD</strong>（如中国 2023 新规下非金融机构一般公司高级无抵质押债权为 <code class="docutils literal notranslate"><span class="pre">40%</span></code>、金融机构为 <code class="docutils literal notranslate"><span class="pre">45%</span></code>、次级债权为 <code class="docutils literal notranslate"><span class="pre">75%</span></code>）、<strong>EAD/CCF</strong> 与有效期限 <strong><span class="math notranslate nohighlight">\(M\)</span>（默认 <code class="docutils literal notranslate"><span class="pre">2.5</span></code> 年）</strong> 均采用监管设定值；</p></li>
+<li><p><strong>高级内部评级法（Advanced IRB，A-IRB）</strong>：银行内部自主估计 <strong>PD、衰退期 LGD（Downturn LGD）、EAD/CCF</strong> 及有效期限 <strong><span class="math notranslate nohighlight">\(M\)</span></strong>。需注意：巴塞尔 III 终稿与中国 2023 新规对大型企业（年营收超过 5 亿欧元 / 30 亿元人民币）和金融机构取消了 A-IRB 使用资格（仅允许 F-IRB），并对全部采用内部模型的银行施加 <strong>72.5% 的资本底线（Output Floor）</strong> 约束。</p></li>
+</ol>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p><strong>监管资本缓冲与 <span class="math notranslate nohighlight">\(12.5\)</span> 倍乘数由来</strong>：巴塞尔最低总资本充足率红线为 <span class="math notranslate nohighlight">\(8\%\)</span>（核心一级资本 <span class="math notranslate nohighlight">\(4.5\%\)</span> + 其他一级资本 <span class="math notranslate nohighlight">\(1.5\%\)</span> + 二级资本 <span class="math notranslate nohighlight">\(2\%\)</span>），因此每 <span class="math notranslate nohighlight">\(1\)</span> 元监管资本要求 <span class="math notranslate nohighlight">\(K \cdot \text{EAD}\)</span> 折算为风险加权资产时需乘以 <span class="math notranslate nohighlight">\(1 / 8\% = 12.5\)</span>，即 <span class="math notranslate nohighlight">\(\text{RWA} = 12.5 \times K \times \text{EAD}\)</span>。在此之上，商业银行还须叠加坡度为 <code class="docutils literal notranslate"><span class="pre">2.5%</span></code> 的储备资本、<code class="docutils literal notranslate"><span class="pre">0%～2.5%</span></code> 的逆周期资本以及系统重要性银行附加资本。</p>
+</div>
+</section>
+<section id="vasicek-asrf">
+<span id="2-vasicek-单因子渐近信用风险模型asrf"></span><h2>2. Vasicek 单因子渐近信用风险模型（ASRF）<a class="headerlink" href="#vasicek-asrf" title="链接到此标题。">#</a></h2>
+<p>巴塞尔 IRB 风险权重函数的理论基石是 Vasicek（2002）单因子组合模型与 Gordy（2003）提出的**渐近单风险因子（Asymptotic Single Risk Factor，ASRF）**框架。</p>
+<section id="id1">
+<span id="21-结构化资产价值与条件违约概率"></span><h3>2.1 结构化资产价值与条件违约概率<a class="headerlink" href="#id1" title="链接到此标题。">#</a></h3>
+<p>延续 Merton 结构化信用风险思想，令第 <span class="math notranslate nohighlight">\(i\)</span> 个借款人的标准化资产收益率（潜在信用状况）<span class="math notranslate nohighlight">\(A_i \sim \mathcal{N}(0, 1)\)</span> 由一个全经济共有的<strong>系统性因子（宏观经济状态）<span class="math notranslate nohighlight">\(Z\)</span></strong> 与借款人自身的<strong>特质风险因子 <span class="math notranslate nohighlight">\(\varepsilon_i\)</span></strong> 线性驱动：</p>
+<div class="math notranslate nohighlight">
+\[A_i = \sqrt{R}\,Z + \sqrt{1 - R}\,\varepsilon_i\]</div>
+<p>其中 <span class="math notranslate nohighlight">\(Z \sim \mathcal{N}(0, 1)\)</span>，<span class="math notranslate nohighlight">\(\varepsilon_i \sim \mathcal{N}(0, 1)\)</span>，且 <span class="math notranslate nohighlight">\(Z\)</span> 与全部 <span class="math notranslate nohighlight">\(\varepsilon_i\)</span>、以及任意两借款人的特质因子 <span class="math notranslate nohighlight">\(\varepsilon_i, \varepsilon_j\,(i \ne j)\)</span> 均相互独立。参数 <span class="math notranslate nohighlight">\(R \in [0, 1)\)</span> 称为<strong>资产相关性（Asset Correlation）</strong>，度量借款人资产价值变动中由宏观系统性波动所解释的方差占比（任意两借款人资产收益的相关系数即为 <span class="math notranslate nohighlight">\(\text{Corr}(A_i, A_j) = R\)</span>）。</p>
+<p>记借款人的长期无条件违约概率（跨周期 TTC PD）为 <span class="math notranslate nohighlight">\(\text{PD}\)</span>，则其违约阈值为 <span class="math notranslate nohighlight">\(c_i = \Phi^{-1}(\text{PD})\)</span>（<span class="math notranslate nohighlight">\(\Phi\)</span> 为标准正态累积分布函数）。当且仅当 <span class="math notranslate nohighlight">\(A_i &lt; \Phi^{-1}(\text{PD})\)</span> 时该借款人违约。在给定宏观经济状态 <span class="math notranslate nohighlight">\(Z = z\)</span>（正值代表经济景气、负值代表经济衰退）的条件下，各借款人违约相互独立，且**条件违约概率（时点 PIT PD）**为：</p>
+<div class="math notranslate nohighlight">
+\[\text{PD}(z) = \mathbb{P}\!\left(A_i &lt; \Phi^{-1}(\text{PD}) \mid Z = z\right)
+= \Phi\!\left(\frac{\Phi^{-1}(\text{PD}) - \sqrt{R}\,z}{\sqrt{1 - R}}\right)\]</div>
+<p>反之，给定某年份观测到的真实组合违约率 <span class="math notranslate nohighlight">\(\text{DR}\)</span>，亦可反向解出该年度隐含的宏观系统性因子：</p>
+<div class="math notranslate nohighlight">
+\[z = \frac{\Phi^{-1}(\text{PD}) - \sqrt{1 - R}\,\Phi^{-1}(\text{DR})}{\sqrt{R}}\]</div>
+</section>
+<section id="id2">
+<span id="22-组合不变性与-999-置信分位数"></span><h3>2.2 组合不变性与 99.9% 置信分位数<a class="headerlink" href="#id2" title="链接到此标题。">#</a></h3>
+<p>Gordy（2003）证明，若满足两项核心假设——① 组合中存在单一系统性风险因子 <span class="math notranslate nohighlight">\(Z\)</span>；② 资产组合高度分散（单户风险暴露占比趋近于 0，即无限粒度组合）——则由大数定律，特质风险 <span class="math notranslate nohighlight">\(\varepsilon_i\)</span> 在组合层面完全相互抵消，全组合违约损失率的 <span class="math notranslate nohighlight">\(q\)</span> 分位数直接等于将宏观因子固定在最坏 <span class="math notranslate nohighlight">\((1 - q)\)</span> 下分位点 <span class="math notranslate nohighlight">\(z_q = -\Phi^{-1}(q)\)</span> 时的条件期望损失。</p>
+<p>巴塞尔监管将置信水平定为 <strong><span class="math notranslate nohighlight">\(q = 99.9\%\)</span></strong>（对应每 1,000 年一遇的极端衰退冲击，<span class="math notranslate nohighlight">\(z_{0.999} = -\Phi^{-1}(0.999) \approx -3.0902\)</span>），此时单笔资产的<strong>压力违约概率</strong>为：</p>
+<div class="math notranslate nohighlight">
+\[\text{PD}_{\text{stress}} = \Phi\!\left(\frac{\Phi^{-1}(\text{PD}) + \sqrt{R}\,\Phi^{-1}(0.999)}{\sqrt{1 - R}}\right)\]</div>
+<p>这一结论赋予了 IRB 公式极为宝贵的<strong>组合不变性（Portfolio Invariance）</strong>：新增一笔小微贷款所带来的边际资本要求，仅取决于该笔贷款自身的 <span class="math notranslate nohighlight">\(\text{PD}\)</span>、<span class="math notranslate nohighlight">\(\text{LGD}\)</span>、<span class="math notranslate nohighlight">\(M\)</span> 与资产类别，而无需将其纳入全行数十万笔资产的联合协方差矩阵中重新计算，从而使监管规则具备跨银行可比性与工程可落地性。</p>
+<div class="admonition tip">
+<p class="admonition-title">小技巧</p>
+<p><strong>从历史违约率序列估计资产相关性与低违约组合（LDP）校准</strong>：</p>
+<ul class="simple">
+<li><p>当拥有多年历史违约率序列时，可利用 Vasicek 矩估计（<code class="docutils literal notranslate"><span class="pre">kivi.capital.vasicek_fit</span></code>）求解二元正态方程 <span class="math notranslate nohighlight">\(\Phi_2(\Phi^{-1}(m), \Phi^{-1}(m); \rho) - m^2 = s^2\)</span>（其中 <span class="math notranslate nohighlight">\(m, s^2\)</span> 为样本均值与样本方差），同时得到长期平均 PD 与实证资产相关性 <span class="math notranslate nohighlight">\(\rho\)</span>；</p></li>
+<li><p>对于历史违约数极少甚至为零的高等级白名单组合（Low Default Portfolio，LDP），可采用 Pluto &amp; Tasche（2005）<strong>最审慎估计法</strong>（<code class="docutils literal notranslate"><span class="pre">kivi.capital.most_prudent_pd</span></code>），在保证等级风险单调性的前提下，合并当前及更差等级的样本量与违约数，反推出指定置信度（如 90% 或 95%）下的 PD 保守上界。</p></li>
+</ul>
+</div>
+</section>
+</section>
+<section id="r">
+<span id="3-资产相关性-公司中小企业规模调整与零售对比"></span><h2>3. 资产相关性 <span class="math notranslate nohighlight">\(R\)</span>：公司、中小企业规模调整与零售对比<a class="headerlink" href="#r" title="链接到此标题。">#</a></h2>
+<p>巴塞尔 IRB 并非对所有客群采用固定资产相关性，而是按资产类别分别设定，并针对<strong>公司类</strong>与<strong>其他零售类</strong>设计了随 PD 增大而单调递减的指数加权插值公式：</p>
+<div class="math notranslate nohighlight">
+\[w(\text{PD}; k) = \frac{1 - e^{-k \cdot \text{PD}}}{1 - e^{-k}}, \qquad
+R = R_{\min} \cdot w(\text{PD}; k) + R_{\max} \cdot \left(1 - w(\text{PD}; k)\right)\]</div>
+<p><strong>为何 <span class="math notranslate nohighlight">\(R\)</span> 与 <span class="math notranslate nohighlight">\(\text{PD}\)</span> 呈负相关？</strong> 实证研究表明，高信用等级大型企业（低 PD）的经营高度嵌入宏观产业链，违约主要由全经济系统性衰退诱发，故相关性接近上限（<span class="math notranslate nohighlight">\(0.24\)</span>）；而高违约概率的弱资质企业（高 PD）更容易因自身管理失误、单一大客户流失或现金流断裂等<strong>个体特质原因</strong>违约，受宏观单因子支配程度反而更低（相关性趋近下限 <span class="math notranslate nohighlight">\(0.12\)</span>）。这一机制也客观上平缓了高风险资产的资本陡升幅度。</p>
+<section id="id3">
+<span id="31-五大资产类别相关性与期限适用规则对比"></span><h3>3.1 五大资产类别相关性与期限适用规则对比<a class="headerlink" href="#id3" title="链接到此标题。">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>IRB 资产类别（<code class="docutils literal notranslate"><span class="pre">asset_class</span></code>）</p></th>
+<th class="head text-left"><p>适用客群与债项范围</p></th>
+<th class="head text-left"><p>资产相关性 <span class="math notranslate nohighlight">\(R\)</span> 公式 / 取值</p></th>
+<th class="head text-center"><p>衰减系数 <span class="math notranslate nohighlight">\(k\)</span></p></th>
+<th class="head text-center"><p>是否适用期限调整</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><strong>一般公司、主权、银行（<code class="docutils literal notranslate"><span class="pre">corporate</span></code>）</strong></p></td>
+<td class="text-left"><p>大中型企业、中小企业、主权及银行等非零售机构</p></td>
+<td class="text-left"><p><span class="math notranslate nohighlight">\(0.12\,w + 0.24\,(1 - w)\)</span>（可叠加 SME 规模调减或金融机构 <span class="math notranslate nohighlight">\(\times 1.25\)</span> 调增）</p></td>
+<td class="text-center"><p><span class="math notranslate nohighlight">\(50\)</span></p></td>
+<td class="text-center"><p><strong>是</strong></p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>高波动商用房地产（<code class="docutils literal notranslate"><span class="pre">hvcre</span></code>）</strong></p></td>
+<td class="text-left"><p>高波动商业地产项目融资</p></td>
+<td class="text-left"><p><span class="math notranslate nohighlight">\(0.12\,w + 0.30\,(1 - w)\)</span></p></td>
+<td class="text-center"><p><span class="math notranslate nohighlight">\(50\)</span></p></td>
+<td class="text-center"><p><strong>是</strong></p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>个人住房抵押贷款（<code class="docutils literal notranslate"><span class="pre">mortgage</span></code>）</strong></p></td>
+<td class="text-left"><p>居住用房地产抵押零售贷款</p></td>
+<td class="text-left"><p>固定 <span class="math notranslate nohighlight">\(R = 0.15\)</span></p></td>
+<td class="text-center"><p>—</p></td>
+<td class="text-center"><p>否</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>合格循环零售（<code class="docutils literal notranslate"><span class="pre">revolving</span></code>）</strong></p></td>
+<td class="text-left"><p>信用卡、无抵押个人循环授信额度</p></td>
+<td class="text-left"><p>固定 <span class="math notranslate nohighlight">\(R = 0.04\)</span></p></td>
+<td class="text-center"><p>—</p></td>
+<td class="text-center"><p>否</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>其他零售（<code class="docutils literal notranslate"><span class="pre">other_retail</span></code>）</strong></p></td>
+<td class="text-left"><p>个人消费贷、个体工商户及<strong>符合监管零售标准的小微企业贷款</strong></p></td>
+<td class="text-left"><p><span class="math notranslate nohighlight">\(0.03\,w + 0.16\,(1 - w)\)</span></p></td>
+<td class="text-center"><p><span class="math notranslate nohighlight">\(35\)</span></p></td>
+<td class="text-center"><p>否</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><em>(注：针对大型受监管金融机构或非受监管金融机构敞口，巴塞尔 III 与中国 2023 新规要求对相关性乘以 <strong>1.25 倍</strong>的系统性关联乘数，对应 <code class="docutils literal notranslate"><span class="pre">financial=True</span></code>，且不可与中小企业规模调减同时适用。)</em></p>
+</section>
+<section id="sme">
+<span id="32-小微企业sme规模调整与监管零售资本红利"></span><h3>3.2 小微企业（SME）规模调整与「监管零售」资本红利<a class="headerlink" href="#sme" title="链接到此标题。">#</a></h3>
+<p>小微风控在资本计量层面享有两层逐级递增的政策红利，是商业银行大力发展普惠小微业务的重要财务动因：</p>
+<ol class="arabic">
+<li><p><strong>第一层：公司类项下的中小企业规模调整（Firm-Size Adjustment）</strong>
+对于纳入公司风险暴露的中小企业（SME），监管认可其个体特质风险占比更高、对单一宏观因子敏感度低于巨头企业，允许按企业年营业收入 <span class="math notranslate nohighlight">\(S\)</span> 对资产相关性最多扣减 <strong><span class="math notranslate nohighlight">\(0.04\)</span></strong>：</p>
+<div class="math notranslate nohighlight">
+\[   R_{\text{SME}} = R_{\text{corp}}(\text{PD}) - 0.04 \times \left(1 - \frac{\min(\max(S, l), u) - l}{u - l}\right)\]</div>
+<ul class="simple">
+<li><p><strong>巴塞尔国际口径（CRE31.8）</strong>：年销售额区间 <span class="math notranslate nohighlight">\([l, u] = [5, 50]\)</span> 百万欧元（<code class="docutils literal notranslate"><span class="pre">turnover_range=(5.0,</span> <span class="pre">50.0)</span></code>）；当 <span class="math notranslate nohighlight">\(S \le 500\)</span> 万欧元时享受满额 <span class="math notranslate nohighlight">\(0.04\)</span> 调减，当 <span class="math notranslate nohighlight">\(S \ge 5{,}000\)</span> 万欧元时调减归零；</p></li>
+<li><p><strong>中国 2023 年《商业银行资本管理办法》（附件 6）口径</strong>：年营业收入区间为 <strong>3,000 万元至 3 亿元人民币</strong>，对应千万元单位 <code class="docutils literal notranslate"><span class="pre">turnover_range=(3.0,</span> <span class="pre">30.0)</span></code>。</p></li>
+</ul>
+</li>
+<li><p><strong>第二层：划入「合格监管零售（<code class="docutils literal notranslate"><span class="pre">other_retail</span></code>）」的阶跃式资本节约</strong>
+若小微企业授信满足监管零售准入标准（如中国 2023 新规要求的单户授信总额不超过 <strong>1,000 万元人民币</strong>、满足高度分散度及按组合池化管理条件），即可从公司类迁入「其他零售（<code class="docutils literal notranslate"><span class="pre">other_retail</span></code>）」：</p>
+<ul class="simple">
+<li><p>资产相关性 <span class="math notranslate nohighlight">\(R\)</span> 从公司类的 <span class="math notranslate nohighlight">\(0.12 \sim 0.24\)</span>（SME 调减后 <span class="math notranslate nohighlight">\(0.08 \sim 0.20\)</span>）骤降至 <strong><span class="math notranslate nohighlight">\(0.03 \sim 0.16\)</span></strong>；</p></li>
+<li><p><strong>彻底免除期限调整因子 <span class="math notranslate nohighlight">\(\text{MA}\)</span></strong>。
+在相同 <span class="math notranslate nohighlight">\(\text{PD} = 1.5\%\)</span>、<span class="math notranslate nohighlight">\(\text{LGD} = 45\%\)</span>、<span class="math notranslate nohighlight">\(M = 2.5\)</span> 年条件下，单笔小微贷款的风险权重可从一般公司的 <strong><code class="docutils literal notranslate"><span class="pre">105.6%</span></code></strong> 降至 SME 规模调整（年营收 5,000 万元）后的 <strong><code class="docutils literal notranslate"><span class="pre">83.8%</span></code></strong>，若符合监管零售更可骤降至 <strong><code class="docutils literal notranslate"><span class="pre">53.4%</span></code></strong>（详见第 7 节代码实算），资本占用几乎减半！</p></li>
+</ul>
+</li>
+</ol>
+</section>
+</section>
+<section id="b-text-pd-m">
+<span id="4-期限调整因子--与有效期限-"></span><h2>4. 期限调整因子 <span class="math notranslate nohighlight">\(b(\text{PD})\)</span> 与有效期限 <span class="math notranslate nohighlight">\(M\)</span><a class="headerlink" href="#b-text-pd-m" title="链接到此标题。">#</a></h2>
+<p>Vasicek 单因子模型本身仅度量 <strong>1 年期内是否发生违约</strong> 的违约模式损失（Default Mode）。但对于期限超过 1 年的公司类贷款，即便借款人在第 1 年未违约，其信用评级仍可能发生显著下迁（Credit Migration），导致贷款信用利差走阔、市场公允价值（Mark-to-Market）受损；且剩余期限 <span class="math notranslate nohighlight">\(M\)</span> 越长、初始信用等级越高（PD 越低），未来下迁空间与久期敏感度越大。</p>
+<p>为此，巴塞尔 IRB 对公司类（<code class="docutils literal notranslate"><span class="pre">corporate</span></code>、<code class="docutils literal notranslate"><span class="pre">hvcre</span></code>）引入<strong>平滑期限调整因子（Maturity Adjustment）</strong>：</p>
+<div class="math notranslate nohighlight">
+\[b(\text{PD}) = \left(0.11852 - 0.05478 \cdot \ln \text{PD}\right)^2\]</div>
+<div class="math notranslate nohighlight">
+\[\text{MA}(\text{PD}, M) = \frac{1 + (M - 2.5)\,b(\text{PD})}{1 - 1.5\,b(\text{PD})}\]</div>
+<p>实务执行要点：</p>
+<ul class="simple">
+<li><p><strong>有效期限 <span class="math notranslate nohighlight">\(M\)</span> 的取值</strong>：初级法（F-IRB）下统一取监管默认期限 <span class="math notranslate nohighlight">\(M = 2.5\)</span> 年（此时分子为 <span class="math notranslate nohighlight">\(1\)</span>，仅保留 <span class="math notranslate nohighlight">\(1 / (1 - 1.5\,b)\)</span> 的基准期限溢价）；高级法（A-IRB）下按合约现金流加权平均期限计算 <span class="math notranslate nohighlight">\(M = \frac{\sum_t t \cdot CF_t}{\sum_t CF_t}\)</span>，并按监管要求截断在 <span class="math notranslate nohighlight">\([1, 5]\)</span> 年区间内（部分短期自偿性贸易融资可豁免 1 年下限）；</p></li>
+<li><p><strong>零售敞口不适用期限调整</strong>：由于零售小微贷款笔均小、无活跃二级交易市场且银行以持有到期摊余成本核算为主，三类零售资产均不乘以 <span class="math notranslate nohighlight">\(\text{MA}(\text{PD}, M)\)</span>；</p></li>
+<li><p><strong>PD 下限（PD Floor）与数学奇点规避</strong>：注意到当 <span class="math notranslate nohighlight">\(\text{PD} \le 2.927 \times 10^{-6}\)</span> 时，分母 <span class="math notranslate nohighlight">\(1 - 1.5\,b(\text{PD}) \le 0\)</span> 会触发除零或负值发散（甚至在 <span class="math notranslate nohighlight">\(\text{PD} &lt; 10^{-5}\)</span> 时就会因斜率爆炸导致风险权重随 PD 降低反而上升）。巴塞尔 III 终稿（CRE32.4）与中国 2023 新规（第 91 条）强制设定公司及一般零售的 <strong>PD 下限为 <code class="docutils literal notranslate"><span class="pre">0.05%</span></code>（5 bps）</strong>（合格循环零售循环户为 <code class="docutils literal notranslate"><span class="pre">0.10%</span></code>，主权无下限），在工程实现中必须在调用资本公式前先执行 <code class="docutils literal notranslate"><span class="pre">np.maximum(pd,</span> <span class="pre">0.0005)</span></code>。</p></li>
+</ul>
+</section>
+<section id="krwa">
+<span id="5-资本要求-rwa-计量与端到端架构流"></span><h2>5. 资本要求 <span class="math notranslate nohighlight">\(K\)</span>、RWA 计量与端到端架构流<a class="headerlink" href="#krwa" title="链接到此标题。">#</a></h2>
+<p>综合第 2～4 节推导，非违约风险暴露（<span class="math notranslate nohighlight">\(0 &lt; \text{PD} &lt; 1\)</span>）的单位敞口监管资本要求 <span class="math notranslate nohighlight">\(K\)</span> 为：</p>
+<div class="math notranslate nohighlight">
+\[K = \text{LGD}_{\text{downturn}} \cdot \left[\Phi\!\left(\frac{\Phi^{-1}(\text{PD}) + \sqrt{R}\,\Phi^{-1}(0.999)}{\sqrt{1 - R}}\right) - \text{PD}\right] \cdot \underbrace{\frac{1 + (M - 2.5)\,b(\text{PD})}{1 - 1.5\,b(\text{PD})}}_{\text{仅适用于公司类与 HVCRE}}\]</div>
+<p>对于<strong>已违约风险暴露（<span class="math notranslate nohighlight">\(\text{PD} = 100\%\)</span>）</strong>，不再套用 Vasicek 分布公式，其监管资本要求为衰退期违约损失率与当前最佳预期损失估计（ELBE）之差的非负部分：</p>
+<div class="math notranslate nohighlight">
+\[K_{\text{default}} = \max\!\left(0,\; \text{LGD}_{\text{downturn}} - \text{ELBE}\right)\]</div>
+<p>据此得到单笔风险暴露的风险权重（RW）与风险加权资产（RWA）：</p>
+<div class="math notranslate nohighlight">
+\[\text{RW} = 12.5 \times K, \qquad \text{RWA} = 12.5 \times K \times \text{EAD}\]</div>
+<div class="admonition important">
+<p class="admonition-title">重要</p>
+<p><strong>巴塞尔 II 与巴塞尔 III 终稿的关键参数变迁</strong>：2006 年版巴塞尔 II 曾在 RWA 公式中额外乘以 <code class="docutils literal notranslate"><span class="pre">1.06</span></code> 的校准乘数（对应 <code class="docutils literal notranslate"><span class="pre">kivi.capital.capital_requirement(...,</span> <span class="pre">scaling=1.06)</span></code>）；<strong>巴塞尔 III 终稿（CRE31）与中国 2023 年《商业银行资本管理办法》已正式取消 <code class="docutils literal notranslate"><span class="pre">1.06</span></code> 乘数</strong>（即 <code class="docutils literal notranslate"><span class="pre">scaling=1.0</span></code>），同时将公司类 PD 下限从 <code class="docutils literal notranslate"><span class="pre">0.03%</span></code> 提升至 <code class="docutils literal notranslate"><span class="pre">0.05%</span></code>。复现历史监管口径或内部审计对标时须显式确认版本参数。</p>
+</div>
+<p>以下 Mermaid 流程图完整呈现从信用评级三要素与企业特征出发，经由 IRB 监管资本计量引擎直至 RWA 与 RAROC 业务定价闭环的端到端计算链路：</p>
+<pre  class="mermaid">
+        flowchart LR
+    subgraph IN[&quot;1. 内部评级参数与债项属性&quot;]
+        P1[&quot;长期跨周期 PD&lt;br/&gt;(经 CT 校准并施加 0.05% 下限)&quot;]
+        P2[&quot;衰退期 LGD&lt;br/&gt;(Downturn LGD)&quot;]
+        P3[&quot;违约风险敞口 EAD&lt;br/&gt;(表内余额 + CCF × 未用额度)&quot;]
+        P4[&quot;有效期限 M 与资产属性&lt;br/&gt;(资产类别 / 企业年营收 S)&quot;]
+    end
+
+    subgraph ENGINE[&quot;2. 巴塞尔 IRB 资本计量核心引擎&quot;]
+        R[&quot;资产相关性 R&lt;br/&gt;(公司 0.12~0.24 / SME 规模调减&lt;br/&gt;/ 零售 0.03~0.16)&quot;]
+        B[&quot;期限调整因子 MA&lt;br/&gt;(b(PD) 与 M, 仅公司/HVCRE)&quot;]
+        K[&quot;非预期损失资本要求 K&lt;br/&gt;(99.9% 条件损失 − 预期损失)&quot;]
+    end
+
+    subgraph OUT[&quot;3. 监管报送与风险定价闭环&quot;]
+        RWA[&quot;风险加权资产 RWA&lt;br/&gt;(RWA = 12.5 × K × EAD)&quot;]
+        EL[&quot;预期损失 EL / 拨备&lt;br/&gt;(EL = PD × LGD × EAD)&quot;]
+        RAROC[&quot;经济资本与 RAROC 决策&lt;br/&gt;(风险底线定价 / 限额配置)&quot;]
+    end
+
+    P1 --&gt; R
+    P4 --&gt; R
+    P1 --&gt; B
+    P4 --&gt; B
+    P1 --&gt; K
+    P2 --&gt; K
+    R --&gt; K
+    B --&gt; K
+    K --&gt; RWA
+    P3 --&gt; RWA
+    P1 --&gt; EL
+    P2 --&gt; EL
+    P3 --&gt; EL
+    RWA --&gt; RAROC
+    EL --&gt; RAROC
+    </pre></section>
+<section id="raroc">
+<span id="6-衔接-raroc-与风险底线定价闭环"></span><h2>6. 衔接 RAROC 与风险底线定价闭环<a class="headerlink" href="#raroc" title="链接到此标题。">#</a></h2>
+<p>在银行实际经营中，IRB 资本计量的价值绝不仅限于合规报送，更核心的是通过**经风险调整的资本收益率（RAROC）**将风险模型、拨备计提与业务定价打通（衔接 <a class="reference internal" href="../operations/profitability_analysis.html"><span class="doc">信贷产品盈利分析</span></a> 第 4 节）：</p>
+<div class="math notranslate nohighlight">
+\[\text{RAROC} = \frac{\text{利息及中间业务收入} - \text{资金成本 (FTP)} - \text{运营成本} - \text{预期损失 (EL)}}{\text{经济资本 (EC)}}\]</div>
+<p>其中分子扣减来自 <a class="reference internal" href="ecl.html"><span class="doc">预期信用损失（ECL）与三要素测算</span></a> 的预期损失率 <span class="math notranslate nohighlight">\(\text{EL}\% = \text{PD} \times \text{LGD}\)</span>，分母 <span class="math notranslate nohighlight">\(\text{EC}\)</span> 在商业银行实务中常以监管资本 <span class="math notranslate nohighlight">\(K \cdot \text{EAD}\)</span>（或更高置信度如 <code class="docutils literal notranslate"><span class="pre">99.95%</span></code> 下的自定义相关性资本要求）作为计量基准。要求单笔业务 <span class="math notranslate nohighlight">\(\text{RAROC} \ge \text{目标 ROE}\)</span>（资本最低回报率，如 <code class="docutils literal notranslate"><span class="pre">12%</span></code>～<code class="docutils literal notranslate"><span class="pre">15%</span></code>），即可直接反解出<strong>单户风险底线利率</strong>：</p>
+<div class="math notranslate nohighlight">
+\[r_{\text{底线}} = r_{\text{FTP}} + r_{\text{运营}} + \underbrace{\text{PD} \times \text{LGD}}_{\text{预期损失率 EL\%}} + \underbrace{K \times \text{目标 ROE}}_{\text{资本回报要求}}\]</div>
+<p>这一公式清晰量化了前文所述的「小微资本节约效应」：当一笔小微经营贷（<span class="math notranslate nohighlight">\(\text{PD}=1.5\%, \text{LGD}=45\%, M=2.5\)</span> 年）因满足监管零售口径而将资本要求 <span class="math notranslate nohighlight">\(K\)</span> 从一般公司的 <code class="docutils literal notranslate"><span class="pre">8.45%</span></code>（SME 规模调整后 <code class="docutils literal notranslate"><span class="pre">6.71%</span></code>）降至 <code class="docutils literal notranslate"><span class="pre">4.27%</span></code> 时，在 <code class="docutils literal notranslate"><span class="pre">12%</span></code> 的目标 ROE 下，资本回报成本从 <code class="docutils literal notranslate"><span class="pre">1.01%</span></code> 降至 <code class="docutils literal notranslate"><span class="pre">0.51%</span></code>，仅资本节约一项便可让利约 <strong><code class="docutils literal notranslate"><span class="pre">50</span> <span class="pre">bps</span></code>（0.50 个百分点）</strong>，既提升普惠客群价格竞争力，又显著改善银行单笔 RAROC。</p>
+</section>
+<section id="kivi-capital-python">
+<span id="7-配套-kivicapital-python-实战示例"></span><h2>7. 配套 <code class="docutils literal notranslate"><span class="pre">kivi.capital</span></code> Python 实战示例<a class="headerlink" href="#kivi-capital-python" title="链接到此标题。">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">kivi.capital</span></code> 模块原生实现了巴塞尔 CRE31 与中国 2023《商业银行资本管理办法》（附件 6）的全部核心风险权重函数、Vasicek 单因子情景转换、矩估计拟合及 Pluto-Tasche 最审慎 PD 估计（完整 API 文档与边界约束说明参见 <a class="reference external" href="https://gchensy.github.io/kivi/zh/user_guide/capital.html">kivi 监管资本与 Vasicek 模型指南</a>）。</p>
+<p>以下自包含代码完整演示五个高频实务场景：① 对比一般公司、SME 规模调整（中国 3,000 万～3 亿元口径）与合格监管零售的 <span class="math notranslate nohighlight">\(R\)</span>、<span class="math notranslate nohighlight">\(K\)</span>、RWA 差异；② 计算对应风险底线定价；③ 将 TTC PD 映射为不同宏观情景与 99.9% 压力情景下的 PIT PD；④ 用历史违约率拟合实证相关性并反推各年宏观因子；⑤ 计算低违约组合（LDP）的最审慎 PD 上界：</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">kivi.capital</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">asset_correlation</span><span class="p">,</span>
+    <span class="n">capital_requirement</span><span class="p">,</span>
+    <span class="n">conditional_pd</span><span class="p">,</span>
+    <span class="n">most_prudent_pd</span><span class="p">,</span>
+    <span class="n">systematic_factor</span><span class="p">,</span>
+    <span class="n">vasicek_fit</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="c1"># 1. 同一笔 PD=1.5%, LGD=45%, EAD=500 万元, M=2.5 年的小微授信在不同 IRB 资产类别下的资本对比</span>
+<span class="c1"># 中国 2023《商业银行资本管理办法》中小企业规模调整区间为年营收 3,000 万元～3 亿元，即千万元口径 (3.0, 30.0)</span>
+<span class="n">pd_val</span><span class="p">,</span> <span class="n">lgd_val</span><span class="p">,</span> <span class="n">ead</span><span class="p">,</span> <span class="n">maturity</span> <span class="o">=</span> <span class="mf">0.015</span><span class="p">,</span> <span class="mf">0.45</span><span class="p">,</span> <span class="mf">5_000_000.0</span><span class="p">,</span> <span class="mf">2.5</span>
+
+<span class="n">r_corp</span> <span class="o">=</span> <span class="n">asset_correlation</span><span class="p">(</span><span class="n">pd_val</span><span class="p">,</span> <span class="n">asset_class</span><span class="o">=</span><span class="s2">"corporate"</span><span class="p">)</span>
+<span class="n">k_corp</span> <span class="o">=</span> <span class="n">capital_requirement</span><span class="p">(</span><span class="n">pd_val</span><span class="p">,</span> <span class="n">lgd_val</span><span class="p">,</span> <span class="n">asset_class</span><span class="o">=</span><span class="s2">"corporate"</span><span class="p">,</span> <span class="n">maturity</span><span class="o">=</span><span class="n">maturity</span><span class="p">)</span>
+
+<span class="n">r_sme</span> <span class="o">=</span> <span class="n">asset_correlation</span><span class="p">(</span>
+    <span class="n">pd_val</span><span class="p">,</span> <span class="n">asset_class</span><span class="o">=</span><span class="s2">"corporate"</span><span class="p">,</span> <span class="n">turnover</span><span class="o">=</span><span class="mf">5.0</span><span class="p">,</span> <span class="n">turnover_range</span><span class="o">=</span><span class="p">(</span><span class="mf">3.0</span><span class="p">,</span> <span class="mf">30.0</span><span class="p">)</span>
+<span class="p">)</span>
+<span class="n">k_sme</span> <span class="o">=</span> <span class="n">capital_requirement</span><span class="p">(</span>
+    <span class="n">pd_val</span><span class="p">,</span>
+    <span class="n">lgd_val</span><span class="p">,</span>
+    <span class="n">asset_class</span><span class="o">=</span><span class="s2">"corporate"</span><span class="p">,</span>
+    <span class="n">maturity</span><span class="o">=</span><span class="n">maturity</span><span class="p">,</span>
+    <span class="n">turnover</span><span class="o">=</span><span class="mf">5.0</span><span class="p">,</span>
+    <span class="n">turnover_range</span><span class="o">=</span><span class="p">(</span><span class="mf">3.0</span><span class="p">,</span> <span class="mf">30.0</span><span class="p">),</span>
+<span class="p">)</span>
+
+<span class="n">r_retail</span> <span class="o">=</span> <span class="n">asset_correlation</span><span class="p">(</span><span class="n">pd_val</span><span class="p">,</span> <span class="n">asset_class</span><span class="o">=</span><span class="s2">"other_retail"</span><span class="p">)</span>
+<span class="n">k_retail</span> <span class="o">=</span> <span class="n">capital_requirement</span><span class="p">(</span><span class="n">pd_val</span><span class="p">,</span> <span class="n">lgd_val</span><span class="p">,</span> <span class="n">asset_class</span><span class="o">=</span><span class="s2">"other_retail"</span><span class="p">)</span>
+
+<span class="n">summary</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+    <span class="p">{</span>
+        <span class="s2">"资产相关性 R"</span><span class="p">:</span> <span class="p">[</span><span class="n">r_corp</span><span class="p">,</span> <span class="n">r_sme</span><span class="p">,</span> <span class="n">r_retail</span><span class="p">],</span>
+        <span class="s2">"资本要求 K"</span><span class="p">:</span> <span class="p">[</span><span class="n">k_corp</span><span class="p">,</span> <span class="n">k_sme</span><span class="p">,</span> <span class="n">k_retail</span><span class="p">],</span>
+        <span class="s2">"风险权重 RW"</span><span class="p">:</span> <span class="p">[</span><span class="mf">12.5</span> <span class="o">*</span> <span class="n">k_corp</span><span class="p">,</span> <span class="mf">12.5</span> <span class="o">*</span> <span class="n">k_sme</span><span class="p">,</span> <span class="mf">12.5</span> <span class="o">*</span> <span class="n">k_retail</span><span class="p">],</span>
+        <span class="s2">"RWA(万元)"</span><span class="p">:</span> <span class="p">[</span><span class="mf">12.5</span> <span class="o">*</span> <span class="n">k</span> <span class="o">*</span> <span class="n">ead</span> <span class="o">/</span> <span class="mf">1e4</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="p">(</span><span class="n">k_corp</span><span class="p">,</span> <span class="n">k_sme</span><span class="p">,</span> <span class="n">k_retail</span><span class="p">)],</span>
+    <span class="p">},</span>
+    <span class="n">index</span><span class="o">=</span><span class="p">[</span><span class="s2">"一般公司(营收&gt;=3亿)"</span><span class="p">,</span> <span class="s2">"中小企业SME(营收5000万)"</span><span class="p">,</span> <span class="s2">"合格监管零售(其他零售)"</span><span class="p">],</span>
+<span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">summary</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">))</span>
+
+<span class="c1"># 2. 衔接 RAROC 与风险底线定价（假设 FTP=3.0%, 运营费率=1.2%, 目标 ROE=12%）</span>
+<span class="n">ftp</span><span class="p">,</span> <span class="n">opex</span><span class="p">,</span> <span class="n">target_roe</span> <span class="o">=</span> <span class="mf">0.03</span><span class="p">,</span> <span class="mf">0.012</span><span class="p">,</span> <span class="mf">0.12</span>
+<span class="n">el_rate</span> <span class="o">=</span> <span class="n">pd_val</span> <span class="o">*</span> <span class="n">lgd_val</span>
+<span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">k_val</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">"一般公司"</span><span class="p">,</span> <span class="n">k_corp</span><span class="p">),</span> <span class="p">(</span><span class="s2">"中小企业SME"</span><span class="p">,</span> <span class="n">k_sme</span><span class="p">),</span> <span class="p">(</span><span class="s2">"监管零售"</span><span class="p">,</span> <span class="n">k_retail</span><span class="p">)]:</span>
+    <span class="n">floor_rate</span> <span class="o">=</span> <span class="n">ftp</span> <span class="o">+</span> <span class="n">opex</span> <span class="o">+</span> <span class="n">el_rate</span> <span class="o">+</span> <span class="n">k_val</span> <span class="o">*</span> <span class="n">target_roe</span>
+    <span class="nb">print</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">label</span><span class="si">:</span><span class="s2">10s</span><span class="si">}</span><span class="s2"> | EL% = </span><span class="si">{</span><span class="n">el_rate</span><span class="si">:</span><span class="s2">.2%</span><span class="si">}</span><span class="s2"> | 资本成本 = </span><span class="si">{</span><span class="n">k_val</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">target_roe</span><span class="si">:</span><span class="s2">.2%</span><span class="si">}</span><span class="s2"> | 底线定价 = </span><span class="si">{</span><span class="n">floor_rate</span><span class="si">:</span><span class="s2">.2%</span><span class="si">}</span><span class="s2">"</span>
+    <span class="p">)</span>
+
+<span class="c1"># 3. Vasicek 单因子情景压力测试：TTC PD -&gt; 不同宏观情景下的 PIT PD（含 99.9% IRB 压力情景）</span>
+<span class="n">pit_scenarios</span> <span class="o">=</span> <span class="n">conditional_pd</span><span class="p">(</span><span class="n">pd_val</span><span class="p">,</span> <span class="n">correlation</span><span class="o">=</span><span class="n">r_sme</span><span class="p">,</span> <span class="n">factor</span><span class="o">=</span><span class="p">[</span><span class="mf">1.5</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.5</span><span class="p">,</span> <span class="o">-</span><span class="mf">2.5</span><span class="p">])</span>
+<span class="n">pit_irb_stress</span> <span class="o">=</span> <span class="n">conditional_pd</span><span class="p">(</span><span class="n">pd_val</span><span class="p">,</span> <span class="n">correlation</span><span class="o">=</span><span class="n">r_sme</span><span class="p">,</span> <span class="n">level</span><span class="o">=</span><span class="mf">0.999</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"情景 PIT PD (景气/中性/轻度衰退/深度衰退):"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">pit_scenarios</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"99.9% 极端衰退条件 PD: </span><span class="si">{</span><span class="n">pit_irb_stress</span><span class="si">:</span><span class="s2">.4%</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+<span class="c1"># 4. 基于历史年度违约率序列拟合长期 PD 与实证资产相关性，并反推各年隐含系统性因子 z</span>
+<span class="n">hist_dr</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.008</span><span class="p">,</span> <span class="mf">0.011</span><span class="p">,</span> <span class="mf">0.014</span><span class="p">,</span> <span class="mf">0.029</span><span class="p">,</span> <span class="mf">0.019</span><span class="p">,</span> <span class="mf">0.012</span><span class="p">,</span> <span class="mf">0.009</span><span class="p">,</span> <span class="mf">0.016</span><span class="p">]</span>
+<span class="n">fitted_pd</span><span class="p">,</span> <span class="n">fitted_rho</span> <span class="o">=</span> <span class="n">vasicek_fit</span><span class="p">(</span><span class="n">hist_dr</span><span class="p">)</span>
+<span class="n">implied_z</span> <span class="o">=</span> <span class="n">systematic_factor</span><span class="p">(</span><span class="n">hist_dr</span><span class="p">,</span> <span class="n">fitted_pd</span><span class="p">,</span> <span class="n">correlation</span><span class="o">=</span><span class="n">fitted_rho</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Vasicek 拟合结果: 长期 PD = </span><span class="si">{</span><span class="n">fitted_pd</span><span class="si">:</span><span class="s2">.4%</span><span class="si">}</span><span class="s2">, 实证相关性 rho = </span><span class="si">{</span><span class="n">fitted_rho</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"各年隐含宏观因子 z:"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">implied_z</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
+
+<span class="c1"># 5. 低违约组合（LDP）Pluto-Tasche 最审慎 PD 上界（如优质白名单客群 3 个等级均 0 违约）</span>
+<span class="n">ldp_bounds</span> <span class="o">=</span> <span class="n">most_prudent_pd</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">120</span><span class="p">,</span> <span class="mi">350</span><span class="p">,</span> <span class="mi">280</span><span class="p">],</span> <span class="n">level</span><span class="o">=</span><span class="mf">0.90</span><span class="p">,</span> <span class="n">correlation</span><span class="o">=</span><span class="mf">0.12</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"LDP 90% 置信度最审慎 PD 上界:"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">ldp_bounds</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+</pre></div>
+</div>
+</section>
+<section id="id4">
+<span id="延伸阅读"></span><h2>延伸阅读<a class="headerlink" href="#id4" title="链接到此标题。">#</a></h2>
+<ul class="simple">
+<li><p>预期信用损失（ECL = PD × EAD × LGD）与 IFRS 9 三阶段拨备测算：参见 <a class="reference internal" href="ecl.html"><span class="doc">预期信用损失（ECL）与三要素测算</span></a></p></li>
+<li><p>长期中心趋势（CT）概率校准与全行主标尺设计：参见 <a class="reference internal" href="calibration_and_master_scale.html"><span class="doc">概率校准、分数调整与主标尺设计</span></a></p></li>
+<li><p>放款口径、日均余额口径、IRR 与 RAROC 产品盈利分析：参见 <a class="reference internal" href="../operations/profitability_analysis.html"><span class="doc">信贷产品盈利分析</span></a></p></li>
+</ul>
+</section>
+<hr class="docutils" />
+<section id="id5">
+<span id="参考资料"></span><h2>参考资料<a class="headerlink" href="#id5" title="链接到此标题。">#</a></h2>
+<ul class="simple">
+<li><p>[1] Basel Committee on Banking Supervision (BCBS). <em>Basel Framework — CRE31: IRB approach: risk weight functions</em> &amp; <em>CRE32: IRB approach: risk components</em>.</p></li>
+<li><p>[2] 国家金融监督管理总局：《商业银行资本管理办法》（2023 年第 4 号令），附件 6《信用风险内部评级法风险加权资产计量规则》。</p></li>
+<li><p>[3] Oldrich A. Vasicek. <em>The Distribution of Loan Portfolio Value</em>. Risk, 15(12), 2002, pp. 160–162.</p></li>
+<li><p>[4] Michael B. Gordy. <em>A Risk-Factor Model Foundation for Ratings-Based Bank Capital Rules</em>. Journal of Financial Intermediation, 12(3), 2003, pp. 199–232.</p></li>
+<li><p>[5] Katja Pluto &amp; Dirk Tasche. <em>Thinking Positively</em>. Risk, 18(8), 2005, pp. 72–78.</p></li>
+</ul>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="ecl.html"
+       title="上一页">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">上一页</p>
+        <p class="prev-next-title">预期信用损失（ECL）与三要素测算</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="../strategy/index.html"
+       title="下一页">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">下一页</p>
+        <p class="prev-next-title">策略、授信额度与反欺诈</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> 当前页面
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#el-ul">1. 预期损失（EL）、非预期损失（UL）与资本缓冲</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#vasicek-asrf">2. Vasicek 单因子渐近信用风险模型（ASRF）</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">2.1 结构化资产价值与条件违约概率</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">2.2 组合不变性与 99.9% 置信分位数</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#r">3. 资产相关性 <span class="math notranslate nohighlight">\(R\)</span>：公司、中小企业规模调整与零售对比</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">3.1 五大资产类别相关性与期限适用规则对比</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#sme">3.2 小微企业（SME）规模调整与「监管零售」资本红利</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#b-text-pd-m">4. 期限调整因子 <span class="math notranslate nohighlight">\(b(\text{PD})\)</span> 与有效期限 <span class="math notranslate nohighlight">\(M\)</span></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#krwa">5. 资本要求 <span class="math notranslate nohighlight">\(K\)</span>、RWA 计量与端到端架构流</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#raroc">6. 衔接 RAROC 与风险底线定价闭环</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#kivi-capital-python">7. 配套 <code class="docutils literal notranslate"><span class="pre">kivi.capital</span></code> Python 实战示例</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">延伸阅读</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">参考资料</a></li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+
+  
+  <div class="tocsection editthispage">
+    <a href="https://github.com/gchensy/kivi-book/edit/main/docs/modeling/basel_irb_capital.md">
+      <i class="fa-solid fa-pencil"></i>
+      
+      
+        
+          由 GitHub 编辑
+        
+      
+    </a>
+  </div>
+</div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2024-2026, Chensy.
+      <br/>
+    
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    由 <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.1创建。
+  </p>
+</div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

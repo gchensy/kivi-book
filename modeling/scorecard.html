@@ -1,0 +1,1650 @@
+<!DOCTYPE html>
+
+
+<html lang="zh-CN" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta property="og:title" content="评分卡建设全流程" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://gchensy.github.io/kivi-book/modeling/scorecard.html" />
+<meta property="og:site_name" content="kivi-book · 中文小微风控业务知识库" />
+<meta property="og:description" content="系统阐述标准信用评分卡（A/B/C 卡）的逻辑回归数学原理、自动分箱与单调性校验、WOE/分数转换、单变量分析、相关性与 VIF 共线性筛选、模型拟合评估以及权重/概率分数映射的完整实务流程。 1. 逻辑回归与评分卡数学原理: 1.1 风控与评分卡分类: 信用评分卡模型是最经典的金融风控建模工具之一，根据客户属性..." />
+<meta name="description" content="系统阐述标准信用评分卡（A/B/C 卡）的逻辑回归数学原理、自动分箱与单调性校验、WOE/分数转换、单变量分析、相关性与 VIF 共线性筛选、模型拟合评估以及权重/概率分数映射的完整实务流程。 1. 逻辑回归与评分卡数学原理: 1.1 风控与评分卡分类: 信用评分卡模型是最经典的金融风控建模工具之一，根据客户属性..." />
+
+    <title>评分卡建设全流程 &#8212; kivi-book · 中文小微风控业务知识库</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=023eeabe" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
+
+    <script src="../_static/documentation_options.js?v=b5f389fc"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=fd10adb8"></script>
+    <script src="../_static/translations.js?v=540d3cec"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'modeling/scorecard';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="canonical" href="https://gchensy.github.io/kivi-book/modeling/scorecard.html" />
+    <link rel="icon" href="../_static/kivi-mark.svg"/>
+    <link rel="index" title="索引" href="../genindex.html" />
+    <link rel="search" title="搜索" href="../search.html" />
+    <link rel="next" title="树模型（XGBoost / LightGBM）与 SHAP 可解释性" href="gbdt_and_shap.html" />
+    <link rel="prev" title="标签定义与样本构造" href="sample_design.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="zh-CN"/>
+  <meta name="docsearch:version" content="0.1.0" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">跳转至主要内容</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>回到顶部</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="版本警告"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="网页导航" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class=" navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../_static/kivi-mark.svg" class="logo__image only-light" alt="kivi-book · 中文小微风控业务知识库"/>
+    <img src="../_static/kivi-mark.svg" class="logo__image only-dark pst-js-only" alt="kivi-book · 中文小微风控业务知识库"/>
+  
+  
+    <p class="title logo__title">kivi-book</p>
+  
+</a></div>
+    
+      <div class="navbar-item"><span class="kivi-version" title="kivi-book · 中文小微风控业务知识库 v0.1.0">v0.1.0</span></div>
+    
+  </div>
+  
+  <div class=" navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../intro/index.html">
+    入门与业务全景
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../data/index.html">
+    数据源与小微指标体系
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    评分卡与信用评级方法论
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../strategy/index.html">
+    策略、授信额度与反欺诈
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../operations/index.html">
+    贷后、监控与盈利分析
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="搜索" aria-label="搜索" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">搜索</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="亮色"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="暗色"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>亮色</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>暗色</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi-book" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi" title="kivi 工具包" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-cube fa-lg" aria-hidden="true"></i><span class="visually-hidden">kivi 工具包</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="搜索" aria-label="搜索" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">搜索</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="当前页面" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../intro/index.html">
+    入门与业务全景
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../data/index.html">
+    数据源与小微指标体系
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    评分卡与信用评级方法论
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../strategy/index.html">
+    策略、授信额度与反欺诈
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../operations/index.html">
+    贷后、监控与盈利分析
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="亮色"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="暗色"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>亮色</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>暗色</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi-book" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi" title="kivi 工具包" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-cube fa-lg" aria-hidden="true"></i><span class="visually-hidden">kivi 工具包</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="章节导航">
+  <p class="bd-links__title" role="heading" aria-level="1">章节导航</p>
+  <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="sample_design.html">标签定义与样本构造</a></li>
+<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">评分卡建设全流程</a></li>
+<li class="toctree-l1"><a class="reference internal" href="gbdt_and_shap.html">树模型（XGBoost / LightGBM）与 SHAP 可解释性</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reject_inference.html">拒绝推断</a></li>
+<li class="toctree-l1"><a class="reference internal" href="calibration_and_master_scale.html">概率校准、分数调整与主标尺设计</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ecl.html">预期信用损失（ECL）与三要素测算</a></li>
+<li class="toctree-l1"><a class="reference internal" href="basel_irb_capital.html">巴塞尔内部评级法（IRB）监管资本与 RWA 计量</a></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../index.html" class="nav-link" aria-label="初始页面">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="index.html" class="nav-link">评分卡与信用评级方法论</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">评分卡建设全流程</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="id1">
+<span id="评分卡建设全流程"></span><h1>评分卡建设全流程<a class="headerlink" href="#id1" title="链接到此标题。">#</a></h1>
+<blockquote>
+<div><p>系统阐述标准信用评分卡（A/B/C 卡）的逻辑回归数学原理、自动分箱与单调性校验、WOE/分数转换、单变量分析、相关性与 VIF 共线性筛选、模型拟合评估以及权重/概率分数映射的完整实务流程。</p>
+</div></blockquote>
+<div class="admonition tip">
+<p class="admonition-title">小技巧</p>
+<p>本章节系统拆解标准信用评分卡的业务方法论与完整流程。若需在 Python 中直接调用成熟 API 完成分箱、WOE、VIF、评分卡构建与 JSON 生产化导出，请参阅配套开源风控分析库 <a class="reference external" href="https://gchensy.github.io/kivi/">kivi 官方文档</a>。</p>
+</div>
+<section id="id2">
+<span id="1-逻辑回归与评分卡数学原理"></span><h2>1. 逻辑回归与评分卡数学原理<a class="headerlink" href="#id2" title="链接到此标题。">#</a></h2>
+<section id="id3">
+<span id="11-风控与评分卡分类"></span><h3>1.1 风控与评分卡分类<a class="headerlink" href="#id3" title="链接到此标题。">#</a></h3>
+<p>信用评分卡模型是最经典的金融风控建模工具之一，根据客户属性与历史行为数据量化其信用风险。按信贷生命周期阶段可分为三类：</p>
+<ol class="arabic simple">
+<li><p><strong>贷前</strong>：申请评分卡（Application Scorecard），简称 <strong>A 卡</strong>；</p></li>
+<li><p><strong>贷中</strong>：行为评分卡（Behavior Scorecard），简称 <strong>B 卡</strong>；</p></li>
+<li><p><strong>贷后</strong>：催收评分卡（Collection Scorecard），简称 <strong>C 卡</strong>。</p></li>
+</ol>
+</section>
+<section id="id4">
+<span id="12-逻辑回归与线性分数映射"></span><h3>1.2 逻辑回归与线性分数映射<a class="headerlink" href="#id4" title="链接到此标题。">#</a></h3>
+<p><strong>逻辑回归具有良好的概率校准特性，其输出概率与真实违约概率之间存在较好的一致性</strong>，因此可直接通过赔率（Odds）的对数将违约概率线性映射为易读的整数信用分。</p>
+<p>记客户违约概率为 <span class="math notranslate nohighlight">\(p\)</span>，正常履约概率为 <span class="math notranslate nohighlight">\(1 - p\)</span>：</p>
+<div class="math notranslate nohighlight">
+\[p(y = 1 \mid \theta, X, b) = \frac{1}{1 + e^{-(\theta^T X + b)}}\]</div>
+<p>整理得对数赔率（Log-Odds）形式：</p>
+<div class="math notranslate nohighlight">
+\[\ln\left(\frac{p}{1 - p}\right) = \theta^T X + b\]</div>
+<p>定义赔率 <span class="math notranslate nohighlight">\(\text{Odds}\)</span> 及正刻度常数 <span class="math notranslate nohighlight">\(A, B\)</span>：</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}\begin{cases}
+A &gt; 0,\ B &gt; 0 \\
+\text{Odds} = \dfrac{p}{1 - p}
+\end{cases}\end{split}\]</div>
+<p>将 <span class="math notranslate nohighlight">\(\text{Odds}\)</span> 代入逻辑回归方程：</p>
+<div class="math notranslate nohighlight">
+\[\ln(\text{Odds}) = \theta^T X + b\]</div>
+<p>评分卡分值定义为对数赔率的线性函数：</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}\begin{aligned}
+\text{Score} &amp;= A - B \times \ln(\text{Odds}) \\
+&amp;= A - B \left[\theta^T \text{WOE}(X) + b\right]
+\end{aligned}\end{split}\]</div>
+<p>其中 <span class="math notranslate nohighlight">\(A\)</span> 称为<strong>补偿（Offset）</strong>，<span class="math notranslate nohighlight">\(B\)</span> 称为<strong>刻度（Factor）</strong>。<span class="math notranslate nohighlight">\(B\)</span> 前面的负号保证违约概率越低、得分越高（即「高分低风险、低分高风险」）。求解 <span class="math notranslate nohighlight">\(A\)</span> 与 <span class="math notranslate nohighlight">\(B\)</span> 通常需设定三个业务标定参数：</p>
+<ol class="arabic simple">
+<li><p><strong>基准 Odds（<span class="math notranslate nohighlight">\(\text{Odds}_0\)</span>）</strong>：与目标基准违约概率一一对应的坏好比；</p></li>
+<li><p><strong>基准分数（<span class="math notranslate nohighlight">\(\text{Base\_score}\)</span>）</strong>：当赔率为 <span class="math notranslate nohighlight">\(\text{Odds}_0\)</span> 时对应的预期信用分；</p></li>
+<li><p><strong>PDO（Points to Double the Odds）</strong>：赔率（坏好比）翻倍时信用分减少的分数。</p></li>
+</ol>
+<p>联立方程即可解出 <span class="math notranslate nohighlight">\(A\)</span> 与 <span class="math notranslate nohighlight">\(B\)</span>：</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}\begin{aligned}
+\text{Base\_score} &amp;= A - B \times \ln(\text{Odds}_0) \\
+\text{Base\_score} - \text{PDO} &amp;= A - B \times \ln(2\,\text{Odds}_0) \\
+B &amp;= \frac{\text{PDO}}{\ln 2} \\
+A &amp;= \text{Base\_score} + B \times \ln(\text{Odds}_0)
+\end{aligned}\end{split}\]</div>
+<p>生产落地上线时，可将总评分拆解为<strong>基础分（Base Points）<strong>与</strong>各特征对应分箱得分</strong>之和，便于以静态评分表形式部署到决策引擎：</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}\begin{aligned}
+\text{BasePoints} &amp;= A - B \cdot b \\
+\text{Points}_{i, j} &amp;= -B \cdot \theta_i \cdot \text{WOE}_{i, j} \\
+\text{Score} &amp;= \text{BasePoints} + \sum_{i=1}^{n} \text{Points}_{i, j(x_i)}
+\end{aligned}\end{split}\]</div>
+<p>其中 <span class="math notranslate nohighlight">\(\theta_i\)</span> 为第 <span class="math notranslate nohighlight">\(i\)</span> 个特征的逻辑回归系数，<span class="math notranslate nohighlight">\(\text{WOE}_{i, j}\)</span> 为该特征第 <span class="math notranslate nohighlight">\(j\)</span> 个分箱的证据权重，<span class="math notranslate nohighlight">\(j(x_i)\)</span> 表示样本特征值 <span class="math notranslate nohighlight">\(x_i\)</span> 所落入的分箱编号。</p>
+</section>
+</section>
+<section id="id5">
+<span id="2-评分卡建设全流程实践"></span><h2>2. 评分卡建设全流程实践<a class="headerlink" href="#id5" title="链接到此标题。">#</a></h2>
+<p>在正式进入建模前，需先完成样本构建与四大基础检查（违约迁徙、违约标签、观察期、表现期），详见 <a class="reference internal" href="sample_design.html"><span class="std std-doc">标签定义与样本构造</span></a>。</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p><strong>统一合成小微企业数据集说明</strong>：以下全流程表格、图表与指标均基于仓库自包含演示脚本 <code class="docutils literal notranslate"><span class="pre">scripts/sme_end_to_end_demo.py</span></code>（固定随机种子 <code class="docutils literal notranslate"><span class="pre">SEED</span> <span class="pre">=</span> <span class="pre">20240630</span></code>）生成的合成小微企业面板数据实跑得到。全量开发期申请样本 <code class="docutils literal notranslate"><span class="pre">20,000</span></code> 户，按约 <code class="docutils literal notranslate"><span class="pre">70%</span></code> 审批通过率切分后：</p>
+<ul class="simple">
+<li><p><strong>放款训练集（KGB）</strong>：<code class="docutils literal notranslate"><span class="pre">9,835</span></code> 户（违约 <code class="docutils literal notranslate"><span class="pre">437</span></code> 户，坏账率 <code class="docutils literal notranslate"><span class="pre">4.44%</span></code>）；</p></li>
+<li><p><strong>全量申请验证集（TTD）</strong>：<code class="docutils literal notranslate"><span class="pre">5,941</span></code> 户（违约 <code class="docutils literal notranslate"><span class="pre">424</span></code> 户，坏账率 <code class="docutils literal notranslate"><span class="pre">7.14%</span></code>）；</p></li>
+<li><p><strong>候选核心特征（7 个）</strong>：<code class="docutils literal notranslate"><span class="pre">tax_burden_12m</span></code>（近 12 个月综合税负率）、<code class="docutils literal notranslate"><span class="pre">income_level_12m</span></code>（收入负债杠杆率 = <code class="docutils literal notranslate"><span class="pre">loan_mean_12m</span> <span class="pre">/</span> <span class="pre">income_sum_12m</span></code>）、<code class="docutils literal notranslate"><span class="pre">income_trend_3m_12m</span></code>（近 3 月回款占近 12 月比重）、<code class="docutils literal notranslate"><span class="pre">income_months_12m</span></code>（近 12 个月有效回款月数）、<code class="docutils literal notranslate"><span class="pre">year</span></code>（企业经营年限）、<code class="docutils literal notranslate"><span class="pre">tax_sum_12m_industry_pct</span></code>（近 12 个月纳税额行业内百分位排名）、<code class="docutils literal notranslate"><span class="pre">income_sum_12m_industry_pct</span></code>（近 12 个月回款额行业内百分位排名）。</p></li>
+</ul>
+<p>比率型指标使用负数哨兵码独立表达缺失语义：<code class="docutils literal notranslate"><span class="pre">-999</span></code> 表示双缺失（无回款/无贷款或无本行流水）、<code class="docutils literal notranslate"><span class="pre">-998</span></code> 表示有贷无回款、<code class="docutils literal notranslate"><span class="pre">-997</span></code> 表示有回款无贷款（参见 <a class="reference internal" href="../data/indicator_practice.html"><span class="doc">小微指标体系构建框架与大数据实践</span></a>）。所有数据均为合成数据，不含任何真实客户信息，也不含事后泄露字段或敏感个人属性。</p>
+</div>
+<section id="id6">
+<span id="21-指标自动分箱与业务判别"></span><h3>2.1 指标自动分箱与业务判别<a class="headerlink" href="#id6" title="链接到此标题。">#</a></h3>
+<section id="id7">
+<h4>2.1.1 自动分箱策略<a class="headerlink" href="#id7" title="链接到此标题。">#</a></h4>
+<p>实务中常优先采用<strong>有监督单调分箱</strong>（如 <code class="docutils literal notranslate"><span class="pre">kivi.binning.monotonic_edges</span></code>），将最多 5 个常规数值分箱与负数哨兵码（<code class="docutils literal notranslate"><span class="pre">-999</span></code>、<code class="docutils literal notranslate"><span class="pre">-998</span></code>、<code class="docutils literal notranslate"><span class="pre">-997</span></code>）独立分箱，确保常规区间内各箱 <code class="docutils literal notranslate"><span class="pre">WOE</span></code>（或违约率）严格单调；同时记录因全缺失或单一取值导致分箱失败的字段（<code class="docutils literal notranslate"><span class="pre">fault_cols</span></code>）以便单独核查。</p>
+<p>以下两表分别展示 <code class="docutils literal notranslate"><span class="pre">tax_burden_12m</span></code> 与 <code class="docutils literal notranslate"><span class="pre">income_level_12m</span></code> 在 KGB 训练集（<code class="docutils literal notranslate"><span class="pre">n</span> <span class="pre">=</span> <span class="pre">9,835</span></code>）上的自动单调分箱结果（WOE 按 <span class="math notranslate nohighlight">\(\ln(\text{Bad\%}/\text{Good\%})\)</span> 定义，<strong>WOE 越大代表风险越高</strong>）：</p>
+<p><strong>表 1：<code class="docutils literal notranslate"><span class="pre">tax_burden_12m</span></code>（近 12 个月综合税负率）单调分箱结果（总 IV = <code class="docutils literal notranslate"><span class="pre">0.3867</span></code>）</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>分箱区间 (<code class="docutils literal notranslate"><span class="pre">bin</span></code>)</p></th>
+<th class="head text-right"><p>正常户 (<code class="docutils literal notranslate"><span class="pre">non_event</span></code>)</p></th>
+<th class="head text-right"><p>违约户 (<code class="docutils literal notranslate"><span class="pre">event</span></code>)</p></th>
+<th class="head text-right"><p>合计 (<code class="docutils literal notranslate"><span class="pre">total</span></code>)</p></th>
+<th class="head text-right"><p>违约率 (<code class="docutils literal notranslate"><span class="pre">event_rate</span></code>)</p></th>
+<th class="head text-right"><p>WOE</p></th>
+<th class="head text-right"><p>IV</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">-999.0</span></code>（无本行回款流水）</p></td>
+<td class="text-right"><p>336</p></td>
+<td class="text-right"><p>18</p></td>
+<td class="text-right"><p>354</p></td>
+<td class="text-right"><p>5.08%</p></td>
+<td class="text-right"><p>+0.1416</p></td>
+<td class="text-right"><p>0.0008</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">(-inf,</span> <span class="pre">0.0215]</span></code></p></td>
+<td class="text-right"><p>418</p></td>
+<td class="text-right"><p>57</p></td>
+<td class="text-right"><p>475</p></td>
+<td class="text-right"><p>12.00%</p></td>
+<td class="text-right"><p>+1.0759</p></td>
+<td class="text-right"><p>0.0925</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">(0.0215,</span> <span class="pre">0.0301]</span></code></p></td>
+<td class="text-right"><p>2,657</p></td>
+<td class="text-right"><p>187</p></td>
+<td class="text-right"><p>2,844</p></td>
+<td class="text-right"><p>6.58%</p></td>
+<td class="text-right"><p>+0.4145</p></td>
+<td class="text-right"><p>0.0602</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">(0.0301,</span> <span class="pre">0.0336]</span></code></p></td>
+<td class="text-right"><p>1,822</p></td>
+<td class="text-right"><p>74</p></td>
+<td class="text-right"><p>1,896</p></td>
+<td class="text-right"><p>3.90%</p></td>
+<td class="text-right"><p>-0.1353</p></td>
+<td class="text-right"><p>0.0033</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">(0.0336,</span> <span class="pre">0.0376]</span></code></p></td>
+<td class="text-right"><p>1,826</p></td>
+<td class="text-right"><p>70</p></td>
+<td class="text-right"><p>1,896</p></td>
+<td class="text-right"><p>3.69%</p></td>
+<td class="text-right"><p>-0.1931</p></td>
+<td class="text-right"><p>0.0066</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">(0.0376,</span> <span class="pre">inf]</span></code></p></td>
+<td class="text-right"><p>2,339</p></td>
+<td class="text-right"><p>31</p></td>
+<td class="text-right"><p>2,370</p></td>
+<td class="text-right"><p>1.31%</p></td>
+<td class="text-right"><p>-1.2552</p></td>
+<td class="text-right"><p>0.2234</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>表 2：<code class="docutils literal notranslate"><span class="pre">income_level_12m</span></code>（收入负债杠杆率）单调分箱结果（总 IV = <code class="docutils literal notranslate"><span class="pre">0.2353</span></code>）</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>分箱区间 (<code class="docutils literal notranslate"><span class="pre">bin</span></code>)</p></th>
+<th class="head text-right"><p>正常户 (<code class="docutils literal notranslate"><span class="pre">non_event</span></code>)</p></th>
+<th class="head text-right"><p>违约户 (<code class="docutils literal notranslate"><span class="pre">event</span></code>)</p></th>
+<th class="head text-right"><p>合计 (<code class="docutils literal notranslate"><span class="pre">total</span></code>)</p></th>
+<th class="head text-right"><p>违约率 (<code class="docutils literal notranslate"><span class="pre">event_rate</span></code>)</p></th>
+<th class="head text-right"><p>WOE</p></th>
+<th class="head text-right"><p>IV</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">-999.0</span></code>（双缺失：无贷无回款）</p></td>
+<td class="text-right"><p>147</p></td>
+<td class="text-right"><p>4</p></td>
+<td class="text-right"><p>151</p></td>
+<td class="text-right"><p>2.65%</p></td>
+<td class="text-right"><p>-0.5358</p></td>
+<td class="text-right"><p>0.0035</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">-998.0</span></code>（有贷无回款）</p></td>
+<td class="text-right"><p>189</p></td>
+<td class="text-right"><p>14</p></td>
+<td class="text-right"><p>203</p></td>
+<td class="text-right"><p>6.90%</p></td>
+<td class="text-right"><p>+0.4656</p></td>
+<td class="text-right"><p>0.0056</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">-997.0</span></code>（有回款无贷款）</p></td>
+<td class="text-right"><p>3,633</p></td>
+<td class="text-right"><p>149</p></td>
+<td class="text-right"><p>3,782</p></td>
+<td class="text-right"><p>3.94%</p></td>
+<td class="text-right"><p>-0.1255</p></td>
+<td class="text-right"><p>0.0057</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">(-inf,</span> <span class="pre">0.0631]</span></code></p></td>
+<td class="text-right"><p>1,127</p></td>
+<td class="text-right"><p>13</p></td>
+<td class="text-right"><p>1,140</p></td>
+<td class="text-right"><p>1.14%</p></td>
+<td class="text-right"><p>-1.3940</p></td>
+<td class="text-right"><p>0.1257</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">(0.0631,</span> <span class="pre">0.121]</span></code></p></td>
+<td class="text-right"><p>2,185</p></td>
+<td class="text-right"><p>94</p></td>
+<td class="text-right"><p>2,279</p></td>
+<td class="text-right"><p>4.12%</p></td>
+<td class="text-right"><p>-0.0778</p></td>
+<td class="text-right"><p>0.0014</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">(0.121,</span> <span class="pre">0.173]</span></code></p></td>
+<td class="text-right"><p>1,074</p></td>
+<td class="text-right"><p>66</p></td>
+<td class="text-right"><p>1,140</p></td>
+<td class="text-right"><p>5.79%</p></td>
+<td class="text-right"><p>+0.2788</p></td>
+<td class="text-right"><p>0.0102</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">(0.173,</span> <span class="pre">0.287]</span></code></p></td>
+<td class="text-right"><p>790</p></td>
+<td class="text-right"><p>65</p></td>
+<td class="text-right"><p>855</p></td>
+<td class="text-right"><p>7.60%</p></td>
+<td class="text-right"><p>+0.5707</p></td>
+<td class="text-right"><p>0.0369</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">(0.287,</span> <span class="pre">inf]</span></code></p></td>
+<td class="text-right"><p>253</p></td>
+<td class="text-right"><p>32</p></td>
+<td class="text-right"><p>285</p></td>
+<td class="text-right"><p>11.23%</p></td>
+<td class="text-right"><p>+1.0007</p></td>
+<td class="text-right"><p>0.0463</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>可以看到：在剔除哨兵码后，综合税负率越高违约率越低（<code class="docutils literal notranslate"><span class="pre">12.00%</span> <span class="pre">→</span> <span class="pre">1.31%</span></code>），收入负债杠杆率越高违约率越高（<code class="docutils literal notranslate"><span class="pre">1.14%</span> <span class="pre">→</span> <span class="pre">11.23%</span></code>），且 <code class="docutils literal notranslate"><span class="pre">-998</span></code>（有贷无回款，违约率 <code class="docutils literal notranslate"><span class="pre">6.90%</span></code>）的风险显著高于 <code class="docutils literal notranslate"><span class="pre">-997</span></code>（有回款无贷款，违约率 <code class="docutils literal notranslate"><span class="pre">3.94%</span></code>），印证了拆分缺失语义的业务必要性。</p>
+</section>
+<section id="id8">
+<h4>2.1.2 分箱效果分析要点<a class="headerlink" href="#id8" title="链接到此标题。">#</a></h4>
+<p><strong>一、分箱单调性校验</strong></p>
+<p>分箱 <code class="docutils literal notranslate"><span class="pre">WOE</span></code> 趋势应尽量保持单调；若呈现 U 型或倒 U 型非单调分布，必须确认拐点具备明确经济含义，且警惕未来样本漂移导致拐点偏移的风险：</p>
+<ol class="arabic simple">
+<li><p><strong>单调递增</strong>：</p>
+<ul class="simple">
+<li><p>如收入负债杠杆率 <code class="docutils literal notranslate"><span class="pre">income_level_12m</span></code> 的违约率从 <code class="docutils literal notranslate"><span class="pre">1.14%</span></code> 递增至 <code class="docutils literal notranslate"><span class="pre">11.23%</span></code>（对应 <code class="docutils literal notranslate"><span class="pre">WOE</span></code> 从 <code class="docutils literal notranslate"><span class="pre">-1.39</span></code> 递增至 <code class="docutils literal notranslate"><span class="pre">+1.00</span></code>），符合业务直觉；</p></li>
+<li><p>若出现相邻分箱得分相同，应合并分箱或重新切分。</p></li>
+</ul>
+</li>
+<li><p><strong>单调递减</strong>：</p>
+<ul class="simple">
+<li><p>如企业经营年限 <code class="docutils literal notranslate"><span class="pre">year</span></code> 或综合税负率 <code class="docutils literal notranslate"><span class="pre">tax_burden_12m</span></code> 的风险随数值增大单调下降，符合业务直觉。</p></li>
+</ul>
+</li>
+<li><p><strong>先增后减（倒 U 型）</strong>：</p>
+<ul class="simple">
+<li><p>如企业主年龄等特定人口属性指标，需重点确认峰值区间是否符合经验直觉，并评估拐点稳定性。</p></li>
+</ul>
+</li>
+<li><p><strong>先减后增（U 型）</strong>：判别原则同先增后减。</p></li>
+</ol>
+<p><strong>二、分箱业务合理性与区分能力</strong></p>
+<ol class="arabic simple">
+<li><p><strong>审慎处理空箱得分</strong>：客户某项指标缺失（<code class="docutils literal notranslate"><span class="pre">NaN</span></code>）意味着信息不足，从审慎原则出发空箱分值不宜过高；</p></li>
+<li><p><strong>区分比率型指标的缺失语义</strong>：如上表 <code class="docutils literal notranslate"><span class="pre">income_level_12m</span></code>（<code class="docutils literal notranslate"><span class="pre">loan_mean_12m</span> <span class="pre">/</span> <span class="pre">income_sum_12m</span></code>），必须区分 <code class="docutils literal notranslate"><span class="pre">-998</span></code>（有贷无回款，高风险）与 <code class="docutils literal notranslate"><span class="pre">-997</span></code>（有回款无贷款，低风险）；</p></li>
+<li><p><strong>周期匹配</strong>：在长周期指标上应匹配长周期的违约观察口径；</p></li>
+<li><p><strong>警惕双义性规模指标</strong>：单纯的「回款绝对额高」或「贷款总额高」在不同行业之间量纲差异巨大（如批发业与零售业），通常应改用比率类指标或行业内百分位排名替代纯规模指标；</p></li>
+<li><p><strong>同族指标口径统一</strong>：同类衍生指标（如近 3/6/12 个月）的分箱切分方向与赋分逻辑不应相互冲突。</p></li>
+</ol>
+</section>
+<section id="woe">
+<h4>2.1.3 原始值转换为 WOE / 分箱分值<a class="headerlink" href="#woe" title="链接到此标题。">#</a></h4>
+<p>完成分箱后，需将每条样本的原始数值映射为对应分箱的 <code class="docutils literal notranslate"><span class="pre">WOE</span></code> 值（直接输入逻辑回归）或归一化 <code class="docutils literal notranslate"><span class="pre">0–100</span></code> 的单指标分箱分值（高分低风险，便于业务直观核验）。以下展示 KGB 训练集前 5 户企业的映射前后对照：</p>
+<p><strong>原始指标数值示例（前 5 户）：</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p><code class="docutils literal notranslate"><span class="pre">uuid</span></code></p></th>
+<th class="head text-right"><p><code class="docutils literal notranslate"><span class="pre">year</span></code></p></th>
+<th class="head text-right"><p><code class="docutils literal notranslate"><span class="pre">income_months_12m</span></code></p></th>
+<th class="head text-right"><p><code class="docutils literal notranslate"><span class="pre">income_level_12m</span></code></p></th>
+<th class="head text-right"><p><code class="docutils literal notranslate"><span class="pre">tax_burden_12m</span></code></p></th>
+<th class="head text-right"><p><code class="docutils literal notranslate"><span class="pre">income_trend_3m_12m</span></code></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">D00000</span></code></p></td>
+<td class="text-right"><p>4.5</p></td>
+<td class="text-right"><p>10</p></td>
+<td class="text-right"><p>-997.0000</p></td>
+<td class="text-right"><p>0.0336</p></td>
+<td class="text-right"><p>0.2821</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">D00004</span></code></p></td>
+<td class="text-right"><p>3.2</p></td>
+<td class="text-right"><p>12</p></td>
+<td class="text-right"><p>0.0942</p></td>
+<td class="text-right"><p>0.0291</p></td>
+<td class="text-right"><p>0.2851</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">D00005</span></code></p></td>
+<td class="text-right"><p>3.3</p></td>
+<td class="text-right"><p>9</p></td>
+<td class="text-right"><p>-997.0000</p></td>
+<td class="text-right"><p>0.0462</p></td>
+<td class="text-right"><p>0.3211</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">D00007</span></code></p></td>
+<td class="text-right"><p>10.0</p></td>
+<td class="text-right"><p>12</p></td>
+<td class="text-right"><p>-997.0000</p></td>
+<td class="text-right"><p>0.0455</p></td>
+<td class="text-right"><p>0.2490</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">D00009</span></code></p></td>
+<td class="text-right"><p>9.2</p></td>
+<td class="text-right"><p>12</p></td>
+<td class="text-right"><p>0.0893</p></td>
+<td class="text-right"><p>0.0319</p></td>
+<td class="text-right"><p>0.2438</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>映射后的 WOE 值（左）与归一化分箱分值 <code class="docutils literal notranslate"><span class="pre">0–100</span></code>（右，高分低风险）：</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p><code class="docutils literal notranslate"><span class="pre">uuid</span></code></p></th>
+<th class="head text-right"><p><code class="docutils literal notranslate"><span class="pre">year</span></code> (WOE / 分)</p></th>
+<th class="head text-right"><p><code class="docutils literal notranslate"><span class="pre">income_months_12m</span></code> (WOE / 分)</p></th>
+<th class="head text-right"><p><code class="docutils literal notranslate"><span class="pre">income_level_12m</span></code> (WOE / 分)</p></th>
+<th class="head text-right"><p><code class="docutils literal notranslate"><span class="pre">tax_burden_12m</span></code> (WOE / 分)</p></th>
+<th class="head text-right"><p><code class="docutils literal notranslate"><span class="pre">income_trend_3m_12m</span></code> (WOE / 分)</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">D00000</span></code></p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">+0.0903</span></code> / <code class="docutils literal notranslate"><span class="pre">57.0</span></code></p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">+0.0298</span></code> / <code class="docutils literal notranslate"><span class="pre">54.4</span></code></p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">-0.1255</span></code> / <code class="docutils literal notranslate"><span class="pre">47.0</span></code></p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">-0.1931</span></code> / <code class="docutils literal notranslate"><span class="pre">54.4</span></code></p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">-0.2030</span></code> / <code class="docutils literal notranslate"><span class="pre">100.0</span></code></p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">D00004</span></code></p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">+0.0903</span></code> / <code class="docutils literal notranslate"><span class="pre">57.0</span></code></p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">-0.3178</span></code> / <code class="docutils literal notranslate"><span class="pre">100.0</span></code></p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">-0.0778</span></code> / <code class="docutils literal notranslate"><span class="pre">45.0</span></code></p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">+0.4145</span></code> / <code class="docutils literal notranslate"><span class="pre">28.4</span></code></p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">-0.2030</span></code> / <code class="docutils literal notranslate"><span class="pre">100.0</span></code></p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">D00005</span></code></p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">+0.0903</span></code> / <code class="docutils literal notranslate"><span class="pre">57.0</span></code></p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">+0.3235</span></code> / <code class="docutils literal notranslate"><span class="pre">15.9</span></code></p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">-0.1255</span></code> / <code class="docutils literal notranslate"><span class="pre">47.0</span></code></p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">-1.2552</span></code> / <code class="docutils literal notranslate"><span class="pre">100.0</span></code></p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">-0.2030</span></code> / <code class="docutils literal notranslate"><span class="pre">100.0</span></code></p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">D00007</span></code></p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">-0.3688</span></code> / <code class="docutils literal notranslate"><span class="pre">100.0</span></code></p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">-0.3178</span></code> / <code class="docutils literal notranslate"><span class="pre">100.0</span></code></p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">-0.1255</span></code> / <code class="docutils literal notranslate"><span class="pre">47.0</span></code></p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">-1.2552</span></code> / <code class="docutils literal notranslate"><span class="pre">100.0</span></code></p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">-0.1888</span></code> / <code class="docutils literal notranslate"><span class="pre">98.3</span></code></p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">D00009</span></code></p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">-0.3688</span></code> / <code class="docutils literal notranslate"><span class="pre">100.0</span></code></p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">-0.3178</span></code> / <code class="docutils literal notranslate"><span class="pre">100.0</span></code></p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">-0.0778</span></code> / <code class="docutils literal notranslate"><span class="pre">45.0</span></code></p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">-0.1353</span></code> / <code class="docutils literal notranslate"><span class="pre">52.0</span></code></p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">-0.1888</span></code> / <code class="docutils literal notranslate"><span class="pre">98.3</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</section>
+<section id="id9">
+<span id="22-单变量区分能力分析"></span><h3>2.2 单变量区分能力分析<a class="headerlink" href="#id9" title="链接到此标题。">#</a></h3>
+<p>将指标映射为 WOE 后，在 KGB 训练集（<code class="docutils literal notranslate"><span class="pre">n</span> <span class="pre">=</span> <span class="pre">9,835</span></code>）上对每个候选变量单独评估哨兵码/特殊值占比、<strong>IV</strong>、<strong>KS</strong> 与 <strong>AUC</strong>（全部 7 个变量 IV 均大于 <code class="docutils literal notranslate"><span class="pre">0.02</span></code>，达到候选入模门槛）：</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-right"><p>序号</p></th>
+<th class="head text-left"><p>变量名 (<code class="docutils literal notranslate"><span class="pre">var_name</span></code>)</p></th>
+<th class="head text-right"><p>哨兵码占比</p></th>
+<th class="head text-right"><p>IV</p></th>
+<th class="head text-right"><p>KS</p></th>
+<th class="head text-right"><p>AUC</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-right"><p>1</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">tax_burden_12m</span></code></p></td>
+<td class="text-right"><p>3.60%</p></td>
+<td class="text-right"><p>0.3867</p></td>
+<td class="text-right"><p>0.2366</p></td>
+<td class="text-right"><p>0.6586</p></td>
+</tr>
+<tr class="row-odd"><td class="text-right"><p>2</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">tax_sum_12m_industry_pct</span></code></p></td>
+<td class="text-right"><p>0.00%</p></td>
+<td class="text-right"><p>0.2496</p></td>
+<td class="text-right"><p>0.2139</p></td>
+<td class="text-right"><p>0.6362</p></td>
+</tr>
+<tr class="row-even"><td class="text-right"><p>3</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">income_level_12m</span></code></p></td>
+<td class="text-right"><p>42.05%</p></td>
+<td class="text-right"><p>0.2353</p></td>
+<td class="text-right"><p>0.1597</p></td>
+<td class="text-right"><p>0.6139</p></td>
+</tr>
+<tr class="row-odd"><td class="text-right"><p>4</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">income_sum_12m_industry_pct</span></code></p></td>
+<td class="text-right"><p>0.00%</p></td>
+<td class="text-right"><p>0.1915</p></td>
+<td class="text-right"><p>0.1869</p></td>
+<td class="text-right"><p>0.6187</p></td>
+</tr>
+<tr class="row-even"><td class="text-right"><p>5</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">year</span></code></p></td>
+<td class="text-right"><p>0.00%</p></td>
+<td class="text-right"><p>0.0823</p></td>
+<td class="text-right"><p>0.1173</p></td>
+<td class="text-right"><p>0.5763</p></td>
+</tr>
+<tr class="row-odd"><td class="text-right"><p>6</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">income_months_12m</span></code></p></td>
+<td class="text-right"><p>0.00%</p></td>
+<td class="text-right"><p>0.0728</p></td>
+<td class="text-right"><p>0.1102</p></td>
+<td class="text-right"><p>0.5742</p></td>
+</tr>
+<tr class="row-even"><td class="text-right"><p>7</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">income_trend_3m_12m</span></code></p></td>
+<td class="text-right"><p>3.60%</p></td>
+<td class="text-right"><p>0.0667</p></td>
+<td class="text-right"><p>0.1121</p></td>
+<td class="text-right"><p>0.5654</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="id10">
+<span id="23-指标人工重分箱"></span><h3>2.3 指标人工重分箱<a class="headerlink" href="#id10" title="链接到此标题。">#</a></h3>
+<p>自动等频分箱结果未必完全贴合业务切点，且可能出现统计抖动导致的局部非单调。下图对比企业经营年限 <code class="docutils literal notranslate"><span class="pre">year</span></code> 的<strong>等频自动分箱</strong>（切点 <code class="docutils literal notranslate"><span class="pre">2.4,</span> <span class="pre">3.8,</span> <span class="pre">5.4,</span> <span class="pre">7.7</span></code> 年，在 <code class="docutils literal notranslate"><span class="pre">(3.8,</span> <span class="pre">5.4]</span></code> 与 <code class="docutils literal notranslate"><span class="pre">(5.4,</span> <span class="pre">7.7]</span></code> 之间出现 <code class="docutils literal notranslate"><span class="pre">WOE</span></code> 从 <code class="docutils literal notranslate"><span class="pre">-0.16</span></code> 反弹至 <code class="docutils literal notranslate"><span class="pre">-0.12</span></code> 的非单调波动，IV = <code class="docutils literal notranslate"><span class="pre">0.0626</span></code>）与按业务习惯切分的<strong>人工单调重分箱</strong>（切点 <code class="docutils literal notranslate"><span class="pre">1,</span> <span class="pre">2,</span> <span class="pre">5,</span> <span class="pre">8</span></code> 年，<code class="docutils literal notranslate"><span class="pre">WOE</span></code> 严格单调递减 <code class="docutils literal notranslate"><span class="pre">+0.68</span> <span class="pre">→</span> <span class="pre">+0.32</span> <span class="pre">→</span> <span class="pre">+0.01</span> <span class="pre">→</span> <span class="pre">-0.10</span> <span class="pre">→</span> <span class="pre">-0.43</span></code>，IV 提升至 <strong><code class="docutils literal notranslate"><span class="pre">0.0728</span></code></strong>）：</p>
+<figure class="align-center" id="id19">
+<a class="reference internal image-reference" href="../_images/mon_rebin.png"><img alt="企业经营年限year等频自动分箱与业务人工单调重分箱WOE对比图" src="../_images/mon_rebin.png" style="width: 780px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">企业经营年限（<code class="docutils literal notranslate"><span class="pre">year</span></code>）等频自动分箱与人工单调重分箱对比（KGB 训练集 <code class="docutils literal notranslate"><span class="pre">n</span> <span class="pre">=</span> <span class="pre">9,835</span></code>）</span><a class="headerlink" href="#id19" title="链接到此图片">#</a></p>
+</figcaption>
+</figure>
+<div class="admonition important">
+<p class="admonition-title">重要</p>
+<p>重分箱修改了变量的切分边界与各箱 WOE 值之后，<strong>必须重新执行一次特征值映射转换</strong>，确保后续相关性检验与模型拟合使用的是最新的重分箱映射结果。</p>
+</div>
+</section>
+<section id="id11">
+<span id="24-特征筛选与多变量拟合"></span><h3>2.4 特征筛选与多变量拟合<a class="headerlink" href="#id11" title="链接到此标题。">#</a></h3>
+<section id="pearson-spearman">
+<h4>2.4.1 相关性筛选（Pearson 与 Spearman）<a class="headerlink" href="#pearson-spearman" title="链接到此标题。">#</a></h4>
+<p>建模前应剔除高度相关的冗余指标（经验相关系数阈值通常设在 <code class="docutils literal notranslate"><span class="pre">0.6</span></code>～<code class="docutils literal notranslate"><span class="pre">0.8</span></code> 之间，组内保留 IV/KS 更高或业务解释更强的变量）。下表为 7 个候选特征 WOE 值在 KGB 训练集上的 Pearson 相关系数矩阵（列名缩写：<code class="docutils literal notranslate"><span class="pre">tax_burden</span></code> = <code class="docutils literal notranslate"><span class="pre">tax_burden_12m</span></code>，<code class="docutils literal notranslate"><span class="pre">tax_pct</span></code> = <code class="docutils literal notranslate"><span class="pre">tax_sum_12m_industry_pct</span></code>，<code class="docutils literal notranslate"><span class="pre">inc_level</span></code> = <code class="docutils literal notranslate"><span class="pre">income_level_12m</span></code>，<code class="docutils literal notranslate"><span class="pre">inc_pct</span></code> = <code class="docutils literal notranslate"><span class="pre">income_sum_12m_industry_pct</span></code>，<code class="docutils literal notranslate"><span class="pre">inc_mon</span></code> = <code class="docutils literal notranslate"><span class="pre">income_months_12m</span></code>，<code class="docutils literal notranslate"><span class="pre">inc_trend</span></code> = <code class="docutils literal notranslate"><span class="pre">income_trend_3m_12m</span></code>）：</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>变量</p></th>
+<th class="head text-right"><p><code class="docutils literal notranslate"><span class="pre">tax_burden</span></code></p></th>
+<th class="head text-right"><p><code class="docutils literal notranslate"><span class="pre">tax_pct</span></code></p></th>
+<th class="head text-right"><p><code class="docutils literal notranslate"><span class="pre">inc_level</span></code></p></th>
+<th class="head text-right"><p><code class="docutils literal notranslate"><span class="pre">inc_pct</span></code></p></th>
+<th class="head text-right"><p><code class="docutils literal notranslate"><span class="pre">year</span></code></p></th>
+<th class="head text-right"><p><code class="docutils literal notranslate"><span class="pre">inc_mon</span></code></p></th>
+<th class="head text-right"><p><code class="docutils literal notranslate"><span class="pre">inc_trend</span></code></p></th>
+<th class="head text-right"><p><code class="docutils literal notranslate"><span class="pre">target</span></code></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">tax_burden</span></code></p></td>
+<td class="text-right"><p>1.0000</p></td>
+<td class="text-right"><p>0.7203</p></td>
+<td class="text-right"><p>0.4731</p></td>
+<td class="text-right"><p>0.5983</p></td>
+<td class="text-right"><p>0.0193</p></td>
+<td class="text-right"><p>0.0328</p></td>
+<td class="text-right"><p>0.0111</p></td>
+<td class="text-right"><p>0.1174</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">tax_pct</span></code></p></td>
+<td class="text-right"><p>0.7203</p></td>
+<td class="text-right"><p>1.0000</p></td>
+<td class="text-right"><p>0.4842</p></td>
+<td class="text-right"><p><strong>0.9236</strong></p></td>
+<td class="text-right"><p>0.0101</p></td>
+<td class="text-right"><p>0.3057</p></td>
+<td class="text-right"><p>0.0516</p></td>
+<td class="text-right"><p>0.0993</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">inc_level</span></code></p></td>
+<td class="text-right"><p>0.4731</p></td>
+<td class="text-right"><p>0.4842</p></td>
+<td class="text-right"><p>1.0000</p></td>
+<td class="text-right"><p>0.4396</p></td>
+<td class="text-right"><p>0.0006</p></td>
+<td class="text-right"><p>0.2086</p></td>
+<td class="text-right"><p>0.0231</p></td>
+<td class="text-right"><p>0.0893</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">inc_pct</span></code></p></td>
+<td class="text-right"><p>0.5983</p></td>
+<td class="text-right"><p><strong>0.9236</strong></p></td>
+<td class="text-right"><p>0.4396</p></td>
+<td class="text-right"><p>1.0000</p></td>
+<td class="text-right"><p>0.0018</p></td>
+<td class="text-right"><p>0.3493</p></td>
+<td class="text-right"><p>0.0449</p></td>
+<td class="text-right"><p>0.0877</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">year</span></code></p></td>
+<td class="text-right"><p>0.0193</p></td>
+<td class="text-right"><p>0.0101</p></td>
+<td class="text-right"><p>0.0006</p></td>
+<td class="text-right"><p>0.0018</p></td>
+<td class="text-right"><p>1.0000</p></td>
+<td class="text-right"><p>0.0117</p></td>
+<td class="text-right"><p>0.0275</p></td>
+<td class="text-right"><p>0.0620</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">inc_mon</span></code></p></td>
+<td class="text-right"><p>0.0328</p></td>
+<td class="text-right"><p>0.3057</p></td>
+<td class="text-right"><p>0.2086</p></td>
+<td class="text-right"><p>0.3493</p></td>
+<td class="text-right"><p>0.0117</p></td>
+<td class="text-right"><p>1.0000</p></td>
+<td class="text-right"><p>0.2795</p></td>
+<td class="text-right"><p>0.0566</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">inc_trend</span></code></p></td>
+<td class="text-right"><p>0.0111</p></td>
+<td class="text-right"><p>0.0516</p></td>
+<td class="text-right"><p>0.0231</p></td>
+<td class="text-right"><p>0.0449</p></td>
+<td class="text-right"><p>0.0275</p></td>
+<td class="text-right"><p>0.2795</p></td>
+<td class="text-right"><p>1.0000</p></td>
+<td class="text-right"><p>0.0566</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">target</span></code></p></td>
+<td class="text-right"><p>0.1174</p></td>
+<td class="text-right"><p>0.0993</p></td>
+<td class="text-right"><p>0.0893</p></td>
+<td class="text-right"><p>0.0877</p></td>
+<td class="text-right"><p>0.0620</p></td>
+<td class="text-right"><p>0.0566</p></td>
+<td class="text-right"><p>0.0566</p></td>
+<td class="text-right"><p>1.0000</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<blockquote>
+<div><p><code class="docutils literal notranslate"><span class="pre">Spearman</span></code> 秩相关系数是非参数单调性度量，不假设正态分布；当存在极端值或非线性单调关系时，可结合 Spearman 矩阵交叉核验（上述样本中 <code class="docutils literal notranslate"><span class="pre">tax_sum_12m_industry_pct</span></code> 与 <code class="docutils literal notranslate"><span class="pre">income_sum_12m_industry_pct</span></code> 的 Spearman 相关系数同样高达 <strong><code class="docutils literal notranslate"><span class="pre">0.9209</span></code></strong>，<code class="docutils literal notranslate"><span class="pre">tax_burden_12m</span></code> 与 <code class="docutils literal notranslate"><span class="pre">tax_sum_12m_industry_pct</span></code> 为 <code class="docutils literal notranslate"><span class="pre">0.7408</span></code>，存在明显冗余）。</p>
+</div></blockquote>
+</section>
+<section id="vif">
+<h4>2.4.2 多重共线性检验（VIF）<a class="headerlink" href="#vif" title="链接到此标题。">#</a></h4>
+<p>使用方差膨胀因子（VIF）度量多变量共线性：一般认为 <span class="math notranslate nohighlight">\(\text{VIF} &gt; 10\)</span> 存在严重共线性，生产评分卡建议将全部入模变量控制在 <span class="math notranslate nohighlight">\(\text{VIF} &lt; 5\)</span>（更严格时 <code class="docutils literal notranslate"><span class="pre">&lt;</span> <span class="pre">3</span></code>）。</p>
+<p>使用 <code class="docutils literal notranslate"><span class="pre">kivi.selection.vif</span></code> 对 7 个 WOE 特征逐步剔除最高 VIF 变量的迭代轨迹如下：</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>特征 (<code class="docutils literal notranslate"><span class="pre">feature</span></code>)</p></th>
+<th class="head text-right"><p>Step 1</p></th>
+<th class="head text-right"><p>Step 2（最终通过）</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">tax_burden_12m</span></code></p></td>
+<td class="text-right"><p>2.5068</p></td>
+<td class="text-right"><p>1.8395</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">tax_sum_12m_industry_pct</span></code></p></td>
+<td class="text-right"><p><strong>9.8378</strong></p></td>
+<td class="text-right"><p>—（剔除）</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">income_level_12m</span></code></p></td>
+<td class="text-right"><p>1.3924</p></td>
+<td class="text-right"><p>1.3852</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">income_sum_12m_industry_pct</span></code></p></td>
+<td class="text-right"><p>7.3919</p></td>
+<td class="text-right"><p>1.9275</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">year</span></code></p></td>
+<td class="text-right"><p>1.0016</p></td>
+<td class="text-right"><p>1.0015</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">income_months_12m</span></code></p></td>
+<td class="text-right"><p>1.3499</p></td>
+<td class="text-right"><p>1.3414</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">income_trend_3m_12m</span></code></p></td>
+<td class="text-right"><p>1.0934</p></td>
+<td class="text-right"><p>1.0930</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>仅剔除最高 VIF 的 <code class="docutils literal notranslate"><span class="pre">tax_sum_12m_industry_pct</span></code>（<code class="docutils literal notranslate"><span class="pre">9.8378</span></code>）后，剩余 6 个特征的 VIF 全部降至 <code class="docutils literal notranslate"><span class="pre">2.0</span></code> 以下（最大值 <code class="docutils literal notranslate"><span class="pre">1.9275</span></code>）。</p>
+<div class="admonition caution">
+<p class="admonition-title">小心</p>
+<p><strong>工程排坑提示（VIF 计算务必包含常数项）</strong>：以归一化 <code class="docutils literal notranslate"><span class="pre">0–100</span></code> 正向分箱分值矩阵为例，企业经营年限 <code class="docutils literal notranslate"><span class="pre">year</span></code> 与其余所有特征的 Pearson 相关系数均不超过 <code class="docutils literal notranslate"><span class="pre">0.0275</span></code>，其真实 VIF 为 <strong><code class="docutils literal notranslate"><span class="pre">1.00</span></code></strong>。但若在未添加常数项（<code class="docutils literal notranslate"><span class="pre">sm.add_constant(X)</span></code>）且关闭标准化（<code class="docutils literal notranslate"><span class="pre">standardize=False</span></code>，注：<code class="docutils literal notranslate"><span class="pre">statsmodels</span> <span class="pre">&lt;=</span> <span class="pre">0.14</span></code> 默认行为）的情况下直接调用 <code class="docutils literal notranslate"><span class="pre">variance_inflation_factor</span></code>，无截距回归会把所有非零均值特征的 VIF 虚高放大，导致误删完全独立的有效变量：</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>特征</p></th>
+<th class="head text-right"><p>未加常数项 (<code class="docutils literal notranslate"><span class="pre">standardize=False</span></code>)</p></th>
+<th class="head text-right"><p>显式 <code class="docutils literal notranslate"><span class="pre">sm.add_constant</span></code>（真实值）</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">year</span></code></p></td>
+<td class="text-right"><p><strong>5.59</strong>（误报共线性！）</p></td>
+<td class="text-right"><p><strong>1.00</strong></p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">income_months_12m</span></code></p></td>
+<td class="text-right"><p><strong>5.53</strong></p></td>
+<td class="text-right"><p>1.35</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">income_trend_3m_12m</span></code></p></td>
+<td class="text-right"><p><strong>6.88</strong></p></td>
+<td class="text-right"><p>1.09</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">income_level_12m</span></code></p></td>
+<td class="text-right"><p><strong>6.80</strong></p></td>
+<td class="text-right"><p>1.39</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">tax_burden_12m</span></code></p></td>
+<td class="text-right"><p><strong>10.59</strong></p></td>
+<td class="text-right"><p>2.51</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">income_sum_12m_industry_pct</span></code></p></td>
+<td class="text-right"><p><strong>21.72</strong></p></td>
+<td class="text-right"><p>7.39</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">tax_sum_12m_industry_pct</span></code></p></td>
+<td class="text-right"><p><strong>33.19</strong></p></td>
+<td class="text-right"><p>9.83</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>因此在生产代码中计算 VIF 时，建议直接使用内置中心化/截距项的 <code class="docutils literal notranslate"><span class="pre">kivi.selection.vif</span></code>，或在调用 <code class="docutils literal notranslate"><span class="pre">statsmodels</span></code> 时显式执行 <code class="docutils literal notranslate"><span class="pre">sm.add_constant(X)</span></code>（或确认 <code class="docutils literal notranslate"><span class="pre">statsmodels</span> <span class="pre">&gt;=</span> <span class="pre">0.15</span></code> 默认 <code class="docutils literal notranslate"><span class="pre">standardize=True</span></code>）。</p>
+</div>
+</section>
+<section id="id12">
+<h4>2.4.3 多变量逻辑回归拟合与符号检验<a class="headerlink" href="#id12" title="链接到此标题。">#</a></h4>
+<p>为直观展示多重共线性对系数符号与显著性的破坏作用，先列出<strong>未剔除冗余变量前的 7 特征全量初拟合</strong>统计汇总：</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>变量</p></th>
+<th class="head text-right"><p>系数 (<code class="docutils literal notranslate"><span class="pre">coef</span></code>)</p></th>
+<th class="head text-right"><p>标准误 (<code class="docutils literal notranslate"><span class="pre">std</span> <span class="pre">err</span></code>)</p></th>
+<th class="head text-right"><p><span class="math notranslate nohighlight">\(z\)</span> 统计量</p></th>
+<th class="head text-right"><p><span class="math notranslate nohighlight">\(P &gt; \lvert z \rvert\)</span></p></th>
+<th class="head text-left"><p>95% 置信区间</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">const</span></code></p></td>
+<td class="text-right"><p>-3.0691</p></td>
+<td class="text-right"><p>0.053</p></td>
+<td class="text-right"><p>-58.283</p></td>
+<td class="text-right"><p>0.000</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">[-3.172,</span> <span class="pre">-2.966]</span></code></p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">tax_burden_12m</span></code></p></td>
+<td class="text-right"><p>0.9533</p></td>
+<td class="text-right"><p>0.135</p></td>
+<td class="text-right"><p>7.064</p></td>
+<td class="text-right"><p>0.000</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">[0.689,</span> <span class="pre">1.218]</span></code></p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">tax_sum_12m_industry_pct</span></code></p></td>
+<td class="text-right"><p><strong>-0.2871</strong></p></td>
+<td class="text-right"><p>0.304</p></td>
+<td class="text-right"><p>-0.944</p></td>
+<td class="text-right"><p>0.345</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">[-0.883,</span> <span class="pre">0.309]</span></code></p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">income_level_12m</span></code></p></td>
+<td class="text-right"><p>0.3683</p></td>
+<td class="text-right"><p>0.126</p></td>
+<td class="text-right"><p>2.916</p></td>
+<td class="text-right"><p>0.004</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">[0.121,</span> <span class="pre">0.616]</span></code></p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">income_sum_12m_industry_pct</span></code></p></td>
+<td class="text-right"><p>0.1708</p></td>
+<td class="text-right"><p>0.303</p></td>
+<td class="text-right"><p>0.565</p></td>
+<td class="text-right"><p>0.572</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">[-0.422,</span> <span class="pre">0.764]</span></code></p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">year</span></code></p></td>
+<td class="text-right"><p>0.9932</p></td>
+<td class="text-right"><p>0.166</p></td>
+<td class="text-right"><p>5.974</p></td>
+<td class="text-right"><p>0.000</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">[0.667,</span> <span class="pre">1.319]</span></code></p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">income_months_12m</span></code></p></td>
+<td class="text-right"><p>0.6637</p></td>
+<td class="text-right"><p>0.219</p></td>
+<td class="text-right"><p>3.035</p></td>
+<td class="text-right"><p>0.002</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">[0.235,</span> <span class="pre">1.092]</span></code></p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">income_trend_3m_12m</span></code></p></td>
+<td class="text-right"><p>0.7502</p></td>
+<td class="text-right"><p>0.191</p></td>
+<td class="text-right"><p>3.930</p></td>
+<td class="text-right"><p>0.000</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">[0.376,</span> <span class="pre">1.124]</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="admonition warning">
+<p class="admonition-title">警告</p>
+<p><strong>回归系数符号一致性原则</strong>：</p>
+<ul class="simple">
+<li><p>当输入为指标的 <strong>WOE 值</strong>（按 <span class="math notranslate nohighlight">\(\ln(\text{Bad\%}/\text{Good\%})\)</span> 定义）时，所有入模变量回归系数均应为<strong>正数</strong>；</p></li>
+<li><p>当输入为 <strong>WOE-Score（高分代表低风险）</strong> 时，所有入模变量回归系数均应为<strong>负数</strong>。</p></li>
+</ul>
+<p>在 7 特征初拟合中，<code class="docutils literal notranslate"><span class="pre">tax_sum_12m_industry_pct</span></code> 因与 <code class="docutils literal notranslate"><span class="pre">income_sum_12m_industry_pct</span></code> 强共线（<span class="math notranslate nohighlight">\(r = 0.9236\)</span>）出现<strong>负系数</strong>且不显著；按 VIF 剔除 <code class="docutils literal notranslate"><span class="pre">tax_sum_12m_industry_pct</span></code> 后，<code class="docutils literal notranslate"><span class="pre">income_sum_12m_industry_pct</span></code> 的系数也转为 <code class="docutils literal notranslate"><span class="pre">-0.0709</span></code>（<span class="math notranslate nohighlight">\(p = 0.656\)</span>）。继续剔除后得到最终 <strong>5 特征稳定评分卡模型</strong>：</p>
+</div>
+<p><strong>最终 5 特征逻辑回归模型汇总（KGB 训练集 <code class="docutils literal notranslate"><span class="pre">n</span> <span class="pre">=</span> <span class="pre">9,835</span></code>）：</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>变量</p></th>
+<th class="head text-right"><p>系数 (<code class="docutils literal notranslate"><span class="pre">coef</span></code>)</p></th>
+<th class="head text-right"><p>标准误 (<code class="docutils literal notranslate"><span class="pre">std</span> <span class="pre">err</span></code>)</p></th>
+<th class="head text-right"><p><span class="math notranslate nohighlight">\(z\)</span> 统计量</p></th>
+<th class="head text-right"><p><span class="math notranslate nohighlight">\(P &gt; \lvert z \rvert\)</span></p></th>
+<th class="head text-left"><p>95% 置信区间</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">const</span></code></p></td>
+<td class="text-right"><p>-3.0689</p></td>
+<td class="text-right"><p>0.053</p></td>
+<td class="text-right"><p>-58.310</p></td>
+<td class="text-right"><p>0.000</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">[-3.172,</span> <span class="pre">-2.966]</span></code></p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">tax_burden_12m</span></code></p></td>
+<td class="text-right"><p>0.8647</p></td>
+<td class="text-right"><p>0.102</p></td>
+<td class="text-right"><p>8.479</p></td>
+<td class="text-right"><p>0.000</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">[0.665,</span> <span class="pre">1.065]</span></code></p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">year</span></code></p></td>
+<td class="text-right"><p>0.9891</p></td>
+<td class="text-right"><p>0.166</p></td>
+<td class="text-right"><p>5.955</p></td>
+<td class="text-right"><p>0.000</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">[0.664,</span> <span class="pre">1.315]</span></code></p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">income_trend_3m_12m</span></code></p></td>
+<td class="text-right"><p>0.7552</p></td>
+<td class="text-right"><p>0.191</p></td>
+<td class="text-right"><p>3.954</p></td>
+<td class="text-right"><p>0.000</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">[0.381,</span> <span class="pre">1.129]</span></code></p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">income_months_12m</span></code></p></td>
+<td class="text-right"><p>0.5984</p></td>
+<td class="text-right"><p>0.197</p></td>
+<td class="text-right"><p>3.037</p></td>
+<td class="text-right"><p>0.002</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">[0.212,</span> <span class="pre">0.984]</span></code></p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">income_level_12m</span></code></p></td>
+<td class="text-right"><p>0.3506</p></td>
+<td class="text-right"><p>0.124</p></td>
+<td class="text-right"><p>2.828</p></td>
+<td class="text-right"><p>0.005</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">[0.108,</span> <span class="pre">0.594]</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>全部 5 个入模特征系数均严格为正且高度显著（<span class="math notranslate nohighlight">\(p \le 0.005\)</span>），所有 VIF 均低于 <code class="docutils literal notranslate"><span class="pre">2.0</span></code>。</p>
+</section>
+</section>
+<section id="id13">
+<span id="25-模型评估与可解释性审查"></span><h3>2.5 模型评估与可解释性审查<a class="headerlink" href="#id13" title="链接到此标题。">#</a></h3>
+<section id="roc-auc-ks-recall">
+<h4>2.5.1 排序与区分度指标（ROC / AUC / KS / Recall）<a class="headerlink" href="#roc-auc-ks-recall" title="链接到此标题。">#</a></h4>
+<p>在放款训练集（KGB，<code class="docutils literal notranslate"><span class="pre">n</span> <span class="pre">=</span> <span class="pre">9,835</span></code>）上，最终 5 特征评分卡取得 <code class="docutils literal notranslate"><span class="pre">AUC</span> <span class="pre">=</span> <span class="pre">0.7064</span></code>、<code class="docutils literal notranslate"><span class="pre">KS</span> <span class="pre">=</span> <span class="pre">0.3010</span></code>；在全量申请验证集（TTD，<code class="docutils literal notranslate"><span class="pre">n</span> <span class="pre">=</span> <span class="pre">5,941</span></code>，含未被拒绝的潜在高风险客群）上取得 <strong><code class="docutils literal notranslate"><span class="pre">AUC</span> <span class="pre">=</span> <span class="pre">0.7432</span></code>、<code class="docutils literal notranslate"><span class="pre">KS</span> <span class="pre">=</span> <span class="pre">0.3757</span></code></strong>（在按风险降序排列的前 <code class="docutils literal notranslate"><span class="pre">39.2%</span></code> 客群处达到最大区分间隔）：</p>
+<figure class="align-center" id="id20">
+<a class="reference internal image-reference" href="../_images/roc.png"><img alt="逻辑回归评分卡ROC曲线与KS区分度曲线，TTD验证集AUC=0.7432，KS=0.3757" src="../_images/roc.png" style="width: 760px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">逻辑回归评分卡 ROC 与 K-S 曲线（TTD 全量验证集 AUC = 0.7432，KS = 0.3757；KGB 训练集 AUC = 0.7064，KS = 0.3010）</span><a class="headerlink" href="#id20" title="链接到此图片">#</a></p>
+</figcaption>
+</figure>
+<p>除了关注 AUC 与 KS，策略切割还常评估不同切点下的 <strong>Recall（召回率）</strong> 与 Precision（精确率）：</p>
+<div class="math notranslate nohighlight">
+\[\text{Recall} = \frac{TP}{TP + FN}\]</div>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">TP</span></code>：实际为违约且被正确识别为违约的样本数；</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">FN</span></code>：实际为违约却被误判为正常的样本数；</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">FP</span></code>：实际为正常却被误拒的样本数；</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">TN</span></code>：实际为正常且被正确通过的样本数。</p></li>
+</ul>
+<p>通常阈值（Cut-off）定得越严格，坏客户召回率越高，但好客户误拒率随之上升，需结合收益与损失矩阵寻找最优切点。</p>
+</section>
+<section id="id14">
+<h4>2.5.2 模型可解释性检查清单<a class="headerlink" href="#id14" title="链接到此标题。">#</a></h4>
+<p><strong>分箱可解释性</strong></p>
+<ol class="arabic simple">
+<li><p>各分箱截断点应符合一般经济与行业常识；</p></li>
+<li><p>各分箱之间的分数梯度应相对分散，避免得分过度集中在少数箱内导致分辨力丧失。</p></li>
+</ol>
+<p><strong>权重可解释性</strong></p>
+<ol class="arabic simple">
+<li><p>理想状态下，单变量区分能力（IV / KS）较强的指标在模型中的权重贡献也应更高；</p></li>
+<li><p>权重分布需相对均衡，避免某单个变量垄断绝大部分得分或存在权重接近于零的无效变量；</p></li>
+<li><p>系数符号必须全部一致；</p></li>
+<li><p>重点核验<strong>全量字段均为哨兵码/零值时客户的默认得分</strong>及其在总体分数分布中的位置——在本评分卡中，若某企业三项比率均触发 <code class="docutils literal notranslate"><span class="pre">-999</span></code> 哨兵码、经营年限与有效回款月数为 <code class="docutils literal notranslate"><span class="pre">0</span></code>，其总分为 <strong><code class="docutils literal notranslate"><span class="pre">546.6</span></code> 分</strong>，稳居全量分布最低五分位区间（<code class="docutils literal notranslate"><span class="pre">≤</span> <span class="pre">565</span></code> 分）内，避免信息空白客户获得虚高分数。</p></li>
+</ol>
+</section>
+</section>
+<section id="id15">
+<span id="26-模型的分数映射与权重转换"></span><h3>2.6 模型的分数映射与权重转换<a class="headerlink" href="#id15" title="链接到此标题。">#</a></h3>
+<section id="pdo">
+<h4>2.6.1 概率对数映射（PDO 标准评分卡）<a class="headerlink" href="#pdo" title="链接到此标题。">#</a></h4>
+<p>基于第 1.2 节的公式 <span class="math notranslate nohighlight">\(\text{Score} = A - B \ln(\text{Odds})\)</span>，设定基准分 <code class="docutils literal notranslate"><span class="pre">base_score</span> <span class="pre">=</span> <span class="pre">600</span></code>、基准好坏比 <code class="docutils literal notranslate"><span class="pre">base_odds</span> <span class="pre">=</span> <span class="pre">20</span></code>（即好坏比 <code class="docutils literal notranslate"><span class="pre">20:1</span></code>，对应违约概率约 <code class="docutils literal notranslate"><span class="pre">4.76%</span></code>）、<code class="docutils literal notranslate"><span class="pre">PDO</span> <span class="pre">=</span> <span class="pre">40</span></code>（好坏比每翻倍加 40 分），生成标准整数评分卡（部分分箱示例）：</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>变量</p></th>
+<th class="head text-left"><p>分箱区间 (<code class="docutils literal notranslate"><span class="pre">bin</span></code>)</p></th>
+<th class="head text-right"><p>WOE</p></th>
+<th class="head text-right"><p>对应分值 (<code class="docutils literal notranslate"><span class="pre">points</span></code>)</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">tax_burden_12m</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">-999.0</span></code></p></td>
+<td class="text-right"><p>+0.14</p></td>
+<td class="text-right"><p>113.78</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">tax_burden_12m</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">(-inf,</span> <span class="pre">0.0215]</span></code></p></td>
+<td class="text-right"><p>+1.08</p></td>
+<td class="text-right"><p>67.16</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">tax_burden_12m</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">(0.0215,</span> <span class="pre">0.0301]</span></code></p></td>
+<td class="text-right"><p>+0.41</p></td>
+<td class="text-right"><p>100.16</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">tax_burden_12m</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">(0.0301,</span> <span class="pre">0.0336]</span></code></p></td>
+<td class="text-right"><p>-0.14</p></td>
+<td class="text-right"><p>127.60</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">tax_burden_12m</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">(0.0336,</span> <span class="pre">0.0376]</span></code></p></td>
+<td class="text-right"><p>-0.19</p></td>
+<td class="text-right"><p>130.48</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">tax_burden_12m</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">(0.0376,</span> <span class="pre">inf]</span></code></p></td>
+<td class="text-right"><p>-1.26</p></td>
+<td class="text-right"><p>183.48</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">income_level_12m</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">-999.0</span></code></p></td>
+<td class="text-right"><p>-0.54</p></td>
+<td class="text-right"><p>131.68</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">income_level_12m</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">-998.0</span></code></p></td>
+<td class="text-right"><p>+0.47</p></td>
+<td class="text-right"><p>111.42</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">income_level_12m</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">-997.0</span></code></p></td>
+<td class="text-right"><p>-0.13</p></td>
+<td class="text-right"><p>123.38</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">income_level_12m</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">(-inf,</span> <span class="pre">0.0631]</span></code></p></td>
+<td class="text-right"><p>-1.39</p></td>
+<td class="text-right"><p>149.05</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">income_level_12m</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">(0.0631,</span> <span class="pre">0.121]</span></code></p></td>
+<td class="text-right"><p>-0.08</p></td>
+<td class="text-right"><p>122.42</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">income_level_12m</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">(0.121,</span> <span class="pre">0.173]</span></code></p></td>
+<td class="text-right"><p>+0.28</p></td>
+<td class="text-right"><p>115.20</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">income_level_12m</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">(0.173,</span> <span class="pre">0.287]</span></code></p></td>
+<td class="text-right"><p>+0.57</p></td>
+<td class="text-right"><p>109.30</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">income_level_12m</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">(0.287,</span> <span class="pre">inf]</span></code></p></td>
+<td class="text-right"><p>+1.00</p></td>
+<td class="text-right"><p>100.60</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>映射后，在 TTD 全量验证集（<code class="docutils literal notranslate"><span class="pre">n</span> <span class="pre">=</span> <span class="pre">5,941</span></code>）上：</p>
+<ul class="simple">
+<li><p><strong>总体信用分均值</strong>：<strong><code class="docutils literal notranslate"><span class="pre">605.7</span></code></strong> 分，区间 <strong><code class="docutils literal notranslate"><span class="pre">[448,</span> <span class="pre">736]</span></code></strong>（KGB 训练集均值 <code class="docutils literal notranslate"><span class="pre">620.4</span></code> 分，区间 <code class="docutils literal notranslate"><span class="pre">[462,</span> <span class="pre">736]</span></code>）；</p></li>
+<li><p><strong>好坏客户分布</strong>：正常履约客户均值 <strong><code class="docutils literal notranslate"><span class="pre">608.5</span></code></strong> 分，违约客户均值 <strong><code class="docutils literal notranslate"><span class="pre">568.8</span></code></strong> 分，均值差距 <strong><code class="docutils literal notranslate"><span class="pre">39.7</span></code></strong> 分；</p></li>
+<li><p><strong>排序一致性</strong>：线性 PDO 映射严格保序，分数评估的 <code class="docutils literal notranslate"><span class="pre">AUC</span> <span class="pre">=</span> <span class="pre">0.7432</span></code>、<code class="docutils literal notranslate"><span class="pre">KS</span> <span class="pre">=</span> <span class="pre">0.3757</span></code> 与原始预测概率完全一致；五等分违约率自低分段至高分段呈 <strong><code class="docutils literal notranslate"><span class="pre">17.80%</span> <span class="pre">→</span> <span class="pre">8.75%</span> <span class="pre">→</span> <span class="pre">4.80%</span> <span class="pre">→</span> <span class="pre">2.95%</span> <span class="pre">→</span> <span class="pre">1.35%</span></code></strong> 严格单调下降（最低五分位 Lift = <strong><code class="docutils literal notranslate"><span class="pre">2.49×</span></code></strong>）。</p></li>
+</ul>
+<div class="doc-figure-pair docutils">
+<figure class="align-center" id="id21">
+<img alt="TTD全量验证集好坏客户PDO信用分分布直方图" src="../_images/score_dist.png" />
+<figcaption>
+<p><span class="caption-text">映射后的信用分好坏客户分布（TTD 均值 <code class="docutils literal notranslate"><span class="pre">605.7</span></code>，范围 <code class="docutils literal notranslate"><span class="pre">[448,</span> <span class="pre">736]</span></code>）</span><a class="headerlink" href="#id21" title="链接到此图片">#</a></p>
+</figcaption>
+</figure>
+<figure class="align-center" id="id22">
+<img alt="映射后信用分数的ROC曲线与五等分违约率阶梯图" src="../_images/score_roc.png" />
+<figcaption>
+<p><span class="caption-text">映射后分数的 ROC 曲线与五等分违约率（<code class="docutils literal notranslate"><span class="pre">AUC</span> <span class="pre">=</span> <span class="pre">0.7432</span></code>, <code class="docutils literal notranslate"><span class="pre">KS</span> <span class="pre">=</span> <span class="pre">0.3757</span></code>）</span><a class="headerlink" href="#id22" title="链接到此图片">#</a></p>
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="id16">
+<h4>2.6.2 权重分数线性映射<a class="headerlink" href="#id16" title="链接到此标题。">#</a></h4>
+<p>在多层子模型架构或专家加权评分卡中，也可将各指标经过 WOE 转换后的 <code class="docutils literal notranslate"><span class="pre">0–100</span></code> 分值与对应权重向量（由逻辑回归标准化系数、AHP 层次分析或业务专家标定得到）加权求和，再线性缩放至目标分数区间（如 <code class="docutils literal notranslate"><span class="pre">[300,</span> <span class="pre">700]</span></code> 或 <code class="docutils literal notranslate"><span class="pre">[300,</span> <span class="pre">850]</span></code>）。</p>
+</section>
+</section>
+</section>
+<section id="id17">
+<span id="3-工程实务要点总结"></span><h2>3. 工程实务要点总结<a class="headerlink" href="#id17" title="链接到此标题。">#</a></h2>
+<ol class="arabic simple">
+<li><p><strong>入模指标数量</strong>：受限于逻辑回归线性结构与业务可解释性要求，单个评分卡模型通常纳入 <strong>5～30 个</strong> 核心变量；</p></li>
+<li><p><strong>样本切分规范</strong>：严格划分 <strong>训练集（Train）</strong>、<strong>同时间测试集（Test）</strong> 与 <strong>跨时间验证集（OOT）</strong>，严防信息泄露；</p></li>
+<li><p><strong>总模型与子模型结构</strong>：针对小微企业多数据源、覆盖率参差不齐的特点，建议拆分为「基础工商、流水存款、税票经营、征信负债、关联风险」等子模型，再按数据可用性动态加权汇聚为总模型分。</p></li>
+</ol>
+</section>
+<section id="kivi">
+<span id="4-配套-kivi-评分卡端到端实操示例"></span><h2>4. 配套 <code class="docutils literal notranslate"><span class="pre">kivi</span></code> 评分卡端到端实操示例<a class="headerlink" href="#kivi" title="链接到此标题。">#</a></h2>
+<p>以下脚本复现本文全部指标，直接使用仓库 <code class="docutils literal notranslate"><span class="pre">scripts/sme_end_to_end_demo.py</span></code> 中的合成小微企业面板数据，完成单调分箱、WOE 编码、VIF 共线性剔除、逻辑回归拟合与标准 PDO 评分卡构建（完整教程请参阅 <a class="reference external" href="https://gchensy.github.io/kivi/zh/user_guide/scorecard.html">kivi 评分卡指南</a>）：</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">kivi.binning</span><span class="w"> </span><span class="kn">import</span> <span class="n">cut</span><span class="p">,</span> <span class="n">monotonic_edges</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">kivi.metrics</span><span class="w"> </span><span class="kn">import</span> <span class="n">ks</span><span class="p">,</span> <span class="n">roc_auc</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">kivi.scorecard</span><span class="w"> </span><span class="kn">import</span> <span class="n">points_table</span><span class="p">,</span> <span class="n">woe_to_points</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">kivi.selection</span><span class="w"> </span><span class="kn">import</span> <span class="n">logistic_regression</span><span class="p">,</span> <span class="n">vif</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">kivi.woe</span><span class="w"> </span><span class="kn">import</span> <span class="n">woe_table</span><span class="p">,</span> <span class="n">woe_transform</span>
+
+<span class="c1"># 1. 加载与全书一致的合成小微企业面板数据（SEED = 20240630）</span>
+<span class="n">sys</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="s2">"scripts"</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">()))</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sme_end_to_end_demo</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">demo</span>
+
+<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="n">demo</span><span class="o">.</span><span class="n">SEED</span><span class="p">)</span>
+<span class="n">ent_dev</span><span class="p">,</span> <span class="n">acc_dev</span><span class="p">,</span> <span class="n">loan_dev</span> <span class="o">=</span> <span class="n">demo</span><span class="o">.</span><span class="n">make_dwd</span><span class="p">(</span><span class="mi">20_000</span><span class="p">,</span> <span class="s2">"2023-12-31"</span><span class="p">,</span> <span class="n">rng</span><span class="p">,</span> <span class="n">drift</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">prefix</span><span class="o">=</span><span class="s2">"D"</span><span class="p">)</span>
+<span class="n">ent_oot</span><span class="p">,</span> <span class="n">acc_oot</span><span class="p">,</span> <span class="n">loan_oot</span> <span class="o">=</span> <span class="n">demo</span><span class="o">.</span><span class="n">make_dwd</span><span class="p">(</span><span class="mi">8_000</span><span class="p">,</span> <span class="s2">"2024-06-30"</span><span class="p">,</span> <span class="n">rng</span><span class="p">,</span> <span class="n">drift</span><span class="o">=</span><span class="mf">0.25</span><span class="p">,</span> <span class="n">prefix</span><span class="o">=</span><span class="s2">"O"</span><span class="p">)</span>
+<span class="n">ads_dev</span> <span class="o">=</span> <span class="n">demo</span><span class="o">.</span><span class="n">build_ads</span><span class="p">(</span><span class="n">demo</span><span class="o">.</span><span class="n">build_dws</span><span class="p">(</span><span class="n">ent_dev</span><span class="p">,</span> <span class="n">acc_dev</span><span class="p">,</span> <span class="n">loan_dev</span><span class="p">))</span>
+
+<span class="n">incumbent</span> <span class="o">=</span> <span class="n">demo</span><span class="o">.</span><span class="n">sigmoid</span><span class="p">(</span>
+    <span class="o">-</span><span class="mf">3.0</span> <span class="o">-</span> <span class="mf">0.8</span> <span class="o">*</span> <span class="n">ads_dev</span><span class="p">[</span><span class="s2">"_health"</span><span class="p">]</span> <span class="o">+</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.6</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">ads_dev</span><span class="p">))</span> <span class="o">+</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">ads_dev</span><span class="p">[</span><span class="s2">"_hidden"</span><span class="p">]</span>
+<span class="p">)</span>
+<span class="n">ads_dev</span><span class="p">[</span><span class="s2">"approved"</span><span class="p">]</span> <span class="o">=</span> <span class="n">incumbent</span> <span class="o">&lt;</span> <span class="n">np</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="n">incumbent</span><span class="p">,</span> <span class="mf">0.70</span><span class="p">)</span>
+<span class="n">is_train</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">random</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">ads_dev</span><span class="p">))</span> <span class="o">&lt;</span> <span class="mf">0.7</span>
+<span class="n">kgb</span> <span class="o">=</span> <span class="n">ads_dev</span><span class="p">[</span><span class="n">ads_dev</span><span class="p">[</span><span class="s2">"approved"</span><span class="p">]</span> <span class="o">&amp;</span> <span class="n">is_train</span><span class="p">]</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">ttd</span> <span class="o">=</span> <span class="n">ads_dev</span><span class="p">[</span><span class="o">~</span><span class="n">is_train</span><span class="p">]</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">y_kgb</span><span class="p">,</span> <span class="n">y_ttd</span> <span class="o">=</span> <span class="n">kgb</span><span class="p">[</span><span class="s2">"target"</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">),</span> <span class="n">ttd</span><span class="p">[</span><span class="s2">"target"</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
+
+<span class="c1"># 2. 单调分箱与 WOE 映射（哨兵码 -999/-998/-997 独立成箱）</span>
+<span class="n">edges</span><span class="p">,</span> <span class="n">tables</span><span class="p">,</span> <span class="n">iv</span> <span class="o">=</span> <span class="p">{},</span> <span class="p">{},</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">col</span> <span class="ow">in</span> <span class="n">demo</span><span class="o">.</span><span class="n">FEATURES</span><span class="p">:</span>
+    <span class="n">edges</span><span class="p">[</span><span class="n">col</span><span class="p">]</span> <span class="o">=</span> <span class="n">monotonic_edges</span><span class="p">(</span><span class="n">kgb</span><span class="p">[</span><span class="n">col</span><span class="p">],</span> <span class="n">y_kgb</span><span class="p">,</span> <span class="n">max_bins</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">special</span><span class="o">=</span><span class="n">demo</span><span class="o">.</span><span class="n">SPECIAL</span><span class="p">,</span> <span class="n">min_bin_share</span><span class="o">=</span><span class="mf">0.05</span><span class="p">)</span>
+    <span class="n">tables</span><span class="p">[</span><span class="n">col</span><span class="p">]</span> <span class="o">=</span> <span class="n">woe_table</span><span class="p">(</span><span class="n">cut</span><span class="p">(</span><span class="n">kgb</span><span class="p">[</span><span class="n">col</span><span class="p">],</span> <span class="n">edges</span><span class="p">[</span><span class="n">col</span><span class="p">],</span> <span class="n">special</span><span class="o">=</span><span class="n">demo</span><span class="o">.</span><span class="n">SPECIAL</span><span class="p">),</span> <span class="n">y_kgb</span><span class="p">)</span>
+    <span class="n">iv</span><span class="p">[</span><span class="n">col</span><span class="p">]</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">tables</span><span class="p">[</span><span class="n">col</span><span class="p">][</span><span class="s2">"iv"</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">to_woe</span><span class="p">(</span><span class="n">frame</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">cols</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+        <span class="p">{</span><span class="n">c</span><span class="p">:</span> <span class="n">woe_transform</span><span class="p">(</span><span class="n">cut</span><span class="p">(</span><span class="n">frame</span><span class="p">[</span><span class="n">c</span><span class="p">],</span> <span class="n">edges</span><span class="p">[</span><span class="n">c</span><span class="p">],</span> <span class="n">special</span><span class="o">=</span><span class="n">demo</span><span class="o">.</span><span class="n">SPECIAL</span><span class="p">),</span> <span class="n">tables</span><span class="p">[</span><span class="n">c</span><span class="p">],</span> <span class="n">unseen</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">cols</span><span class="p">},</span>
+        <span class="n">index</span><span class="o">=</span><span class="n">frame</span><span class="o">.</span><span class="n">index</span><span class="p">,</span>
+    <span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span>
+
+<span class="c1"># 3. 逐步剔除 VIF &gt; 5 与系数非正/不显著变量</span>
+<span class="n">selected</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">demo</span><span class="o">.</span><span class="n">FEATURES</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">c</span><span class="p">:</span> <span class="o">-</span><span class="n">iv</span><span class="p">[</span><span class="n">c</span><span class="p">])</span>
+<span class="n">woe_kgb</span> <span class="o">=</span> <span class="n">to_woe</span><span class="p">(</span><span class="n">kgb</span><span class="p">,</span> <span class="n">selected</span><span class="p">)</span>
+<span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+    <span class="n">v</span> <span class="o">=</span> <span class="n">vif</span><span class="p">(</span><span class="n">woe_kgb</span><span class="p">[</span><span class="n">selected</span><span class="p">])</span>
+    <span class="k">if</span> <span class="n">v</span><span class="o">.</span><span class="n">max</span><span class="p">()</span> <span class="o">&lt;=</span> <span class="mi">5</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="n">selected</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="mi">2</span><span class="p">:</span>
+        <span class="k">break</span>
+    <span class="n">selected</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">v</span><span class="o">.</span><span class="n">idxmax</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"VIF:</span><span class="se">\n</span><span class="s2">"</span><span class="p">,</span> <span class="n">v</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">))</span>
+
+<span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+    <span class="n">lr</span> <span class="o">=</span> <span class="n">logistic_regression</span><span class="p">(</span><span class="n">woe_kgb</span><span class="p">[</span><span class="n">selected</span><span class="p">],</span> <span class="n">y_kgb</span><span class="p">)</span>
+    <span class="n">bad</span> <span class="o">=</span> <span class="n">lr</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="s2">"intercept"</span><span class="p">)</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="s2">"coef &lt;= 0 or p_value &gt; 0.05"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">bad</span><span class="o">.</span><span class="n">empty</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="n">selected</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="mi">2</span><span class="p">:</span>
+        <span class="k">break</span>
+    <span class="n">selected</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">bad</span><span class="p">[</span><span class="s2">"p_value"</span><span class="p">]</span><span class="o">.</span><span class="n">idxmax</span><span class="p">())</span>
+
+<span class="n">coefs</span><span class="p">,</span> <span class="n">intercept</span> <span class="o">=</span> <span class="n">lr</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">selected</span><span class="p">,</span> <span class="s2">"coef"</span><span class="p">],</span> <span class="nb">float</span><span class="p">(</span><span class="n">lr</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="s2">"intercept"</span><span class="p">,</span> <span class="s2">"coef"</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">lr</span><span class="p">[[</span><span class="s2">"coef"</span><span class="p">,</span> <span class="s2">"se"</span><span class="p">,</span> <span class="s2">"z"</span><span class="p">,</span> <span class="s2">"p_value"</span><span class="p">]]</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">))</span>
+
+<span class="c1"># 4. 生成 PDO 评分卡对照表并验证全量申请集 TTD 效果（Base=600, Odds0=20:1, PDO=40）</span>
+<span class="n">card_table</span> <span class="o">=</span> <span class="n">points_table</span><span class="p">({</span><span class="n">c</span><span class="p">:</span> <span class="n">tables</span><span class="p">[</span><span class="n">c</span><span class="p">]</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">selected</span><span class="p">},</span> <span class="n">coefs</span><span class="p">,</span> <span class="n">intercept</span><span class="p">,</span> <span class="n">pdo</span><span class="o">=</span><span class="mi">40</span><span class="p">,</span> <span class="n">base_score</span><span class="o">=</span><span class="mi">600</span><span class="p">,</span> <span class="n">base_odds</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
+<span class="n">score_ttd</span> <span class="o">=</span> <span class="n">woe_to_points</span><span class="p">(</span><span class="n">to_woe</span><span class="p">(</span><span class="n">ttd</span><span class="p">,</span> <span class="n">selected</span><span class="p">),</span> <span class="n">coefs</span><span class="p">,</span> <span class="n">intercept</span><span class="p">,</span> <span class="n">pdo</span><span class="o">=</span><span class="mi">40</span><span class="p">,</span> <span class="n">base_score</span><span class="o">=</span><span class="mi">600</span><span class="p">,</span> <span class="n">base_odds</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">card_table</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"TTD AUC=</span><span class="si">{</span><span class="n">roc_auc</span><span class="p">(</span><span class="o">-</span><span class="n">score_ttd</span><span class="p">,</span><span class="w"> </span><span class="n">y_ttd</span><span class="p">)</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">, KS=</span><span class="si">{</span><span class="n">ks</span><span class="p">(</span><span class="o">-</span><span class="n">score_ttd</span><span class="p">,</span><span class="w"> </span><span class="n">y_ttd</span><span class="p">)</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">, "</span>
+      <span class="sa">f</span><span class="s2">"均值=</span><span class="si">{</span><span class="n">score_ttd</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">, 区间=[</span><span class="si">{</span><span class="n">score_ttd</span><span class="o">.</span><span class="n">min</span><span class="p">()</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">score_ttd</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">]"</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="id18">
+<span id="延伸阅读"></span><h2>延伸阅读<a class="headerlink" href="#id18" title="链接到此标题。">#</a></h2>
+<ul class="simple">
+<li><p>非线性树模型（GBDT）与 SHAP 可解释性协同：参见 <a class="reference internal" href="gbdt_and_shap.html"><span class="doc">树模型（XGBoost / LightGBM）与 SHAP 可解释性</span></a></p></li>
+<li><p>样本选择偏差修正方法：参见 <a class="reference internal" href="reject_inference.html"><span class="doc">拒绝推断</span></a></p></li>
+<li><p>模型概率校准、长期中心趋势 CT 与主标尺映射：参见 <a class="reference internal" href="calibration_and_master_scale.html"><span class="doc">概率校准、分数调整与主标尺设计</span></a></p></li>
+<li><p>上线后 PSI/CSI 与区分度监控：参见 <a class="reference internal" href="../operations/model_monitoring.html"><span class="doc">评分卡模型监控与主标尺检验</span></a></p></li>
+</ul>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="sample_design.html"
+       title="上一页">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">上一页</p>
+        <p class="prev-next-title">标签定义与样本构造</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="gbdt_and_shap.html"
+       title="下一页">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">下一页</p>
+        <p class="prev-next-title">树模型（XGBoost / LightGBM）与 SHAP 可解释性</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> 当前页面
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">1. 逻辑回归与评分卡数学原理</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">1.1 风控与评分卡分类</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">1.2 逻辑回归与线性分数映射</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">2. 评分卡建设全流程实践</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">2.1 指标自动分箱与业务判别</a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">2.1.1 自动分箱策略</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">2.1.2 分箱效果分析要点</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#woe">2.1.3 原始值转换为 WOE / 分箱分值</a></li>
+</ul>
+</li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id9">2.2 单变量区分能力分析</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id10">2.3 指标人工重分箱</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id11">2.4 特征筛选与多变量拟合</a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#pearson-spearman">2.4.1 相关性筛选（Pearson 与 Spearman）</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#vif">2.4.2 多重共线性检验（VIF）</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#id12">2.4.3 多变量逻辑回归拟合与符号检验</a></li>
+</ul>
+</li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id13">2.5 模型评估与可解释性审查</a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#roc-auc-ks-recall">2.5.1 排序与区分度指标（ROC / AUC / KS / Recall）</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#id14">2.5.2 模型可解释性检查清单</a></li>
+</ul>
+</li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id15">2.6 模型的分数映射与权重转换</a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#pdo">2.6.1 概率对数映射（PDO 标准评分卡）</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#id16">2.6.2 权重分数线性映射</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id17">3. 工程实务要点总结</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#kivi">4. 配套 <code class="docutils literal notranslate"><span class="pre">kivi</span></code> 评分卡端到端实操示例</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id18">延伸阅读</a></li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+
+  
+  <div class="tocsection editthispage">
+    <a href="https://github.com/gchensy/kivi-book/edit/main/docs/modeling/scorecard.md">
+      <i class="fa-solid fa-pencil"></i>
+      
+      
+        
+          由 GitHub 编辑
+        
+      
+    </a>
+  </div>
+</div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2024-2026, Chensy.
+      <br/>
+    
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    由 <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.1创建。
+  </p>
+</div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

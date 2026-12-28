@@ -1,0 +1,1481 @@
+<!DOCTYPE html>
+
+
+<html lang="zh-CN" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta property="og:title" content="关联风险：小微企业关系图谱建模与风险传导" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://gchensy.github.io/kivi-book/strategy/associated_risk.html" />
+<meta property="og:site_name" content="kivi-book · 中文小微风控业务知识库" />
+<meta property="og:description" content="小微企业的违约往往不是孤立事件：互保联保把一家企业的危机传给整个担保圈，核心下游拖欠货款让上游供应商现金流骤断，实控人跨企业挪用资金让「看似独立」的多家企业同时爆雷。本篇从工程与方法论两个层面，讲清 关系图谱的实体 / 关系 Schema、资金交易网络构建、担保圈社区发现、中心性度量、多跳风险传导公式 ，并给出可..." />
+<meta name="description" content="小微企业的违约往往不是孤立事件：互保联保把一家企业的危机传给整个担保圈，核心下游拖欠货款让上游供应商现金流骤断，实控人跨企业挪用资金让「看似独立」的多家企业同时爆雷。本篇从工程与方法论两个层面，讲清 关系图谱的实体 / 关系 Schema、资金交易网络构建、担保圈社区发现、中心性度量、多跳风险传导公式 ，并给出可..." />
+
+    <title>关联风险：小微企业关系图谱建模与风险传导 &#8212; kivi-book · 中文小微风控业务知识库</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=023eeabe" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
+
+    <script src="../_static/documentation_options.js?v=b5f389fc"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=fd10adb8"></script>
+    <script src="../_static/translations.js?v=540d3cec"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script type="module">import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.12.1/dist/mermaid.esm.min.mjs";
+
+
+
+
+
+const initStyles = () => {
+    const defaultStyle = document.createElement('style');
+    defaultStyle.textContent = "pre.mermaid {\n    /* Same as .mermaid-container > pre */\n    display: block;\n    width: 100%;\n}\n\npre.mermaid > svg {\n    /* Same as .mermaid-container > pre > svg */\n    height: 500px;\n    width: 100%;\n    max-width: 100% !important;\n}";
+    document.head.appendChild(defaultStyle);
+
+    const fullscreenStyle = document.createElement('style');
+    fullscreenStyle.textContent = ".mermaid-container {\n    position: relative;\n    display: flex;\n    flex-direction: row;\n    width: 100%;\n}\n\n.mermaid-container > pre {\n    display: block;\n    width: 100%;\n}\n\n.mermaid-container > pre > svg {\n    height: 500px;\n    width: 100%;\n    max-width: 100% !important;\n}\n\n.mermaid-fullscreen-btn {\n    position: absolute;\n    width: 28px;\n    height: 28px;\n    background: rgba(255, 255, 255, 0.95);\n    border: 1px solid rgba(0, 0, 0, 0.3);\n    border-radius: 4px;\n    cursor: pointer;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    transition: all 0.2s;\n    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);\n    font-size: 14px;\n    line-height: 1;\n    padding: 0;\n    color: #333;\n}\n\n.mermaid-fullscreen-btn:hover {\n    opacity: 100% !important;\n    background: rgba(255, 255, 255, 1);\n    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);\n    transform: scale(1.1);\n}\n\n.mermaid-fullscreen-btn.dark-theme {\n    background: rgba(50, 50, 50, 0.95);\n    border: 1px solid rgba(255, 255, 255, 0.3);\n    color: #e0e0e0;\n}\n\n.mermaid-fullscreen-btn.dark-theme:hover {\n    background: rgba(60, 60, 60, 1);\n    box-shadow: 0 3px 10px rgba(255, 255, 255, 0.2);\n}\n\n.mermaid-fullscreen-modal {\n    display: none;\n    position: fixed !important;\n    top: 0 !important;\n    left: 0 !important;\n    width: 95vw;\n    height: 100vh;\n    background: rgba(255, 255, 255, 0.98);\n    z-index: 9999;\n    padding: 20px;\n    overflow: auto;\n}\n\n.mermaid-fullscreen-modal.dark-theme {\n    background: rgba(0, 0, 0, 0.98);\n}\n\n.mermaid-fullscreen-modal.active {\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen {\n    position: relative;\n    width: 95vw;\n    height: 90vh;\n    max-width: 95vw;\n    max-height: 90vh;\n    background: white;\n    border-radius: 8px;\n    padding: 20px;\n    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);\n    overflow: auto;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen.dark-theme {\n    background: #1a1a1a;\n    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);\n}\n\n.mermaid-container-fullscreen pre.mermaid {\n    width: 100%;\n    height: 100%;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen .mermaid svg {\n    height: 100% !important;\n    width: 100% !important;\n    cursor: grab;\n}\n\n.mermaid-fullscreen-close {\n    position: fixed !important;\n    top: 20px !important;\n    right: 20px !important;\n    width: 40px;\n    height: 40px;\n    background: rgba(255, 255, 255, 0.95);\n    border: 1px solid rgba(0, 0, 0, 0.2);\n    border-radius: 50%;\n    cursor: pointer;\n    z-index: 10000;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);\n    transition: all 0.2s;\n    font-size: 24px;\n    line-height: 1;\n    color: #333;\n}\n\n.mermaid-fullscreen-close:hover {\n    background: white;\n    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);\n    transform: scale(1.1);\n}\n\n.mermaid-fullscreen-close.dark-theme {\n    background: rgba(50, 50, 50, 0.95);\n    border: 1px solid rgba(255, 255, 255, 0.2);\n    color: #e0e0e0;\n}\n\n.mermaid-fullscreen-close.dark-theme:hover {\n    background: rgba(60, 60, 60, 1);\n    box-shadow: 0 6px 16px rgba(255, 255, 255, 0.2);\n}\n\n.mermaid-fullscreen-modal .mermaid-fullscreen-btn {\n    display: none !important;\n}";
+    document.head.appendChild(fullscreenStyle);
+}
+
+// Detect if page has dark background
+const isDarkTheme = () => {
+    // We use a set of heuristics:
+    // 1. Check for common dark mode classes or attributes
+    // 2. Check computed background color brightness
+    if (document.documentElement.classList.contains('dark') ||
+        document.documentElement.getAttribute('data-theme') === 'dark' ||
+        document.body.classList.contains('dark') ||
+        document.body.getAttribute('data-theme') === 'dark') {
+        // console.log("Dark theme detected via class/attribute");
+        return true;
+    }
+    if (document.documentElement.classList.contains('light') ||
+        document.documentElement.getAttribute('data-theme') === 'light' ||
+        document.body.classList.contains('light') ||
+        document.body.getAttribute('data-theme') === 'light') {
+        // console.log("Light theme detected via class/attribute");
+        return false;
+    }
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        // console.log("Dark theme detected via prefers-color-scheme");
+        return true;
+    }
+    const bgColor = window.getComputedStyle(document.body).backgroundColor;
+    const match = bgColor.match(/rgb\((\d+),\s*(\d+),\s*(\d+)/);
+    if (match) {
+        const r = parseInt(match[1]);
+        const g = parseInt(match[2]);
+        const b = parseInt(match[3]);
+        const brightness = (r * 299 + g * 587 + b * 114) / 1000;
+        // console.log("Background color brightness:", brightness);
+        return brightness < 128;
+    }
+    // console.log("No dark or light theme detected, defaulting to light theme");
+    return false;
+};
+
+let darkTheme = isDarkTheme();
+let modal = null;
+let modalContent = null;
+let previousScrollOffset = [window.scrollX, window.scrollY];
+let _lazyObserver = null;
+let _renderQueue = Promise.resolve();
+let closeModal = () => {};
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal?.classList.contains('active')) {
+        closeModal();
+    }
+});
+
+// Apply d3 zoom to each SVG. Idempotent: an SVG already wrapped is skipped,
+// so this is safe to call both for the initial batch and for diagrams that
+// render lazily once they become visible.
+const addZoomToSvgs = (svgs) => {
+    svgs.each(function() {
+        if (this.getAttribute('data-zoom-applied') === 'true') return;
+        var svg = d3.select(this);
+        svg.html("<g class='wrapper'>" + svg.html() + "</g>");
+        var inner = svg.select("g");
+        var zoom = d3.zoom().on("zoom", function(event) {
+            inner.attr("transform", event.transform);
+        });
+        svg.call(zoom);
+        this.setAttribute('data-zoom-applied', 'true');
+    });
+};
+
+const runMermaid = async (rerun) => {
+    console.log("Running mermaid diagrams, rerun =", rerun);
+    // clear all existing mermaid charts
+    let all_mermaids = document.querySelectorAll(".mermaid");
+
+    if (rerun) {
+        // Disconnect any previous lazy rendering observer
+        if (_lazyObserver) {
+            _lazyObserver.disconnect();
+            _lazyObserver = null;
+        }
+
+        all_mermaids.forEach((el) => {
+            el.removeAttribute('data-mermaid-deferred');
+            el.removeAttribute('data-mermaid-render-failed');
+            if(!el.hasAttribute("data-original-code")) {
+                // store original code
+                // console.log(`Storing original code for first run: `, el.innerHTML);
+                el.setAttribute('data-original-code', el.innerHTML);
+            }
+            if(el.getAttribute("data-processed") === "true") {
+                // remove and restore original
+                el.removeAttribute("data-processed");
+                // console.log(`Restoring original code for re-run: `, el.getAttribute('data-original-code'));
+                el.innerHTML = el.getAttribute('data-original-code');
+            } else {
+                // store original code
+                // console.log(`Storing original code for re-run: `, el.innerHTML);
+                el.setAttribute('data-original-code', el.innerHTML);
+            }
+        });
+
+        // Separate visible and hidden elements. Mermaid's layout engine measures
+        // text dimensions via the DOM, which fails for elements hidden by a parent
+        // (e.g., Reveal.js non-active slides, sphinx-design unopened tabs),
+        // producing broken SVGs. Render visible elements now, defer hidden ones.
+        const visible = [];
+        const hidden = [];
+        all_mermaids.forEach((el) => {
+            // offsetParent is null for display:none ancestors.
+            // getClientRects().length > 0 catches position:fixed elements
+            // (which also have null offsetParent but are still visible).
+            if (el.offsetParent !== null || el.getClientRects().length > 0) {
+                visible.push(el);
+            } else {
+                hidden.push(el);
+                el.setAttribute('data-mermaid-deferred', 'true');
+            }
+        });
+
+        if (visible.length > 0) {
+            try {
+                await mermaid.run({ nodes: visible });
+            } catch (e) {
+                console.error("Mermaid rendering failed:", e);
+            }
+        }
+
+        // Lazily render hidden elements when they become visible.
+        // Uses a promise chain (_renderQueue) to serialize rendering,
+        // since IntersectionObserver may report multiple entries at once
+        // and mermaid.run() is not safe to call concurrently.
+        if (hidden.length > 0) {
+            if (typeof IntersectionObserver === 'undefined') {
+                console.warn("IntersectionObserver not available; hidden mermaid diagrams will not render.");
+            } else {
+                _renderQueue = Promise.resolve();
+                _lazyObserver = new IntersectionObserver((entries) => {
+                    for (const entry of entries) {
+                        if (entry.isIntersecting && entry.target.getAttribute("data-processed") !== "true") {
+                            _lazyObserver.unobserve(entry.target);
+                            const el = entry.target;
+                            _renderQueue = _renderQueue.then(async () => {
+                                try {
+                                    await mermaid.run({ nodes: [el] });
+                                    el.removeAttribute('data-mermaid-deferred');
+                                    // Apply zoom to the now-rendered diagram, matching
+                                    // the decoration visible diagrams receive.
+                                    if (false) {
+                                        addZoomToSvgs(d3.selectAll("").select(function() {
+                                            return this.querySelector("svg");
+                                        }));
+                                    }
+                                } catch (e) {
+                                    console.error("Mermaid deferred rendering failed:", e);
+                                    el.removeAttribute('data-mermaid-deferred');
+                                    el.setAttribute('data-mermaid-render-failed', 'true');
+                                }
+                            });
+                        }
+                    }
+                });
+                hidden.forEach((el) => _lazyObserver.observe(el));
+            }
+        }
+    }
+
+    all_mermaids = document.querySelectorAll(".mermaid");
+    // Exclude deferred (hidden) and render-failed elements from completion checks
+    const mermaids_active = document.querySelectorAll(".mermaid:not([data-mermaid-deferred]):not([data-mermaid-render-failed])");
+    const mermaids_processed = document.querySelectorAll(".mermaid:not([data-mermaid-deferred]):not([data-mermaid-render-failed])[data-processed='true']");
+
+    if (false) {
+        const mermaids_to_add_zoom = 0 === -1 ? mermaids_active.length : 0;
+        if(mermaids_to_add_zoom > 0) {
+            var svgs = d3.selectAll("").select(function() {
+                return this.querySelector("svg");
+            });
+            // Wait until every active (visible) diagram has rendered. Deferred
+            // diagrams are excluded, so a fixed d3_node_count that counts a
+            // hidden diagram no longer loops forever waiting for its SVG.
+            if(mermaids_active.length !== mermaids_processed.length) {
+                setTimeout(() => runMermaid(false), 200);
+                return;
+            }
+            addZoomToSvgs(svgs);
+        }
+    } else if(mermaids_active.length !== mermaids_processed.length) {
+        // Wait for mermaid to process all diagrams
+        setTimeout(() => runMermaid(false), 200);
+        return;
+    }
+
+    // Stop here if not adding fullscreen capability
+    if (!true) return;
+
+    if (modal !== null ) {
+        // Destroy existing modal
+        modal.remove();
+        modal = null;
+        modalContent = null;
+    }
+
+    modal = document.createElement('div');
+    modal.className = 'mermaid-fullscreen-modal' + (darkTheme ? ' dark-theme' : '');
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-label', 'Fullscreen diagram viewer');
+    modal.innerHTML = `
+        <button class="mermaid-fullscreen-close${darkTheme ? ' dark-theme' : ''}" aria-label="Close fullscreen">✕</button>
+        <div class="mermaid-container-fullscreen${darkTheme ? ' dark-theme' : ''}"></div>
+    `;
+    document.body.appendChild(modal);
+
+    modalContent = modal.querySelector('.mermaid-container-fullscreen');
+    const closeBtn = modal.querySelector('.mermaid-fullscreen-close');
+
+    closeModal = () => {
+        modal.classList.remove('active');
+        modalContent.innerHTML = '';
+        document.body.style.overflow = ''
+        window.scrollTo({left: previousScrollOffset[0], top: previousScrollOffset[1], behavior: 'instant'});
+    };
+
+    closeBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+    });
+    document.querySelectorAll('.mermaid').forEach((mermaidDiv) => {
+        if (mermaidDiv.parentNode.classList.contains('mermaid-container') ||
+            mermaidDiv.closest('.mermaid-fullscreen-modal')) {
+            // Already processed, adjust button class if needed
+            const existingBtn = mermaidDiv.parentNode.querySelector('.mermaid-fullscreen-btn');
+            if (existingBtn) {
+                existingBtn.className = 'mermaid-fullscreen-btn' + (darkTheme ? ' dark-theme' : '');
+            }
+            return;
+        }
+
+        const container = document.createElement('div');
+        container.className = 'mermaid-container';
+        mermaidDiv.parentNode.insertBefore(container, mermaidDiv);
+        container.appendChild(mermaidDiv);
+
+        const fullscreenBtn = document.createElement('button');
+        fullscreenBtn.className = 'mermaid-fullscreen-btn' + (darkTheme ? ' dark-theme' : '');
+        fullscreenBtn.setAttribute('aria-label', 'View diagram in fullscreen');
+        fullscreenBtn.textContent = "\u26f6";
+        fullscreenBtn.style.opacity = "50%";
+
+        // Calculate dynamic position based on diagram's margin and padding
+        const diagramStyle = window.getComputedStyle(mermaidDiv);
+        const marginTop = parseFloat(diagramStyle.marginTop) || 0;
+        const marginRight = parseFloat(diagramStyle.marginRight) || 0;
+        const paddingTop = parseFloat(diagramStyle.paddingTop) || 0;
+        const paddingRight = parseFloat(diagramStyle.paddingRight) || 0;
+        fullscreenBtn.style.top = `${marginTop + paddingTop + 4}px`;
+        fullscreenBtn.style.right = `${marginRight + paddingRight + 4}px`;
+
+        fullscreenBtn.addEventListener('click', () => {
+            previousScrollOffset = [window.scrollX, window.scrollY];
+            const clone = mermaidDiv.cloneNode(true);
+            modalContent.innerHTML = '';
+            modalContent.appendChild(clone);
+
+            const svg = clone.querySelector('svg');
+            if (svg) {
+                svg.removeAttribute('width');
+                svg.removeAttribute('height');
+                svg.style.width = '100%';
+                svg.style.height = 'auto';
+                svg.style.maxWidth = '100%';
+                svg.style.display = 'block';
+
+                if (false) {
+                    setTimeout(() => {
+                        const g = svg.querySelector('g');
+                        if (g) {
+                            var svgD3 = d3.select(svg);
+                            svgD3.html("<g class='wrapper'>" + svgD3.html() + "</g>");
+                            var inner = svgD3.select("g");
+                            var zoom = d3.zoom().on("zoom", function(event) {
+                                inner.attr("transform", event.transform);
+                            });
+                            svgD3.call(zoom);
+                        }
+                    }, 100);
+                }
+            }
+
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        });
+        container.appendChild(fullscreenBtn);
+    });
+};
+
+
+
+const load = async () => {
+    initStyles();
+
+
+    await runMermaid(true);
+
+    const reRunIfThemeChanges = async () => {
+        const newDarkTheme = isDarkTheme();
+        if (newDarkTheme !== darkTheme) {
+            darkTheme = newDarkTheme;
+            console.log("Theme change detected, re-running mermaid with", darkTheme ? "dark" : "default", "theme");
+            await mermaid.initialize(
+                {...{"startOnLoad": false},
+                ...{ darkMode: darkTheme, theme: darkTheme ? "dark" : "default" },
+                }
+            );
+            await runMermaid(true);
+        }
+    };
+
+    // Update theme classes when theme changes
+    const themeObserver = new MutationObserver(reRunIfThemeChanges);
+    themeObserver.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['class', 'style', 'data-theme']
+    });
+    themeObserver.observe(document.body, {
+        attributes: true,
+        attributeFilter: ['class', 'style', 'data-theme']
+    });
+};
+
+
+
+
+
+console.log("Initializing mermaid with", darkTheme ? "dark" : "default", "theme");
+mermaid.initialize(
+    {...{"startOnLoad": false},
+    ...{ darkMode: darkTheme, theme: darkTheme ? "dark" : "default" },
+    }
+);
+
+window.addEventListener("load", load);
+window.runMermaid = runMermaid;</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'strategy/associated_risk';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="canonical" href="https://gchensy.github.io/kivi-book/strategy/associated_risk.html" />
+    <link rel="icon" href="../_static/kivi-mark.svg"/>
+    <link rel="index" title="索引" href="../genindex.html" />
+    <link rel="search" title="搜索" href="../search.html" />
+    <link rel="next" title="贷后、监控与盈利分析" href="../operations/index.html" />
+    <link rel="prev" title="关联关系与下游客户风险" href="relationship_graph.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="zh-CN"/>
+  <meta name="docsearch:version" content="0.1.0" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">跳转至主要内容</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>回到顶部</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="版本警告"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="网页导航" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class=" navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../_static/kivi-mark.svg" class="logo__image only-light" alt="kivi-book · 中文小微风控业务知识库"/>
+    <img src="../_static/kivi-mark.svg" class="logo__image only-dark pst-js-only" alt="kivi-book · 中文小微风控业务知识库"/>
+  
+  
+    <p class="title logo__title">kivi-book</p>
+  
+</a></div>
+    
+      <div class="navbar-item"><span class="kivi-version" title="kivi-book · 中文小微风控业务知识库 v0.1.0">v0.1.0</span></div>
+    
+  </div>
+  
+  <div class=" navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../intro/index.html">
+    入门与业务全景
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../data/index.html">
+    数据源与小微指标体系
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../modeling/index.html">
+    评分卡与信用评级方法论
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    策略、授信额度与反欺诈
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../operations/index.html">
+    贷后、监控与盈利分析
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="搜索" aria-label="搜索" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">搜索</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="亮色"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="暗色"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>亮色</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>暗色</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi-book" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi" title="kivi 工具包" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-cube fa-lg" aria-hidden="true"></i><span class="visually-hidden">kivi 工具包</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="搜索" aria-label="搜索" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">搜索</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="当前页面" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../intro/index.html">
+    入门与业务全景
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../data/index.html">
+    数据源与小微指标体系
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../modeling/index.html">
+    评分卡与信用评级方法论
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    策略、授信额度与反欺诈
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../operations/index.html">
+    贷后、监控与盈利分析
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="亮色"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="暗色"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>亮色</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>暗色</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi-book" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi" title="kivi 工具包" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-cube fa-lg" aria-hidden="true"></i><span class="visually-hidden">kivi 工具包</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="章节导航">
+  <p class="bd-links__title" role="heading" aria-level="1">章节导航</p>
+  <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="sme_loan_strategy.html">普惠金融：小企业经营性贷款模型策略设计</a></li>
+<li class="toctree-l1"><a class="reference internal" href="credit_limit_strategy.html">额度策略与生命周期管理</a></li>
+<li class="toctree-l1"><a class="reference internal" href="credit_limit_modeling.html">额度模型构建与限额框架</a></li>
+<li class="toctree-l1"><a class="reference internal" href="decision_tree_rules.html">决策树生成信贷规则</a></li>
+<li class="toctree-l1"><a class="reference internal" href="strategy_experimentation.html">策略实验、A/B 测试与 Swap Set 置换矩阵</a></li>
+<li class="toctree-l1"><a class="reference internal" href="channel_risk.html">渠道风控管理</a></li>
+<li class="toctree-l1"><a class="reference internal" href="anti_fraud.html">小微反欺诈体系</a></li>
+<li class="toctree-l1"><a class="reference internal" href="relationship_graph.html">关联关系与下游客户风险</a></li>
+<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">关联风险：小微企业关系图谱建模与风险传导</a></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../index.html" class="nav-link" aria-label="初始页面">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="index.html" class="nav-link">策略、授信额度与反欺诈</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">关联风险：小微企业关系图谱建模与风险传导</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="id1">
+<span id="关联风险小微企业关系图谱建模与风险传导"></span><h1>关联风险：小微企业关系图谱建模与风险传导<a class="headerlink" href="#id1" title="链接到此标题。">#</a></h1>
+<blockquote>
+<div><p>小微企业的违约往往不是孤立事件：互保联保把一家企业的危机传给整个担保圈，核心下游拖欠货款让上游供应商现金流骤断，实控人跨企业挪用资金让「看似独立」的多家企业同时爆雷。本篇从工程与方法论两个层面，讲清<strong>关系图谱的实体 / 关系 Schema、资金交易网络构建、担保圈社区发现、中心性度量、多跳风险传导公式</strong>，并给出可直接运行的 NumPy / Pandas 风险传导示例。</p>
+</div></blockquote>
+<section id="id2">
+<span id="1-为什么需要关系图谱"></span><h2>1. 为什么需要关系图谱<a class="headerlink" href="#id2" title="链接到此标题。">#</a></h2>
+<p>传统评分卡以「单个借款主体」为样本单元，隐含假设是各借款人违约相互独立。但在小微信贷中，这一假设在三类场景下明显失效：</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>关联类型</p></th>
+<th class="head text-left"><p>典型形态</p></th>
+<th class="head text-left"><p>传导机制</p></th>
+<th class="head text-left"><p>单体模型的盲区</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p>担保关联</p></td>
+<td class="text-left"><p>互保、联保、担保链、担保圈</p></td>
+<td class="text-left"><p>被担保方违约 → 担保方代偿 → 担保方流动性枯竭</p></td>
+<td class="text-left"><p>只看担保方自身财务，忽略或有负债</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>股权 / 控制关联</p></td>
+<td class="text-left"><p>同一实控人控制多家企业、母子公司</p></td>
+<td class="text-left"><p>集团内资金挪用、交叉违约</p></td>
+<td class="text-left"><p>拆分申贷绕开单户限额</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>交易关联</p></td>
+<td class="text-left"><p>上下游供应链、资金往来</p></td>
+<td class="text-left"><p>核心交易对手经营恶化 → 应收回款受阻</p></td>
+<td class="text-left"><p>只看客户集中度，忽略对手方自身风险</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>行为关联</p></td>
+<td class="text-left"><p>共用设备、IP、联系人、注册地址</p></td>
+<td class="text-left"><p>中介代办与团伙欺诈批量进件</p></td>
+<td class="text-left"><p>单笔申请看起来都正常</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>关系图谱把这些关联显式建模为「节点 + 边」，使风险识别从「看单点」升级为「看网络」。</p>
+</section>
+<section id="schema">
+<span id="2-实体与关系-schema-设计"></span><h2>2. 实体与关系 Schema 设计<a class="headerlink" href="#schema" title="链接到此标题。">#</a></h2>
+<p>图谱 Schema 由<strong>实体（节点）类型</strong>、<strong>关系（边）类型</strong>与<strong>事件</strong>三部分构成：</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>实体主题</p></th>
+<th class="head text-left"><p>实体类型</p></th>
+<th class="head text-left"><p>主键</p></th>
+<th class="head text-left"><p>关键属性</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p>自然人</p></td>
+<td class="text-left"><p>客户、实控人、股东、员工</p></td>
+<td class="text-left"><p>证件号哈希</p></td>
+<td class="text-left"><p>年龄段、婚姻、征信评级、涉诉标识</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>组织</p></td>
+<td class="text-left"><p>借款企业、上下游企业、同业机构、分支机构</p></td>
+<td class="text-left"><p>统一社会信用代码</p></td>
+<td class="text-left"><p>行业、成立年限、注册资本、经营状态</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>账户</p></td>
+<td class="text-left"><p>对公账户、个人账户</p></td>
+<td class="text-left"><p>账号哈希</p></td>
+<td class="text-left"><p>开户行、开户日期、账户状态</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>设备</p></td>
+<td class="text-left"><p>手机、App 实例、固定终端</p></td>
+<td class="text-left"><p>设备指纹</p></td>
+<td class="text-left"><p>首次出现时间、关联申请数</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>产品</p></td>
+<td class="text-left"><p>贷款、存款、结算、中间业务</p></td>
+<td class="text-left"><p>合同号</p></td>
+<td class="text-left"><p>金额、期限、五级分类</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>事件</p></td>
+<td class="text-left"><p>逾期、被执行、欠税、工商变更、舆情</p></td>
+<td class="text-left"><p>事件 ID</p></td>
+<td class="text-left"><p>发生时间、严重程度、来源</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<pre  class="mermaid">
+        flowchart LR
+    P[&quot;自然人&lt;br/&gt;(实控人 / 股东)&quot;]
+    E1[&quot;借款企业&quot;]
+    E2[&quot;关联企业&lt;br/&gt;(同一实控人)&quot;]
+    UP[&quot;上游供应商&quot;]
+    DOWN[&quot;下游客户&quot;]
+    ACC[&quot;对公账户&quot;]
+    DEV[&quot;设备&lt;br/&gt;(手机 / IP)&quot;]
+    EVT[&quot;风险事件&lt;br/&gt;(被执行 / 欠税 / 逾期)&quot;]
+
+    P -- &quot;实际控制 / 持股&quot; --&gt; E1
+    P -- &quot;实际控制 / 持股&quot; --&gt; E2
+    E1 -- &quot;担保&quot; --&gt; E2
+    E2 -- &quot;反担保&quot; --&gt; E1
+    UP -- &quot;供货 (进项发票)&quot; --&gt; E1
+    E1 -- &quot;销售 (销项发票)&quot; --&gt; DOWN
+    E1 -- &quot;开立&quot; --&gt; ACC
+    ACC -- &quot;资金往来&quot; --&gt; E2
+    P -- &quot;登录 / 申请&quot; --&gt; DEV
+    DOWN -- &quot;命中&quot; --&gt; EVT
+    </pre><p>关系类型及其边属性设计如下：</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>关系主题</p></th>
+<th class="head text-left"><p>关系类型</p></th>
+<th class="head text-left"><p>方向</p></th>
+<th class="head text-left"><p>边权（定量属性）</p></th>
+<th class="head text-left"><p>数据来源</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p>基本关系</p></td>
+<td class="text-left"><p>持股、实际控制、任职、亲属</p></td>
+<td class="text-left"><p>有向</p></td>
+<td class="text-left"><p>持股比例</p></td>
+<td class="text-left"><p>工商、行内 KYC</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>担保关系</p></td>
+<td class="text-left"><p>保证、抵押、质押、互保</p></td>
+<td class="text-left"><p>有向</p></td>
+<td class="text-left"><p>担保金额 / 担保方净资产</p></td>
+<td class="text-left"><p>人行征信、行内信贷系统</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>交易关系</p></td>
+<td class="text-left"><p>供货、销售</p></td>
+<td class="text-left"><p>有向</p></td>
+<td class="text-left"><p>交易金额占比</p></td>
+<td class="text-left"><p>发票、合同</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>资金关系</p></td>
+<td class="text-left"><p>转账、代发、还款代偿</p></td>
+<td class="text-left"><p>有向</p></td>
+<td class="text-left"><p>金额、频次、时间</p></td>
+<td class="text-left"><p>对公 / 个人流水</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>线上关系</p></td>
+<td class="text-left"><p>共用设备、共用 IP、共用联系人</p></td>
+<td class="text-left"><p>无向</p></td>
+<td class="text-left"><p>共现次数</p></td>
+<td class="text-left"><p>埋点日志、申请表单</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>事件关系</p></td>
+<td class="text-left"><p>涉诉、被执行、欠税、经营异常</p></td>
+<td class="text-left"><p>有向</p></td>
+<td class="text-left"><p>金额、严重等级</p></td>
+<td class="text-left"><p>司法、税务、工商公示</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="admonition important">
+<p class="admonition-title">重要</p>
+<p><strong>边的方向必须统一约定为「风险暴露方向」</strong>：若 A 为 B 提供担保，则 A 暴露于 B 的风险，记为边 <code class="docutils literal notranslate"><span class="pre">A</span> <span class="pre">→</span> <span class="pre">B</span></code>。后续所有传导计算中，风险沿边的<strong>反方向</strong>流动（B 违约，A 受影响）。方向约定混乱是图谱项目中最常见的工程错误。</p>
+</div>
+</section>
+<section id="id3">
+<span id="3-企业资金交易网络构建"></span><h2>3. 企业资金交易网络构建<a class="headerlink" href="#id3" title="链接到此标题。">#</a></h2>
+<p>资金交易网络是识别资金回流、过桥与挪用的核心底座，构建过程分为四个阶段：</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>阶段</p></th>
+<th class="head text-left"><p>核心任务</p></th>
+<th class="head text-left"><p>关键处理</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p>1. 前期准备</p></td>
+<td class="text-left"><p>梳理数据源，定义资金分析场景</p></td>
+<td class="text-left"><p>明确对公流水、个人流水、跨行清算数据的覆盖范围；预设回流、空转、挪用等分析场景</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>2. 流水预处理</p></td>
+<td class="text-left"><p>清洗与归集</p></td>
+<td class="text-left"><p>现金存取清洗、跨行清算归集还原真实对手方、按户去重合并</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>3. 流水解析</p></td>
+<td class="text-left"><p>按用途分类打标</p></td>
+<td class="text-left"><p>筹资投资类、公用事业类、职工薪酬类、经营往来类、关联方往来类</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>4. 网络构建</p></td>
+<td class="text-left"><p>生成可计算的资金图</p></td>
+<td class="text-left"><p>自有资金判定、资金出账判定、二度循环分析、时序切片构图</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<pre  class="mermaid">
+        flowchart LR
+    BANK[&quot;银行放款&lt;br/&gt;500 万&quot;] --&gt; A[&quot;借款企业 A&quot;]
+    A -- &quot;T+0 转出 480 万&lt;br/&gt;(摘要：货款)&quot; --&gt; B[&quot;关联企业 B&lt;br/&gt;(同一实控人)&quot;]
+    B -- &quot;T+1 转出 300 万&quot; --&gt; C[&quot;空壳企业 C&lt;br/&gt;(无社保无纳税)&quot;]
+    B -- &quot;T+1 转出 170 万&quot; --&gt; P[&quot;实控人个人账户&quot;]
+    C -- &quot;T+3 转回 290 万&quot; --&gt; A
+    P -- &quot;T+5 转出 160 万&quot; --&gt; X[&quot;证券 / 房产首付&lt;br/&gt;(资金挪用)&quot;]
+    A -- &quot;T+7 偿还他行贷款&quot; --&gt; OTHER[&quot;他行借新还旧&quot;]
+    </pre><p>上图展示了一个典型的<strong>资金回流 + 挪用</strong>形态，资金网络分析据此可以识别三类风险：</p>
+<ol class="arabic simple">
+<li><p><strong>资金回流 / 空转</strong>：通过图模式匹配与环路检测（如 <code class="docutils literal notranslate"><span class="pre">A</span> <span class="pre">→</span> <span class="pre">B</span> <span class="pre">→</span> <span class="pre">C</span> <span class="pre">→</span> <span class="pre">A</span></code> 的有向环），识别短时间内多跳流转后回到原账户的资金，判定虚增流水或虚构交易；</p></li>
+<li><p><strong>贷款资金挪用</strong>：追踪放款后 <code class="docutils literal notranslate"><span class="pre">T+N</span></code> 日内的资金去向，识别流入证券、房地产、民间借贷或实控人个人消费的路径；</p></li>
+<li><p><strong>隐性资金链路还原</strong>：对过桥账户采用「虚拟账户 + 路径压缩合并」，排除中间过桥干扰，还原真实的资金起点与终点。</p></li>
+</ol>
+<p>资金回流的识别规则示例：</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>规则</p></th>
+<th class="head text-left"><p>判定条件</p></th>
+<th class="head text-left"><p>风险含义</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p>短期闭环回流</p></td>
+<td class="text-left"><p>7 日内存在长度 ≤ 4 的有向环，且回流金额 ≥ 流出金额的 50%</p></td>
+<td class="text-left"><p>虚增流水 / 资金空转</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>放款即转出</p></td>
+<td class="text-left"><p>放款后 24 小时内转出比例 ≥ 80% 且对手方为关联方</p></td>
+<td class="text-left"><p>受托支付规避 / 资金挪用</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>过桥账户</p></td>
+<td class="text-left"><p>账户入账后 1 日内几乎全额转出，账户余额长期接近 0</p></td>
+<td class="text-left"><p>过桥通道 / 掩盖资金去向</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="id4">
+<span id="4-图风险度量方法"></span><h2>4. 图风险度量方法<a class="headerlink" href="#id4" title="链接到此标题。">#</a></h2>
+<section id="id5">
+<span id="41-中心性识别关键节点"></span><h3>4.1 中心性：识别关键节点<a class="headerlink" href="#id5" title="链接到此标题。">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>指标</p></th>
+<th class="head text-left"><p>计算方式</p></th>
+<th class="head text-left"><p>风险含义</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><strong>入度中心性</strong></p></td>
+<td class="text-left"><p>指向该节点的边数（多少主体暴露于它）</p></td>
+<td class="text-left"><p>风险源影响面：入度高的企业一旦违约，波及面广</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>出度中心性</strong></p></td>
+<td class="text-left"><p>从该节点出发的边数（它暴露于多少主体）</p></td>
+<td class="text-left"><p>风险承接面：出度高的企业对外担保多、或有负债重</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>加权度</strong></p></td>
+<td class="text-left"><p>边权之和</p></td>
+<td class="text-left"><p>考虑担保金额 / 交易占比的暴露强度</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>PageRank</strong></p></td>
+<td class="text-left"><p>沿暴露方向随机游走的稳态概率</p></td>
+<td class="text-left"><p>风险汇聚度：被「重要主体」暴露的节点得分更高，识别担保圈中的核心枢纽</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>介数中心性</strong></p></td>
+<td class="text-left"><p>经过该节点的最短路径占比</p></td>
+<td class="text-left"><p>风险桥梁：连接多个担保圈的企业，是跨圈传染的关键通道</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>PageRank 的迭代公式为：</p>
+<div class="math notranslate nohighlight">
+\[PR(v) = \frac{1 - d}{N} + d \sum_{u \in \mathcal{N}_{\text{in}}(v)} \frac{w_{uv}}{\sum_{t} w_{ut}} PR(u)\]</div>
+<p>其中 <span class="math notranslate nohighlight">\(d\)</span> 为阻尼系数（通常取 <span class="math notranslate nohighlight">\(0.85\)</span>），<span class="math notranslate nohighlight">\(N\)</span> 为节点数，<span class="math notranslate nohighlight">\(w_{uv}\)</span> 为 <span class="math notranslate nohighlight">\(u\)</span> 对 <span class="math notranslate nohighlight">\(v\)</span> 的暴露强度。</p>
+</section>
+<section id="id6">
+<span id="42-社区发现识别担保圈"></span><h3>4.2 社区发现：识别担保圈<a class="headerlink" href="#id6" title="链接到此标题。">#</a></h3>
+<p>担保圈是指通过互保、联保、担保链形成的闭合或高度连通的企业群体。识别担保圈的常用算法：</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>算法</p></th>
+<th class="head text-left"><p>原理</p></th>
+<th class="head text-left"><p>优点</p></th>
+<th class="head text-left"><p>局限</p></th>
+<th class="head text-left"><p>适用场景</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><strong>强连通分量（SCC）</strong></p></td>
+<td class="text-left"><p>有向图中任意两点互相可达</p></td>
+<td class="text-left"><p>精确识别「闭环担保圈」，结果可解释</p></td>
+<td class="text-left"><p>无法识别非闭环的担保链</p></td>
+<td class="text-left"><p>互保 / 联保闭环排查</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>Louvain</strong></p></td>
+<td class="text-left"><p>贪心最大化模块度 <span class="math notranslate nohighlight">\(Q\)</span>，逐层合并社区</p></td>
+<td class="text-left"><p>速度快，可处理千万级边，层次化结果</p></td>
+<td class="text-left"><p>结果有随机性，可能产生过大社区</p></td>
+<td class="text-left"><p>全行担保网络批量切分</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>LPA（标签传播）</strong></p></td>
+<td class="text-left"><p>每个节点迭代采用邻居中最多的标签</p></td>
+<td class="text-left"><p>近线性复杂度，易于分布式实现</p></td>
+<td class="text-left"><p>结果不稳定，需多次运行取共识</p></td>
+<td class="text-left"><p>超大规模图的快速初筛</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>模块度 <span class="math notranslate nohighlight">\(Q\)</span> 衡量社区内部连接相对随机图的紧密程度：</p>
+<div class="math notranslate nohighlight">
+\[Q = \frac{1}{2m} \sum_{i,j} \left[ A_{ij} - \frac{k_i k_j}{2m} \right] \delta(c_i, c_j)\]</div>
+<p>其中 <span class="math notranslate nohighlight">\(A_{ij}\)</span> 为邻接矩阵，<span class="math notranslate nohighlight">\(k_i\)</span> 为节点度，<span class="math notranslate nohighlight">\(m\)</span> 为总边数，<span class="math notranslate nohighlight">\(\delta(c_i, c_j)\)</span> 在 <span class="math notranslate nohighlight">\(i, j\)</span> 属于同一社区时为 1。</p>
+<p>工程实践中通常<strong>先用 SCC 识别闭环担保圈，再用 Louvain 对剩余大连通分量做切分</strong>，并对每个社区计算圈级特征：社区规模、圈内不良户占比、圈内担保总额 / 圈内净资产总额、最长担保链长度。</p>
+</section>
+<section id="id7">
+<span id="43-多跳风险传导公式"></span><h3>4.3 多跳风险传导公式<a class="headerlink" href="#id7" title="链接到此标题。">#</a></h3>
+<p>当某个节点触发风险事件（被执行、欠税、逾期）时，风险沿暴露边向关联主体传导，并随跳数衰减。节点 <span class="math notranslate nohighlight">\(i\)</span> 的传导后风险分定义为：</p>
+<div class="math notranslate nohighlight">
+\[R_i = R_i^{(0)} + \sum_{k=1}^{K} \gamma^k \sum_{j \neq i} w_{ij}^{(k)} R_j^{(0)}\]</div>
+<p>其中：</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>符号</p></th>
+<th class="head text-left"><p>含义</p></th>
+<th class="head text-left"><p>取值建议</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><span class="math notranslate nohighlight">\(R_i^{(0)}\)</span></p></td>
+<td class="text-left"><p>节点 <span class="math notranslate nohighlight">\(i\)</span> 的初始风险分（模型 PD 或事件触发分）</p></td>
+<td class="text-left"><p><span class="math notranslate nohighlight">\([0, 1]\)</span></p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><span class="math notranslate nohighlight">\(w_{ij}^{(k)}\)</span></p></td>
+<td class="text-left"><p>暴露矩阵 <span class="math notranslate nohighlight">\(W\)</span> 的 <span class="math notranslate nohighlight">\(k\)</span> 次幂 <span class="math notranslate nohighlight">\(W^k\)</span> 的第 <span class="math notranslate nohighlight">\((i, j)\)</span> 元，表示 <span class="math notranslate nohighlight">\(i\)</span> 经 <span class="math notranslate nohighlight">\(k\)</span> 跳对 <span class="math notranslate nohighlight">\(j\)</span> 的累积暴露</p></td>
+<td class="text-left"><p>行和 <span class="math notranslate nohighlight">\(\le 1\)</span>，防止单跳放大</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><span class="math notranslate nohighlight">\(\gamma\)</span></p></td>
+<td class="text-left"><p>每跳衰减系数</p></td>
+<td class="text-left"><p><span class="math notranslate nohighlight">\(0.3 \sim 0.6\)</span>，按历史违约传染率回测校准</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><span class="math notranslate nohighlight">\(K\)</span></p></td>
+<td class="text-left"><p>最大传导跳数</p></td>
+<td class="text-left"><p>通常 <span class="math notranslate nohighlight">\(2 \sim 3\)</span>，超过 3 跳信号噪声显著上升</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>两个关键工程细节：</p>
+<ol class="arabic simple">
+<li><p><strong>剔除自环回声</strong>：互保圈中 <span class="math notranslate nohighlight">\(W^2\)</span> 的对角元非零（<span class="math notranslate nohighlight">\(i \to j \to i\)</span>），若不剔除，节点会把自身风险经环路「传回」给自己，导致互保企业风险被虚高放大；</p></li>
+<li><p><strong>截断与归一</strong>：<span class="math notranslate nohighlight">\(W\)</span> 按行归一使 <span class="math notranslate nohighlight">\(\sum_j w_{ij} \le 1\)</span>，最终结果截断至 <span class="math notranslate nohighlight">\([0, 1]\)</span>，保证传导分仍可解释为概率尺度。</p></li>
+</ol>
+<pre  class="mermaid">
+        flowchart RL
+    SRC[&quot;E4：新增被执行&lt;br/&gt;R⁽⁰⁾ = 0.60&quot;]
+    E3[&quot;E3：大额欠税&lt;br/&gt;R⁽⁰⁾ = 0.35&quot;]
+    E2[&quot;E2：担保 E3&lt;br/&gt;1 跳：γ·w·R&quot;]
+    E5[&quot;E5：E3 的上游供应商&lt;br/&gt;1 跳 + 2 跳叠加&quot;]
+    E1[&quot;E1：与 E2 互保&lt;br/&gt;2 跳：γ²·w⁽²⁾·R&quot;]
+
+    SRC -- &quot;E3 为 E4 担保&lt;br/&gt;w = 0.30&quot; --&gt; E3
+    E3 -- &quot;w = 0.50&quot; --&gt; E2
+    E3 -- &quot;应收占比 w = 0.70&quot; --&gt; E5
+    E2 -- &quot;互保 w = 0.60&quot; --&gt; E1
+    </pre><p>上图箭头表示<strong>风险流动方向</strong>（与暴露边方向相反）：E4 被执行后，为其担保的 E3 承担代偿压力；E3 的风险继续传给担保它的 E2 和依赖它回款的上游 E5；E1 与 E2 互保，在第 2 跳受到波及。</p>
+</section>
+</section>
+<section id="python">
+<span id="5-python-实战两跳风险传导与中心性计算"></span><h2>5. Python 实战：两跳风险传导与中心性计算<a class="headerlink" href="#python" title="链接到此标题。">#</a></h2>
+<p>下面用纯 NumPy / Pandas 构造一个 8 家小微企业的担保 + 供应链暴露网络，计算两跳风险传导分、度中心性与 PageRank：</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+
+<span class="c1"># 1. 8 家小微企业：E1–E4 构成互保圈，E5–E8 为 E3 的上下游</span>
+<span class="n">nodes</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"E1"</span><span class="p">,</span> <span class="s2">"E2"</span><span class="p">,</span> <span class="s2">"E3"</span><span class="p">,</span> <span class="s2">"E4"</span><span class="p">,</span> <span class="s2">"E5"</span><span class="p">,</span> <span class="s2">"E6"</span><span class="p">,</span> <span class="s2">"E7"</span><span class="p">,</span> <span class="s2">"E8"</span><span class="p">]</span>
+<span class="n">idx</span> <span class="o">=</span> <span class="p">{</span><span class="n">n</span><span class="p">:</span> <span class="n">i</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">nodes</span><span class="p">)}</span>
+
+<span class="c1"># 风险敞口边 (i, j, w)：i 对 j 的风险暴露强度（担保额 / 应收占 i 净资产之比，已截断至 [0, 1]）</span>
+<span class="n">edges</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="p">(</span><span class="s2">"E1"</span><span class="p">,</span> <span class="s2">"E2"</span><span class="p">,</span> <span class="mf">0.60</span><span class="p">),</span> <span class="p">(</span><span class="s2">"E2"</span><span class="p">,</span> <span class="s2">"E1"</span><span class="p">,</span> <span class="mf">0.40</span><span class="p">),</span>  <span class="c1"># E1 与 E2 互保</span>
+    <span class="p">(</span><span class="s2">"E2"</span><span class="p">,</span> <span class="s2">"E3"</span><span class="p">,</span> <span class="mf">0.50</span><span class="p">),</span> <span class="p">(</span><span class="s2">"E3"</span><span class="p">,</span> <span class="s2">"E4"</span><span class="p">,</span> <span class="mf">0.30</span><span class="p">),</span>  <span class="c1"># 担保链 E2 → E3 → E4</span>
+    <span class="p">(</span><span class="s2">"E4"</span><span class="p">,</span> <span class="s2">"E1"</span><span class="p">,</span> <span class="mf">0.45</span><span class="p">),</span>                      <span class="c1"># 担保链闭环形成担保圈</span>
+    <span class="p">(</span><span class="s2">"E5"</span><span class="p">,</span> <span class="s2">"E3"</span><span class="p">,</span> <span class="mf">0.70</span><span class="p">),</span>                      <span class="c1"># E5 对下游 E3 的应收占比高</span>
+    <span class="p">(</span><span class="s2">"E6"</span><span class="p">,</span> <span class="s2">"E3"</span><span class="p">,</span> <span class="mf">0.35</span><span class="p">),</span> <span class="p">(</span><span class="s2">"E3"</span><span class="p">,</span> <span class="s2">"E7"</span><span class="p">,</span> <span class="mf">0.25</span><span class="p">),</span>  <span class="c1"># E3 依赖上游 E7 供货</span>
+    <span class="p">(</span><span class="s2">"E8"</span><span class="p">,</span> <span class="s2">"E6"</span><span class="p">,</span> <span class="mf">0.50</span><span class="p">),</span>
+<span class="p">]</span>
+<span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">nodes</span><span class="p">)</span>
+<span class="n">W</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="n">n</span><span class="p">,</span> <span class="n">n</span><span class="p">))</span>
+<span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">,</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">edges</span><span class="p">:</span>
+    <span class="n">W</span><span class="p">[</span><span class="n">idx</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">idx</span><span class="p">[</span><span class="n">j</span><span class="p">]]</span> <span class="o">=</span> <span class="n">w</span>
+
+<span class="c1"># 行和超过 1 时按行归一，保证单跳传导不放大风险</span>
+<span class="n">row_sum</span> <span class="o">=</span> <span class="n">W</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">keepdims</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">W</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">divide</span><span class="p">(</span><span class="n">W</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">row_sum</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">))</span>
+
+<span class="c1"># 2. 初始风险分 R^(0)：E4 新增被执行、E3 出现大额欠税，其余为模型基础 PD</span>
+<span class="n">R0</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.02</span><span class="p">,</span> <span class="mf">0.03</span><span class="p">,</span> <span class="mf">0.35</span><span class="p">,</span> <span class="mf">0.60</span><span class="p">,</span> <span class="mf">0.02</span><span class="p">,</span> <span class="mf">0.04</span><span class="p">,</span> <span class="mf">0.03</span><span class="p">,</span> <span class="mf">0.02</span><span class="p">])</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">propagate</span><span class="p">(</span><span class="n">W</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">R0</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">gamma</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.5</span><span class="p">,</span> <span class="n">hops</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">2</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""R = R0 + Σ_k γ^k · W^k · R0，并剔除 W^k 对角线避免互保环路自我放大。"""</span>
+    <span class="n">R</span> <span class="o">=</span> <span class="n">R0</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+    <span class="n">Wk</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">R0</span><span class="p">))</span>
+    <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">hops</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
+        <span class="n">Wk</span> <span class="o">=</span> <span class="n">Wk</span> <span class="o">@</span> <span class="n">W</span>
+        <span class="n">Wk_no_self</span> <span class="o">=</span> <span class="n">Wk</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">diag</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">diag</span><span class="p">(</span><span class="n">Wk</span><span class="p">))</span>
+        <span class="n">R</span> <span class="o">=</span> <span class="n">R</span> <span class="o">+</span> <span class="n">gamma</span><span class="o">**</span><span class="n">k</span> <span class="o">*</span> <span class="n">Wk_no_self</span> <span class="o">@</span> <span class="n">R0</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">R</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">pagerank</span><span class="p">(</span><span class="n">W</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">d</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.85</span><span class="p">,</span> <span class="n">tol</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1e-10</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""风险汇聚度：沿敞口方向随机游走，被大量主体暴露的节点得分高。"""</span>
+    <span class="n">A</span> <span class="o">=</span> <span class="n">W</span><span class="o">.</span><span class="n">T</span>  <span class="c1"># A[j, i] = i 对 j 的暴露，风险关注度从 i 流向 j</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="n">A</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">P</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">divide</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="n">out</span><span class="p">,</span> <span class="n">out</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">full_like</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">A</span><span class="p">)),</span> <span class="n">where</span><span class="o">=</span><span class="n">out</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span>
+    <span class="n">pr</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">A</span><span class="p">),</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">A</span><span class="p">))</span>
+    <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+        <span class="n">nxt</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">d</span><span class="p">)</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">A</span><span class="p">)</span> <span class="o">+</span> <span class="n">d</span> <span class="o">*</span> <span class="n">P</span> <span class="o">@</span> <span class="n">pr</span>
+        <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">nxt</span> <span class="o">-</span> <span class="n">pr</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">&lt;</span> <span class="n">tol</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">nxt</span>
+        <span class="n">pr</span> <span class="o">=</span> <span class="n">nxt</span>
+
+
+<span class="n">B</span> <span class="o">=</span> <span class="p">(</span><span class="n">W</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+    <span class="p">{</span>
+        <span class="s2">"R0"</span><span class="p">:</span> <span class="n">R0</span><span class="p">,</span>
+        <span class="s2">"R_1hop"</span><span class="p">:</span> <span class="n">propagate</span><span class="p">(</span><span class="n">W</span><span class="p">,</span> <span class="n">R0</span><span class="p">,</span> <span class="n">hops</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span>
+        <span class="s2">"R_2hop"</span><span class="p">:</span> <span class="n">propagate</span><span class="p">(</span><span class="n">W</span><span class="p">,</span> <span class="n">R0</span><span class="p">,</span> <span class="n">hops</span><span class="o">=</span><span class="mi">2</span><span class="p">),</span>
+        <span class="s2">"in_degree"</span><span class="p">:</span> <span class="n">B</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">),</span>   <span class="c1"># 被多少主体暴露（风险源影响面）</span>
+        <span class="s2">"out_degree"</span><span class="p">:</span> <span class="n">B</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span>  <span class="c1"># 暴露给多少主体（风险承接面）</span>
+        <span class="s2">"pagerank"</span><span class="p">:</span> <span class="n">pagerank</span><span class="p">(</span><span class="n">W</span><span class="p">),</span>
+    <span class="p">},</span>
+    <span class="n">index</span><span class="o">=</span><span class="n">nodes</span><span class="p">,</span>
+<span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
+<span class="n">result</span><span class="p">[</span><span class="s2">"uplift"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="s2">"R_2hop"</span><span class="p">]</span> <span class="o">-</span> <span class="n">result</span><span class="p">[</span><span class="s2">"R0"</span><span class="p">])</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s2">"R_2hop"</span><span class="p">,</span> <span class="n">ascending</span><span class="o">=</span><span class="kc">False</span><span class="p">))</span>
+</pre></div>
+</div>
+<p>运行输出：</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>      R0  R_1hop  R_2hop  in_degree  out_degree  pagerank  uplift
+E4  0.60  0.6045  0.6065          1           1    0.1266  0.0065
+E3  0.35  0.4438  0.4444          3           2    0.2072  0.0944
+E5  0.02  0.1425  0.1753          0           1    0.0305  0.1553
+E2  0.03  0.1215  0.1449          1           2    0.2178  0.1149
+E6  0.04  0.1012  0.1177          1           1    0.0564  0.0777
+E1  0.02  0.0290  0.0552          2           1    0.2204  0.0352
+E8  0.02  0.0300  0.0453          0           1    0.0305  0.0253
+E7  0.03  0.0300  0.0300          1           0    0.1106  0.0000
+</pre></div>
+</div>
+<p>结果解读：</p>
+<ol class="arabic simple">
+<li><p><strong>E5 风险抬升最大（+0.155）</strong>：E5 自身基础 PD 仅 <code class="docutils literal notranslate"><span class="pre">0.02</span></code>，但其 70% 的应收集中在 E3，而 E3 既有大额欠税、又为被执行的 E4 担保，两跳叠加后 E5 的传导风险分升至 <code class="docutils literal notranslate"><span class="pre">0.175</span></code>，单体评分卡完全无法捕捉；</p></li>
+<li><p><strong>E3 入度最高（3）</strong>：E2、E5、E6 都暴露于 E3，E3 是该网络的风险枢纽，应纳入重点监控并压降对其关联方的授信集中度；</p></li>
+<li><p><strong>E1、E2 PageRank 最高</strong>：二者处于互保闭环中，被圈内多方暴露，是担保圈的核心节点，一旦违约将引发圈内连锁代偿；</p></li>
+<li><p><strong>E7 无传导抬升</strong>：E7 是 E3 的上游供应商但自身不暴露于网络中任何主体（出度为 0），风险不会反向传导给它。</p></li>
+</ol>
+<div class="admonition tip">
+<p class="admonition-title">小技巧</p>
+<p>生产环境中节点规模可达千万级，应改用 <code class="docutils literal notranslate"><span class="pre">scipy.sparse</span></code> 稀疏矩阵或图数据库（如 Neo4j、NebulaGraph、TigerGraph）内置的 PageRank / Louvain / 多跳遍历算子；本示例的稠密矩阵写法仅用于演示计算逻辑。<span class="math notranslate nohighlight">\(\gamma\)</span> 与 <span class="math notranslate nohighlight">\(K\)</span> 须在历史担保圈违约事件上回测校准，而非凭经验固定。</p>
+</div>
+</section>
+<section id="id8">
+<span id="6-图特征入模与策略应用"></span><h2>6. 图特征入模与策略应用<a class="headerlink" href="#id8" title="链接到此标题。">#</a></h2>
+<p>图谱计算结果最终需要落地为可入模的特征与可执行的策略规则：</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>特征类别</p></th>
+<th class="head text-left"><p>特征示例</p></th>
+<th class="head text-left"><p>应用方式</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p>资金往来圈</p></td>
+<td class="text-left"><p>近 6 月关联方往来金额 / 总流水、短期闭环回流金额占比、放款后 24h 关联方转出比例</p></td>
+<td class="text-left"><p>反欺诈规则、贷后资金用途监控</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>担保圈</p></td>
+<td class="text-left"><p>所属社区规模、圈内不良户占比、圈内担保总额 / 净资产、最长担保链长度、节点 PageRank 分位</p></td>
+<td class="text-left"><p>准入规则、额度压降、担保圈限额管理</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>股权 / 控制圈</p></td>
+<td class="text-left"><p>实控人名下企业数、关联企业合计授信敞口、关联企业涉诉数</p></td>
+<td class="text-left"><p>集团授信合并管理、拆分申贷识别</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>产业链</p></td>
+<td class="text-left"><p>前五大上下游集中度、风险邻居占比、核心对手方传导风险分</p></td>
+<td class="text-left"><p>评分卡入模、贷后预警</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>传导风险</p></td>
+<td class="text-left"><p>两跳传导风险分 <span class="math notranslate nohighlight">\(R_i\)</span>、风险抬升幅度 <span class="math notranslate nohighlight">\(R_i - R_i^{(0)}\)</span></p></td>
+<td class="text-left"><p>预警分级、贷后重点名单</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>落地流程建议：</p>
+<pre  class="mermaid">
+        flowchart LR
+    EVT[&quot;外部风险事件触发&lt;br/&gt;(被执行 / 欠税 / 逾期)&quot;] --&gt; CALC[&quot;图计算引擎&lt;br/&gt;多跳传导 + 社区归属&quot;]
+    CALC --&gt; SCORE[&quot;关联主体传导风险分&quot;]
+    SCORE --&gt; L1{&quot;抬升幅度分级&quot;}
+    L1 -- &quot;高&quot; --&gt; ACT1[&quot;冻结额度 + 人工排查&quot;]
+    L1 -- &quot;中&quot; --&gt; ACT2[&quot;压降额度 + 提高监控频率&quot;]
+    L1 -- &quot;低&quot; --&gt; ACT3[&quot;纳入观察名单&quot;]
+    CALC --&gt; FEAT[&quot;图特征写入标签宽表&quot;]
+    FEAT --&gt; MODEL[&quot;评分卡 / GBDT 入模&quot;]
+    </pre><div class="admonition note">
+<p class="admonition-title">备注</p>
+<p><strong>合规边界</strong>：对未授权的第三方主体（如申请企业的下游客户），仅可使用工商、司法、税务公告等<strong>公开信息</strong>构建关系与事件；人行征信等非公开数据只能在取得对应主体授权后查询，严禁利用图谱穿透查询未授权主体的征信信息。</p>
+</div>
+</section>
+<section id="id9">
+<span id="延伸阅读"></span><h2>延伸阅读<a class="headerlink" href="#id9" title="链接到此标题。">#</a></h2>
+<ul class="simple">
+<li><p>下游核心交易对手失信/欠税风险传导实战案例：参见 <a class="reference internal" href="relationship_graph.html"><span class="doc">关联关系与下游客户风险</span></a></p></li>
+<li><p>小微团伙欺诈与空壳关联识别：参见 <a class="reference internal" href="anti_fraud.html"><span class="doc">小微反欺诈体系</span></a></p></li>
+</ul>
+</section>
+<hr class="docutils" />
+<section id="id10">
+<span id="参考资料"></span><h2>参考资料<a class="headerlink" href="#id10" title="链接到此标题。">#</a></h2>
+<ul class="simple">
+<li><p><a class="reference external" href="https://mp.weixin.qq.com/s/IV-wPgWJ8GUaVB2kesn4bQ">普惠金融风险地图：可视化风险关联和传导</a></p></li>
+</ul>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="relationship_graph.html"
+       title="上一页">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">上一页</p>
+        <p class="prev-next-title">关联关系与下游客户风险</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="../operations/index.html"
+       title="下一页">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">下一页</p>
+        <p class="prev-next-title">贷后、监控与盈利分析</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> 当前页面
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">1. 为什么需要关系图谱</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#schema">2. 实体与关系 Schema 设计</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">3. 企业资金交易网络构建</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">4. 图风险度量方法</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">4.1 中心性：识别关键节点</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">4.2 社区发现：识别担保圈</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">4.3 多跳风险传导公式</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#python">5. Python 实战：两跳风险传导与中心性计算</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">6. 图特征入模与策略应用</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id9">延伸阅读</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id10">参考资料</a></li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+
+  
+  <div class="tocsection editthispage">
+    <a href="https://github.com/gchensy/kivi-book/edit/main/docs/strategy/associated_risk.md">
+      <i class="fa-solid fa-pencil"></i>
+      
+      
+        
+          由 GitHub 编辑
+        
+      
+    </a>
+  </div>
+</div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2024-2026, Chensy.
+      <br/>
+    
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    由 <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.1创建。
+  </p>
+</div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>
